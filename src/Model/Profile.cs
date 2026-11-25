@@ -155,6 +155,17 @@ public sealed class Profile : Observable
 
     public string GetMapping(string button) => Mapping.FirstOrDefault(m => m.Button == button)?.Target ?? "NONE";
 
+    private int? _assignedSlot;
+    /// <summary>UI-only: the controller slot this profile is assigned to (one profile = one slot).</summary>
+    [JsonIgnore]
+    public int? AssignedSlot
+    {
+        get => _assignedSlot;
+        set { if (_assignedSlot == value) return; _assignedSlot = value; Raise(); Raise(nameof(SlotBadge)); } // no Changed: not an edit
+    }
+    [JsonIgnore] public string SlotBadge => AssignedSlot is int s ? Localization.Loc.F("Lib.SlotBadge", s) : "";
+    public void RefreshTexts() => Raise(nameof(SlotBadge));
+
     /// <summary>Wire Changed of nested objects to this profile's Changed.</summary>
     public void HookChildren()
     {

@@ -12,7 +12,8 @@
 
         <ScrollViewer VerticalScrollBarVisibility="Auto">
             <StackPanel>
-                <TextBlock Text="{DynamicResource Set.Title}" Style="{StaticResource PaneTitle}"/>
+                <TextBlock Text="{DynamicResource Set.Title}" Style="{StaticResource PaneTitle}" Margin="0,0,0,2"/>
+                <TextBlock Text="{DynamicResource Set.AppliedLive}" Style="{StaticResource Muted}" Margin="0,0,0,12"/>
 
                 <!-- appearance -->
                 <Border Style="{StaticResource Card}">

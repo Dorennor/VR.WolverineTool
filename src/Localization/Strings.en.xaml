@@ -55,8 +55,8 @@
     <sys:String xml:space="preserve" x:Key="Slot.Edit">Edit</sys:String>
     <sys:String xml:space="preserve" x:Key="Slot.EditTip">Open the assigned profile in the editor</sys:String>
     <sys:String xml:space="preserve" x:Key="Slot.Read">Read</sys:String>
-    <sys:String xml:space="preserve" x:Key="Slot.ToLibrary">→ to library</sys:String>
-    <sys:String xml:space="preserve" x:Key="Slot.ToLibraryTip">Save what is in this slot right now as a library profile</sys:String>
+    <sys:String xml:space="preserve" x:Key="Slot.ToLibrary">Save as profile</sys:String>
+    <sys:String xml:space="preserve" x:Key="Slot.ToLibraryTip">Copy what is stored in this slot on the controller right now into the library as a new profile (useful if the slot was set up by Razer&apos;s app or with the controller&apos;s own shortcuts).</sys:String>
     <sys:String xml:space="preserve" x:Key="Slot.Activate">Activate</sys:String>
     <sys:String xml:space="preserve" x:Key="Slots.ReadAll">Read all</sys:String>
     <sys:String xml:space="preserve" x:Key="Slots.WriteAll">Write all from files</sys:String>
@@ -244,4 +244,7 @@
     <sys:String xml:space="preserve" x:Key="Slots.WarnDiff">differs from file</sys:String>
     <sys:String xml:space="preserve" x:Key="Slots.WarnFailed">read failed</sys:String>
     <sys:String xml:space="preserve" x:Key="Slots.WarnShow">Show</sys:String>
+    <sys:String xml:space="preserve" x:Key="Lib.SlotBadge">slot {0}</sys:String>
+    <sys:String xml:space="preserve" x:Key="M.ProfileInOtherSlot">«{0}» is already assigned to slot {1}. One profile can be in only one slot — use «Duplicate» in the library if you need a copy for another slot.</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.AppliedLive">Changes are applied immediately.</sys:String>
 </ResourceDictionary>

@@ -4,16 +4,35 @@ using WolverineTool.Model;
 
 namespace WolverineTool;
 
-public sealed record Option(string Key, string Label);
-public sealed record IntOption(int Key, string Label);
-
 /// <summary>
-/// Choice lists for the editor. Labels are resolved once at first use; the language is
-/// applied before the main window is created and changing it restarts the app.
+/// A choice in a ComboBox. The label is a function so it follows runtime language changes
+/// (the item objects stay the same, so selections bound by Key are never disturbed).
 /// </summary>
+public class OptionBase<TKey> : System.ComponentModel.INotifyPropertyChanged
+{
+    private readonly Func<string> _label;
+    public OptionBase(TKey key, Func<string> label)
+    {
+        Key = key;
+        _label = label;
+        Loc.Changed += () => PropertyChanged?.Invoke(this, new System.ComponentModel.PropertyChangedEventArgs(nameof(Label)));
+    }
+    public TKey Key { get; }
+    public string Label => _label();
+    public event System.ComponentModel.PropertyChangedEventHandler? PropertyChanged;
+}
+
+public sealed class Option(string key, Func<string> label) : OptionBase<string>(key, label)
+{
+    public Option(string key, string fixedLabel) : this(key, () => fixedLabel) { }
+}
+
+public sealed class IntOption(int key, Func<string> label) : OptionBase<int>(key, label);
+
+/// <summary>Choice lists for the editor (labels follow the current language).</summary>
 public static class Options
 {
-    public static readonly Option[] MappingTargets = Catalog.MappingTargets.Select(k => new Option(k, k switch
+    public static readonly Option[] MappingTargets = Catalog.MappingTargets.Select(k => new Option(k, () => k switch
     {
         "NONE" => Loc.T("Opt.None"),
         "UP" => "D-pad ↑", "DOWN" => "D-pad ↓", "LEFT" => "D-pad ←", "RIGHT" => "D-pad →",
@@ -26,10 +45,10 @@ public static class Options
         _ => k,
     })).ToArray();
 
-    public static readonly Option[] TriggerModes = [new("analog", Loc.T("Opt.Analog")), new("digital", Loc.T("Opt.Digital"))];
-    public static readonly Option[] Circularity = [new("standard", Loc.T("Opt.CircStandard")), new("circular", Loc.T("Opt.CircCircular"))];
-    public static readonly Option[] LightingEffects = [new("static", Loc.T("Opt.FxStatic")), new("spectrum", Loc.T("Opt.FxSpectrum")), new("none", Loc.T("Opt.FxNone"))];
-    public static readonly IntOption[] SpectrumSpeeds = [new(1, Loc.T("Opt.Slow")), new(0, Loc.T("Opt.Medium")), new(2, Loc.T("Opt.Fast"))];
+    public static readonly Option[] TriggerModes = [new("analog", () => Loc.T("Opt.Analog")), new("digital", () => Loc.T("Opt.Digital"))];
+    public static readonly Option[] Circularity = [new("standard", () => Loc.T("Opt.CircStandard")), new("circular", () => Loc.T("Opt.CircCircular"))];
+    public static readonly Option[] LightingEffects = [new("static", () => Loc.T("Opt.FxStatic")), new("spectrum", () => Loc.T("Opt.FxSpectrum")), new("none", () => Loc.T("Opt.FxNone"))];
+    public static readonly IntOption[] SpectrumSpeeds = [new(1, () => Loc.T("Opt.Slow")), new(0, () => Loc.T("Opt.Medium")), new(2, () => Loc.T("Opt.Fast"))];
 
     /// <summary>Preset colors (mode 0). Firmware colors are 0x00BBGGRR (BGR): idx 4 = red, idx 2 = blue.</summary>
     public static IEnumerable<ColorItem> PresetColors() =>
@@ -57,6 +76,8 @@ public sealed class SlotVM : Observable
     private SlotState _state = SlotState.Unknown;
     private string _detail = "";
     private bool _isActive;
+
+    public SlotVM() => Loc.Changed += () => { Raise(nameof(Header)); Raise(nameof(StateText)); };
 
     public int Slot { get; init; }
     public string Shortcut { get; init; } = "";

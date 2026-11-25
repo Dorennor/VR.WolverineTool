@@ -82,6 +82,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
             LogBox.ScrollToEnd();
         });
         App.CanRestart = () => ConfirmDiscardEdits();
+        Loc.Changed += OnLanguageChanged;
         Loaded += (_, _) => Startup();
         Closing += MainWindow_Closing;
     }
@@ -97,10 +98,16 @@ public partial class MainWindow : Window, INotifyPropertyChanged
 
     private enum Conn { Starting, Waiting, Checking, Healthy, Bad, Disconnected }
 
-    private void SetStatus(Conn c, string text, string detail = "")
+    // Status texts are kept as functions so they can be re-rendered when the language changes.
+    private Conn _statusConn = Conn.Starting;
+    private Func<string> _statusText = () => Loc.T("H.Starting");
+    private Func<string> _statusDetail = () => "";
+
+    private void SetStatus(Conn c, Func<string> text, Func<string> detail)
     {
-        StatusText.Text = text;
-        StatusDetail.Text = detail;
+        _statusConn = c; _statusText = text; _statusDetail = detail;
+        StatusText.Text = text();
+        StatusDetail.Text = detail();
         StatusDot.Fill = new SolidColorBrush(c switch
         {
             Conn.Healthy => Color.FromRgb(0x3F, 0xB9, 0x50),
@@ -108,6 +115,34 @@ public partial class MainWindow : Window, INotifyPropertyChanged
             Conn.Checking or Conn.Waiting => Color.FromRgb(0xE0, 0x9A, 0x20),
             _ => Color.FromRgb(0x90, 0x90, 0x90),
         });
+    }
+
+    private DeviceInfo? _lastInfo;
+
+    private void RenderDeviceInfo()
+    {
+        if (_lastInfo is not { } info) return;
+        DeviceInfoText.Text = Loc.F("H.DeviceInfo", info.Firmware, info.Battery >= 0 ? info.Battery + "%" : "?");
+        ConnectionText.Text = info.Connection;
+        ConnectionText.ToolTip = info.ConnectionDebug;
+    }
+
+    /// <summary>Runtime language switch: re-render every text that is built in code.</summary>
+    private void OnLanguageChanged()
+    {
+        StatusText.Text = _statusText();
+        StatusDetail.Text = _statusDetail();
+        if (_device != null) RenderDeviceInfo();
+        foreach (var s in Slots)
+        {
+            if (s.State == SlotState.ReadFailed) s.Detail = Loc.T("Slot.GarbageDetail");
+            else UpdateSlotState(s);
+        }
+        RefreshSlotsWarning();
+        foreach (var p in Library) p.RefreshTexts();
+        RebuildColorList();
+        UpdateSourceText();
+        Log($"language switched to {Loc.Current}");
     }
 
     // ================================================================ startup / connection
@@ -119,7 +154,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         LoadLibrary();
         AutoImportIfEmpty();
 
-        SetStatus(Conn.Waiting, Loc.T("S.Searching"), Loc.T("S.SearchingDetail"));
+        SetStatus(Conn.Waiting, () => Loc.T("S.Searching"), () => Loc.T("S.SearchingDetail"));
         try
         {
             // Razer's library needs a CoreWindow on this thread (see CoreWindowShim).
@@ -129,13 +164,14 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         catch (Exception ex)
         {
             Log("Failed to init Razer library: " + ex);
-            SetStatus(Conn.Bad, Loc.T("S.LibFailed"), ex.Message);
+            SetStatus(Conn.Bad, () => Loc.T("S.LibFailed"), () => ex.Message);
             return;
         }
 
         _hailey.haileyAdding += () => Dispatcher.BeginInvoke(() => { _sawAdding = true; Log("controller: adding"); });
         _hailey.haileyAdded += c => Dispatcher.BeginInvoke(() => OnControllerAdded(c));
         _hailey.haileyRemoved += id => Dispatcher.BeginInvoke(() => OnControllerRemoved(id));
+        _hailey.deviceCallback += json => Dispatcher.BeginInvoke(() => OnDeviceNotification(json));
 
         // Watchdog: the library sometimes stalls half-way through connecting.
         _watchdog = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
@@ -156,7 +192,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
                 AutoReconnect(Loc.T("S.Stalled"));
             }
             else if (!_sawAdding && waited > 8)
-                SetStatus(Conn.Waiting, Loc.T("S.NotFound"), Loc.T("S.NotFoundDetail"));
+                SetStatus(Conn.Waiting, () => Loc.T("S.NotFound"), () => Loc.T("S.NotFoundDetail"));
         };
         _watchdog.Start();
     }
@@ -178,7 +214,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         _healthy = false;
         foreach (var s in Slots) { s.State = SlotState.Unknown; s.IsActive = false; }
         ConnectionText.Text = "—";
-        SetStatus(Conn.Disconnected, Loc.T("S.Disconnected"), Loc.T("S.DisconnectedDetail"));
+        SetStatus(Conn.Disconnected, () => Loc.T("S.Disconnected"), () => Loc.T("S.DisconnectedDetail"));
         RaiseCaps();
     }
 
@@ -186,7 +222,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
     {
         if (_device == null) return;
         _busy = true; _healthy = false; RaiseCaps();
-        SetStatus(Conn.Checking, Loc.T("S.Checking"), Loc.T("S.CheckingDetail"));
+        SetStatus(Conn.Checking, () => Loc.T("S.Checking"), () => Loc.T("S.CheckingDetail"));
         if (initial) await Task.Delay(2500);
 
         string reason = "";
@@ -203,9 +239,8 @@ public partial class MainWindow : Window, INotifyPropertyChanged
 
         if (info != null)
         {
-            DeviceInfoText.Text = Loc.F("H.DeviceInfo", info.Firmware, info.Battery >= 0 ? info.Battery + "%" : "?");
-            ConnectionText.Text = info.Connection;
-            ConnectionText.ToolTip = info.ConnectionDebug;
+            _lastInfo = info;
+            RenderDeviceInfo();
             Log($"connection: {info.Connection} ({info.ConnectionDebug})");
             if (WolverineDevice.IsSaneName(info.Name)) ControllerNameBox.Text = info.Name;
             foreach (var s in Slots) s.IsActive = s.Slot == info.ActiveSlot;
@@ -218,7 +253,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
 
         if (_healthy)
         {
-            SetStatus(Conn.Healthy, Loc.T("S.Healthy"), Loc.T("S.HealthyDetail"));
+            SetStatus(Conn.Healthy, () => Loc.T("S.Healthy"), () => Loc.T("S.HealthyDetail"));
             RaiseCaps();
             if (await ReadAllSlots(snapshotLabel: "on-connect"))
             {
@@ -228,10 +263,101 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         }
         else
         {
-            SetStatus(Conn.Bad, Loc.T("S.Bad"), Loc.F("S.BadDetail", reason));
+            SetStatus(Conn.Bad, () => Loc.T("S.Bad"), () => Loc.F("S.BadDetail", reason));
             RaiseCaps();
             AutoReconnect(reason);
         }
+    }
+
+    // ---------------------------------------------------------------- controller events
+
+    private DispatcherTimer? _refreshTimer;
+    private readonly HashSet<int> _pendingSlotRefresh = new();
+    private bool _pendingInfoRefresh;
+    private int _refreshRetries;
+
+    /// <summary>
+    /// The controller reports changes made on the controller itself (profile switch via shortcut,
+    /// remapping, haptics, lighting) and battery events as JSON:
+    /// {"notification":{"serialNumber":..,"type":..,"value":..}}. Keep the UI in sync with them.
+    /// </summary>
+    private void OnDeviceNotification(string json)
+    {
+        if (AppLog.Verbose) Log($"device callback: {json}");
+        System.Text.Json.Nodes.JsonNode? note;
+        try { note = System.Text.Json.Nodes.JsonNode.Parse(json)?["notification"]; } catch { return; }
+        if (note == null || _device == null) return; // e.g. firmware-update progress uses "command"
+        var serial = note["serialNumber"]?.ToString();
+        if (!string.IsNullOrEmpty(serial) && serial != _device.Id) return;
+
+        var type = note["type"]?.ToString() ?? "";
+        var value = note["value"]?.ToString() ?? "";
+        Log($"controller event: {type} {value}");
+
+        switch (type)
+        {
+            case "profileswitching":
+                if (int.TryParse(value, out var slot) && slot is >= 1 and <= 4)
+                {
+                    foreach (var s in Slots) s.IsActive = s.Slot == slot;
+                    if (_lastInfo != null) _lastInfo = _lastInfo with { ActiveSlot = slot };
+                    ScheduleRefresh(slot); // its color is readable now that it's active
+                }
+                break;
+            case "remapping":
+            case "hapticstrength":
+            case "chromabrightness":
+            case "chromaeffect":
+            case "chromaanimationspeed":
+            case "chromacolor":
+                // changed with the controller's own shortcuts → re-read the active slot
+                if (Slots.FirstOrDefault(s => s.IsActive) is { } active) ScheduleRefresh(active.Slot);
+                break;
+            default:
+                if (type.Contains("charg", StringComparison.OrdinalIgnoreCase) || type.Contains("batt", StringComparison.OrdinalIgnoreCase) || type == "low")
+                    ScheduleRefresh(null);
+                break;
+        }
+    }
+
+    /// <summary>Debounced re-read of slots / device info; waits while a read or write is running.</summary>
+    private void ScheduleRefresh(int? slot)
+    {
+        if (slot is int s) _pendingSlotRefresh.Add(s);
+        else _pendingInfoRefresh = true;
+        _refreshRetries = 0;
+        if (_refreshTimer == null)
+        {
+            _refreshTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(1200) };
+            _refreshTimer.Tick += async (_, _) =>
+            {
+                _refreshTimer.Stop();
+                if (_device == null) { _pendingSlotRefresh.Clear(); _pendingInfoRefresh = false; return; }
+                if (_busy || !_healthy)
+                {
+                    if (++_refreshRetries < 20) _refreshTimer.Start(); // try again a bit later
+                    return;
+                }
+                var slots = _pendingSlotRefresh.ToList();
+                var info = _pendingInfoRefresh;
+                _pendingSlotRefresh.Clear();
+                _pendingInfoRefresh = false;
+
+                _busy = true; RaiseCaps();
+                var failed = new List<int>();
+                if (info)
+                {
+                    var fresh = await _device.ReadInfoAsync();
+                    if (fresh.Battery >= 0) { _lastInfo = fresh; RenderDeviceInfo(); }
+                }
+                foreach (var n in slots)
+                    if (Slots.FirstOrDefault(x => x.Slot == n) is { } vm && !await ReadSlot(vm)) failed.Add(n);
+                _busy = false; RaiseCaps();
+                if (failed.Count > 0) MarkSessionBad(Loc.F("S.SlotsStoppedReading", string.Join(", ", failed)));
+            };
+        }
+        _refreshTimer.Stop();
+        _refreshTimer.Start();
     }
 
     // ---------------------------------------------------------------- auto-reconnect
@@ -263,14 +389,14 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         {
             Log($"auto-reconnect gave up after {count} attempts: {reason}");
             ResetAutoReconnect();
-            SetStatus(Conn.Bad, Loc.F("S.AutoGaveUp", count), Loc.T("S.AutoGaveUpDetail"));
+            SetStatus(Conn.Bad, () => Loc.F("S.AutoGaveUp", count), () => Loc.T("S.AutoGaveUpDetail"));
             return;
         }
 
         count++;
         try { Directory.CreateDirectory(AppPaths.LogsDir); File.WriteAllText(AutoReconnectFile, count.ToString()); } catch { }
         Log($"auto-reconnect {count}/{MaxAutoReconnects}: {reason}");
-        SetStatus(Conn.Checking, Loc.F("S.AutoReconnecting", count, MaxAutoReconnects), Loc.F("S.AutoReconnectingDetail", reason));
+        SetStatus(Conn.Checking, () => Loc.F("S.AutoReconnecting", count, MaxAutoReconnects), () => Loc.F("S.AutoReconnectingDetail", reason));
         await Task.Delay(1500);
         if (_dirty) return;
         App.Restart();
@@ -323,7 +449,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
     {
         _healthy = false;
         Log($"session marked BAD: {reason}");
-        SetStatus(Conn.Bad, Loc.T("S.Degraded"), Loc.F("S.DegradedDetail", reason));
+        SetStatus(Conn.Bad, () => Loc.T("S.Degraded"), () => Loc.F("S.DegradedDetail", reason));
         RaiseCaps();
         AutoReconnect(reason);
     }
@@ -381,11 +507,39 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         (SlotsList.ItemContainerGenerator.ContainerFromItem(s) as FrameworkElement)?.BringIntoView();
     }
 
-    private void SaveSlotAssignments() => _store.SaveSlots(Slots.ToDictionary(s => s.Slot, s => s.AssignedId));
+    private void SaveSlotAssignments()
+    {
+        _store.SaveSlots(Slots.ToDictionary(s => s.Slot, s => s.AssignedId));
+        RefreshAssignedSlots();
+    }
+
+    /// <summary>Tell every library profile which slot (if any) it belongs to — drives the "slot N" badges.</summary>
+    private void RefreshAssignedSlots()
+    {
+        foreach (var p in Library)
+            p.AssignedSlot = Slots.FirstOrDefault(s => s.AssignedId == p.Id)?.Slot;
+    }
 
     private void SlotAssignment_Changed(object sender, SelectionChangedEventArgs e)
     {
         if (!IsLoaded || _suppressSlotSave) return;
+
+        // One profile = one slot (like Razer's app): picking a profile that another slot already
+        // uses is reverted. Use «Duplicate» in the library to get a copy for a second slot.
+        if (sender is ComboBox { DataContext: SlotVM slot } && slot.AssignedId is { } id &&
+            Slots.FirstOrDefault(s => s != slot && s.AssignedId == id) is { } other)
+        {
+            var previous = e.RemovedItems.Count > 0 ? (e.RemovedItems[0] as Profile)?.Id : null;
+            var name = Library.FirstOrDefault(p => p.Id == id)?.Name ?? "";
+            Dispatcher.BeginInvoke(() =>
+            {
+                _suppressSlotSave = true;
+                slot.AssignedId = previous;
+                _suppressSlotSave = false;
+                Tell(Loc.F("M.ProfileInOtherSlot", name, other.Slot));
+            });
+            return;
+        }
         SaveSlotAssignments();
         UpdateAllSlotStates();
     }
@@ -589,6 +743,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
             foreach (var s in Slots)
                 s.AssignedId = saved[s.Slot] is { } id && Library.Any(p => p.Id == id) ? id : null;
             _suppressSlotSave = false;
+            RefreshAssignedSlots();
         }
     }
 
@@ -600,6 +755,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         _suppressSlotSave = false;
         var slots = _store.LoadSlots();
         foreach (var s in Slots) s.AssignedId = slots[s.Slot] is { } id && Library.Any(p => p.Id == id) ? id : null;
+        RefreshAssignedSlots();
         Log($"library: {Library.Count} profile(s) in {_store.LibraryDir}");
     }
 
@@ -746,9 +902,15 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         Editor.Visibility = _editing != null ? Visibility.Visible : Visibility.Collapsed;
         EditorHint.Visibility = _editing != null ? Visibility.Collapsed : Visibility.Visible;
         EditorScroll.ScrollToTop();
+        UpdateSourceText();
+        SetDirty(false);
+    }
+
+    private void UpdateSourceText()
+    {
+        var p = _original;
         SourceText.Text = p == null ? "" :
             Loc.F("Ed.FileInfo", p.Modified.ToString("yyyy-MM-dd HH:mm")) + (p.Source != null ? Loc.F("Ed.Source", p.Source) : "");
-        SetDirty(false);
     }
 
     private void MarkDirty() => SetDirty(true);

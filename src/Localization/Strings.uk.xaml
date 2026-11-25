@@ -55,8 +55,8 @@
     <sys:String xml:space="preserve" x:Key="Slot.Edit">Редагувати</sys:String>
     <sys:String xml:space="preserve" x:Key="Slot.EditTip">Відкрити призначений профіль у редакторі</sys:String>
     <sys:String xml:space="preserve" x:Key="Slot.Read">Прочитати</sys:String>
-    <sys:String xml:space="preserve" x:Key="Slot.ToLibrary">→ у бібліотеку</sys:String>
-    <sys:String xml:space="preserve" x:Key="Slot.ToLibraryTip">Зберегти те, що зараз у слоті, як профіль у бібліотеці</sys:String>
+    <sys:String xml:space="preserve" x:Key="Slot.ToLibrary">Зберегти як профіль</sys:String>
+    <sys:String xml:space="preserve" x:Key="Slot.ToLibraryTip">Скопіювати те, що зараз записано в цьому слоті геймпада, у бібліотеку як новий профіль (корисно, якщо слот налаштовували програмою Razer або кнопками на самому геймпаді).</sys:String>
     <sys:String xml:space="preserve" x:Key="Slot.Activate">Активувати</sys:String>
     <sys:String xml:space="preserve" x:Key="Slots.ReadAll">Прочитати всі</sys:String>
     <sys:String xml:space="preserve" x:Key="Slots.WriteAll">Записати всі з файлів</sys:String>
@@ -244,4 +244,7 @@
     <sys:String xml:space="preserve" x:Key="Slots.WarnDiff">відрізняється від файлу</sys:String>
     <sys:String xml:space="preserve" x:Key="Slots.WarnFailed">не прочитано</sys:String>
     <sys:String xml:space="preserve" x:Key="Slots.WarnShow">Показати</sys:String>
+    <sys:String xml:space="preserve" x:Key="Lib.SlotBadge">слот {0}</sys:String>
+    <sys:String xml:space="preserve" x:Key="M.ProfileInOtherSlot">«{0}» вже призначено слоту {1}. Один профіль може бути лише в одному слоті — якщо потрібна копія для іншого слоту, скористайся «Дублювати» в бібліотеці.</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.AppliedLive">Зміни застосовуються одразу.</sys:String>
 </ResourceDictionary>

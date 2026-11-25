@@ -10,17 +10,15 @@ namespace WolverineTool;
 public partial class SettingsWindow : Window
 {
     private readonly bool _loading = true;
-    private readonly string _languageAtOpen;
 
     public SettingsWindow()
     {
         InitializeComponent();
         var s = AppSettings.Current;
-        _languageAtOpen = s.Language;
 
         LanguageCombo.ItemsSource = new[]
         {
-            new Option("system", Loc.T("Set.System")),
+            new Option("system", () => Loc.T("Set.System")),
             new Option("en", "English"),
             new Option("uk", "Українська"),
         };
@@ -28,18 +26,25 @@ public partial class SettingsWindow : Window
 
         ThemeCombo.ItemsSource = new[]
         {
-            new Option("system", Loc.T("Set.System")),
-            new Option("light", Loc.T("Set.ThemeLight")),
-            new Option("dark", Loc.T("Set.ThemeDark")),
+            new Option("system", () => Loc.T("Set.System")),
+            new Option("light", () => Loc.T("Set.ThemeLight")),
+            new Option("dark", () => Loc.T("Set.ThemeDark")),
         };
         ThemeCombo.SelectedValue = s.Theme;
 
         VerboseCheck.IsChecked = s.VerboseLogging;
         RefreshPaths();
 
+        RenderVersion();
+        Loc.Changed += RenderVersion;
+        Closed += (_, _) => Loc.Changed -= RenderVersion;
+        _loading = false;
+    }
+
+    private void RenderVersion()
+    {
         var v = global::Windows.ApplicationModel.Package.Current.Id.Version;
         VersionText.Text = Loc.F("Set.Version", $"{v.Major}.{v.Minor}.{v.Build}");
-        _loading = false;
     }
 
     private void RefreshPaths()
@@ -69,6 +74,7 @@ public partial class SettingsWindow : Window
         AppSettings.Current.Language = lang;
         AppSettings.Save();
         AppLog.Write($"settings: language = {lang}");
+        Loc.Apply(lang); // switches the whole UI live, no restart
     }
 
     private void Theme_Changed(object sender, SelectionChangedEventArgs e)
@@ -195,14 +201,4 @@ public partial class SettingsWindow : Window
 
     private void Close_Click(object sender, RoutedEventArgs e) => Close();
 
-    protected override void OnClosed(EventArgs e)
-    {
-        base.OnClosed(e);
-        if (AppSettings.Current.Language != _languageAtOpen &&
-            Loc.Resolve(AppSettings.Current.Language) != Loc.Current &&
-            MessageDialog.Show(Owner, Loc.T("Set.RestartForLanguage"), DialogButtons.OkCancel, DialogKind.Question,
-                primaryText: Loc.T("Set.RestartNow")) == DialogAnswer.Ok &&
-            App.CanRestart?.Invoke() != false)
-            App.Restart();
-    }
 }

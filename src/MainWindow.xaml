@@ -5,6 +5,9 @@
         Title="Wolverine Tool" Icon="pack://application:,,,/Assets/app.ico"
         Height="860" Width="1400" MinHeight="640" MinWidth="1100"
         WindowStartupLocation="CenterScreen">
+    <Window.Resources>
+        <local:TakenByOtherSlotOpacityConverter x:Key="TakenOpacity"/>
+    </Window.Resources>
     <Grid Margin="16">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
@@ -93,9 +96,25 @@
                                         <TextBlock Text="{Binding Detail}" Style="{StaticResource Muted}" FontSize="11" TextWrapping="Wrap" Margin="0,2,0,0"/>
                                         <TextBlock Text="{DynamicResource Slot.LibraryProfile}" Style="{StaticResource Muted}" Margin="0,8,0,4"/>
                                         <ComboBox ItemsSource="{Binding DataContext.Library, RelativeSource={RelativeSource AncestorType=Window}}"
-                                                  DisplayMemberPath="Name" SelectedValuePath="Id"
+                                                  SelectedValuePath="Id"
                                                   SelectedValue="{Binding AssignedId, Mode=TwoWay}"
-                                                  SelectionChanged="SlotAssignment_Changed"/>
+                                                  SelectionChanged="SlotAssignment_Changed">
+                                            <ComboBox.ItemTemplate>
+                                                <DataTemplate>
+                                                    <!-- profiles already used by another slot are dimmed and can't be picked -->
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <StackPanel.Opacity>
+                                                            <MultiBinding Converter="{StaticResource TakenOpacity}">
+                                                                <Binding Path="AssignedSlot"/>
+                                                                <Binding Path="DataContext.Slot" RelativeSource="{RelativeSource AncestorType=ComboBox}"/>
+                                                            </MultiBinding>
+                                                        </StackPanel.Opacity>
+                                                        <TextBlock Text="{Binding Name}"/>
+                                                        <TextBlock Text="{Binding SlotBadge}" Opacity="0.6" Margin="8,0,0,0"/>
+                                                    </StackPanel>
+                                                </DataTemplate>
+                                            </ComboBox.ItemTemplate>
+                                        </ComboBox>
                                         <WrapPanel Margin="0,8,0,0">
                                             <Button Content="{DynamicResource Slot.Write}" Tag="{Binding}" Click="WriteSlot_Click" Margin="0,0,6,6"
                                                     IsEnabled="{Binding DataContext.CanWrite, RelativeSource={RelativeSource AncestorType=Window}}"/>
@@ -126,8 +145,28 @@
                     <Button Content="{DynamicResource Lib.Import}" Click="ImportRazer_Click" Margin="0,0,6,6"/>
                     <Button Content="{DynamicResource Lib.OpenFolder}" Click="OpenFolder_Click" Margin="0,0,6,6"/>
                 </WrapPanel>
-                <ListBox x:Name="LibraryList" ItemsSource="{Binding Library}" DisplayMemberPath="Name"
-                         SelectionChanged="LibraryList_SelectionChanged"/>
+                <ListBox x:Name="LibraryList" ItemsSource="{Binding Library}" HorizontalContentAlignment="Stretch"
+                         SelectionChanged="LibraryList_SelectionChanged">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <DockPanel>
+                                <Border DockPanel.Dock="Right" CornerRadius="4" Padding="6,1" Background="#333FB950" VerticalAlignment="Center">
+                                    <Border.Style>
+                                        <Style TargetType="Border">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding AssignedSlot}" Value="{x:Null}">
+                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Border.Style>
+                                    <TextBlock Text="{Binding SlotBadge}" FontSize="11"/>
+                                </Border>
+                                <TextBlock Text="{Binding Name}" VerticalAlignment="Center"/>
+                            </DockPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
             </DockPanel>
 
             <!-- editor -->

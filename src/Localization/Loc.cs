@@ -18,6 +18,9 @@ public static class Loc
             ? (CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "uk" ? "uk" : "en")
             : Supported.Contains(setting) ? setting : "en";
 
+    /// <summary>Raised (on the UI thread) after the language was switched at runtime.</summary>
+    public static event Action? Changed;
+
     public static void Apply(string setting)
     {
         Current = Resolve(setting);
@@ -26,6 +29,8 @@ public static class Loc
         var dict = new ResourceDictionary { Source = new Uri($"pack://application:,,,/Localization/Strings.{Current}.xaml") };
         if (old != null) merged[merged.IndexOf(old)] = dict;
         else merged.Add(dict);
+        // XAML {DynamicResource} texts update by themselves; code-built texts listen to this.
+        Changed?.Invoke();
     }
 
     public static string T(string key) => Application.Current?.TryFindResource(key) as string ?? key;
