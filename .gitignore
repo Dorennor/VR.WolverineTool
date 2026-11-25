@@ -15,3 +15,6 @@ profiles/deleted/
 *.user
 
 dist/
+
+# Razer's original app (reference copy, not ours to publish)
+reference/

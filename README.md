@@ -31,9 +31,10 @@ deploy.ps1           build + register the app (requires Windows Developer Mode)
 
 ## Install (no build needed)
 
-1. Download `WolverineTool-<version>.zip` from Releases and unzip it.
-2. Run `Install.cmd`: pick the install folder (e.g. `D:\Programs`), confirm UAC once if
-   Developer Mode is off. The app starts and appears in the Start menu as **Wolverine Tool**.
+1. Download `WolverineToolSetup-<version>.exe` from Releases and run it.
+2. Pick the install folder (default `D:\Programs\Wolverine Tool` if `D:\Programs` exists).
+   Setup enables Windows Developer Mode (required for the app package) and registers the app;
+   it appears in the Start menu and in *Installed apps* (uninstall from there).
 3. In the app: ⚙ → **Data folder** / **Backup** → *Restore from backup*.
 
 App data (profiles, slot assignments, snapshots, custom colors, logs) lives in
@@ -46,7 +47,10 @@ Close Razer's own app while using Wolverine Tool.
 
 - Open `WolverineTool.slnx` in Visual Studio (x64).
 - `deploy.ps1` — build + register `<repo>\layout` for testing (Developer Mode required).
-- `tools\build-release.ps1 -Version X.Y.Z [-Publish]` — self-contained release zip in `dist\` (and a GitHub release with `-Publish`).
+- `tools\build-release.ps1 -Version X.Y.Z [-Publish]` — Inno Setup installer in `dist\` (and a GitHub release with `-Publish`).
+  Needs the Inno Setup compiler: `winget install JRSoftware.InnoSetup --scope user`.
+- `docs\razer-app-reference.md` — everything known about Razer's original app, native API, protocol quirks,
+  calibration and firmware update flows. A local copy of the original app lives in `reference\` (git-ignored).
 - `tools\make-icons.ps1` — regenerate icons.
 - UI strings: `src\Localization\Strings.en.xaml` / `Strings.uk.xaml` (English is the default).
 

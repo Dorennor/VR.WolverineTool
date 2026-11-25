@@ -177,7 +177,7 @@
                                 <TextBlock Style="{StaticResource Muted}"><Run Text="{DynamicResource Ed.RangeTo}"/><Run Text="{Binding RangeTo}"/><Run Text="%"/></TextBlock>
                                 <Slider Minimum="0" Maximum="100" Value="{Binding RangeTo}" IsSnapToTickEnabled="True" TickFrequency="1"/>
                                 <TextBlock Style="{StaticResource Muted}"><Run Text="{DynamicResource Ed.Actuation}"/><Run Text="{Binding ActuationPoint}"/><Run Text="%"/></TextBlock>
-                                <Slider Minimum="0" Maximum="100" Value="{Binding ActuationPoint}" IsSnapToTickEnabled="True" TickFrequency="1"/>
+                                <Slider Minimum="1" Maximum="100" Value="{Binding ActuationPoint}" IsSnapToTickEnabled="True" TickFrequency="1"/>
                                 <CheckBox Content="{DynamicResource Ed.Rapid}" IsChecked="{Binding RapidTrigger}"/>
                             </StackPanel>
                             <StackPanel Grid.Column="2" DataContext="{Binding RightTrigger}">
@@ -188,7 +188,7 @@
                                 <TextBlock Style="{StaticResource Muted}"><Run Text="{DynamicResource Ed.RangeTo}"/><Run Text="{Binding RangeTo}"/><Run Text="%"/></TextBlock>
                                 <Slider Minimum="0" Maximum="100" Value="{Binding RangeTo}" IsSnapToTickEnabled="True" TickFrequency="1"/>
                                 <TextBlock Style="{StaticResource Muted}"><Run Text="{DynamicResource Ed.Actuation}"/><Run Text="{Binding ActuationPoint}"/><Run Text="%"/></TextBlock>
-                                <Slider Minimum="0" Maximum="100" Value="{Binding ActuationPoint}" IsSnapToTickEnabled="True" TickFrequency="1"/>
+                                <Slider Minimum="1" Maximum="100" Value="{Binding ActuationPoint}" IsSnapToTickEnabled="True" TickFrequency="1"/>
                                 <CheckBox Content="{DynamicResource Ed.Rapid}" IsChecked="{Binding RapidTrigger}"/>
                             </StackPanel>
                         </Grid>
@@ -198,11 +198,11 @@
                             <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="16"/><ColumnDefinition/></Grid.ColumnDefinitions>
                             <StackPanel>
                                 <TextBlock Style="{StaticResource Muted}"><Run Text="{DynamicResource Ed.DzLeft}"/><Run Text="{Binding DeadzoneLeft}"/><Run Text="%"/></TextBlock>
-                                <Slider Minimum="0" Maximum="30" Value="{Binding DeadzoneLeft}" IsSnapToTickEnabled="True" TickFrequency="1"/>
+                                <Slider Minimum="0" Maximum="15" Value="{Binding DeadzoneLeft}" IsSnapToTickEnabled="True" Ticks="0,3,5,7,9,11,13,15" TickPlacement="BottomRight"/>
                             </StackPanel>
                             <StackPanel Grid.Column="2">
                                 <TextBlock Style="{StaticResource Muted}"><Run Text="{DynamicResource Ed.DzRight}"/><Run Text="{Binding DeadzoneRight}"/><Run Text="%"/></TextBlock>
-                                <Slider Minimum="0" Maximum="30" Value="{Binding DeadzoneRight}" IsSnapToTickEnabled="True" TickFrequency="1"/>
+                                <Slider Minimum="0" Maximum="15" Value="{Binding DeadzoneRight}" IsSnapToTickEnabled="True" Ticks="0,3,5,7,9,11,13,15" TickPlacement="BottomRight"/>
                             </StackPanel>
                         </Grid>
                         <CheckBox Content="{DynamicResource Ed.PreventDouble}" IsChecked="{Binding PreventDoubleDeadzone}" Margin="0,4,0,0"/>
@@ -221,7 +221,7 @@
                             </StackPanel>
                             <StackPanel Grid.Column="2">
                                 <TextBlock Style="{StaticResource Muted}"><Run Text="{DynamicResource Ed.Sleep}"/><Run Text="{Binding SleepMinutes}"/><Run Text="{DynamicResource Ed.Min}"/></TextBlock>
-                                <Slider Minimum="1" Maximum="60" Value="{Binding SleepMinutes}" IsSnapToTickEnabled="True" TickFrequency="1"/>
+                                <Slider Minimum="5" Maximum="60" Value="{Binding SleepMinutes}" IsSnapToTickEnabled="True" Ticks="5,15,30,45,60" TickPlacement="BottomRight"/>
                             </StackPanel>
                         </Grid>
 
