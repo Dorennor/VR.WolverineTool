@@ -3,238 +3,238 @@
                     xmlns:sys="clr-namespace:System;assembly=System.Runtime">
 
     <!-- header -->
-    <sys:String x:Key="H.Starting">Starting…</sys:String>
-    <sys:String x:Key="H.Controller">Controller:</sys:String>
-    <sys:String x:Key="H.Rename">Rename</sys:String>
-    <sys:String x:Key="H.Connection">Connection:</sys:String>
-    <sys:String x:Key="H.Recheck">Check connection</sys:String>
-    <sys:String x:Key="H.Reconnect">Reconnect</sys:String>
-    <sys:String x:Key="H.Settings">Settings</sys:String>
-    <sys:String x:Key="H.DeviceInfo">FW {0} · battery {1}</sys:String>
-    <sys:String x:Key="Conn.Cable">USB cable</sys:String>
-    <sys:String x:Key="Conn.Dongle">2.4 GHz dongle</sys:String>
-    <sys:String x:Key="Conn.Unknown">unknown</sys:String>
+    <sys:String xml:space="preserve" x:Key="H.Starting">Starting…</sys:String>
+    <sys:String xml:space="preserve" x:Key="H.Controller">Controller:</sys:String>
+    <sys:String xml:space="preserve" x:Key="H.Rename">Rename</sys:String>
+    <sys:String xml:space="preserve" x:Key="H.Connection">Connection:</sys:String>
+    <sys:String xml:space="preserve" x:Key="H.Recheck">Check connection</sys:String>
+    <sys:String xml:space="preserve" x:Key="H.Reconnect">Reconnect</sys:String>
+    <sys:String xml:space="preserve" x:Key="H.Settings">Settings</sys:String>
+    <sys:String xml:space="preserve" x:Key="H.DeviceInfo">FW {0} · battery {1}</sys:String>
+    <sys:String xml:space="preserve" x:Key="Conn.Cable">USB cable</sys:String>
+    <sys:String xml:space="preserve" x:Key="Conn.Dongle">2.4 GHz dongle</sys:String>
+    <sys:String xml:space="preserve" x:Key="Conn.Unknown">unknown</sys:String>
 
     <!-- status -->
-    <sys:String x:Key="S.Searching">Looking for the controller…</sys:String>
-    <sys:String x:Key="S.SearchingDetail">If it takes long, move a stick or press «Reconnect».</sys:String>
-    <sys:String x:Key="S.LibFailed">Failed to load the Razer library</sys:String>
-    <sys:String x:Key="S.NotFound">Controller not found</sys:String>
-    <sys:String x:Key="S.NotFoundDetail">Turn the controller on (Xbox button) or connect the dongle/cable. The app will pick it up automatically.</sys:String>
-    <sys:String x:Key="S.Stalled">connecting stalled half-way</sys:String>
-    <sys:String x:Key="S.Disconnected">Controller disconnected</sys:String>
-    <sys:String x:Key="S.DisconnectedDetail">Connect it again (dongle or cable).</sys:String>
-    <sys:String x:Key="S.Checking">Checking the connection…</sys:String>
-    <sys:String x:Key="S.CheckingDetail">Right after connecting, the controller needs a few seconds to warm up.</sys:String>
-    <sys:String x:Key="S.Healthy">Connected, connection is stable</sys:String>
-    <sys:String x:Key="S.HealthyDetail">Reading and writing are allowed.</sys:String>
-    <sys:String x:Key="S.Bad">Bad connection — writing is blocked</sys:String>
-    <sys:String x:Key="S.BadDetail">Reason: {0}. Press «Reconnect» (and move a stick) until it turns green.</sys:String>
-    <sys:String x:Key="S.Degraded">Connection degraded — writing is blocked</sys:String>
-    <sys:String x:Key="S.DegradedDetail">{0}. Press «Reconnect» (and move a stick) until it turns green. The controller was not changed.</sys:String>
-    <sys:String x:Key="S.AutoGaveUp">Auto-reconnect didn't help ({0} attempts)</sys:String>
-    <sys:String x:Key="S.AutoGaveUpDetail">Re-plug the dongle or connect the cable, move a stick, then press «Reconnect».</sys:String>
-    <sys:String x:Key="S.AutoReconnecting">Reconnecting automatically… (attempt {0}/{1})</sys:String>
-    <sys:String x:Key="S.AutoReconnectingDetail">Reason: {0}. Moving a stick sometimes helps.</sys:String>
-    <sys:String x:Key="S.SlotsStoppedReading">slots {0} stopped reading</sys:String>
-    <sys:String x:Key="S.SlotStoppedReading">slot {0} stopped reading</sys:String>
+    <sys:String xml:space="preserve" x:Key="S.Searching">Looking for the controller…</sys:String>
+    <sys:String xml:space="preserve" x:Key="S.SearchingDetail">If it takes long, move a stick or press «Reconnect».</sys:String>
+    <sys:String xml:space="preserve" x:Key="S.LibFailed">Failed to load the Razer library</sys:String>
+    <sys:String xml:space="preserve" x:Key="S.NotFound">Controller not found</sys:String>
+    <sys:String xml:space="preserve" x:Key="S.NotFoundDetail">Turn the controller on (Xbox button) or connect the dongle/cable. The app will pick it up automatically.</sys:String>
+    <sys:String xml:space="preserve" x:Key="S.Stalled">connecting stalled half-way</sys:String>
+    <sys:String xml:space="preserve" x:Key="S.Disconnected">Controller disconnected</sys:String>
+    <sys:String xml:space="preserve" x:Key="S.DisconnectedDetail">Connect it again (dongle or cable).</sys:String>
+    <sys:String xml:space="preserve" x:Key="S.Checking">Checking the connection…</sys:String>
+    <sys:String xml:space="preserve" x:Key="S.CheckingDetail">Right after connecting, the controller needs a few seconds to warm up.</sys:String>
+    <sys:String xml:space="preserve" x:Key="S.Healthy">Connected, connection is stable</sys:String>
+    <sys:String xml:space="preserve" x:Key="S.HealthyDetail">Reading and writing are allowed.</sys:String>
+    <sys:String xml:space="preserve" x:Key="S.Bad">Bad connection — writing is blocked</sys:String>
+    <sys:String xml:space="preserve" x:Key="S.BadDetail">Reason: {0}. Press «Reconnect» (and move a stick) until it turns green.</sys:String>
+    <sys:String xml:space="preserve" x:Key="S.Degraded">Connection degraded — writing is blocked</sys:String>
+    <sys:String xml:space="preserve" x:Key="S.DegradedDetail">{0}. Press «Reconnect» (and move a stick) until it turns green. The controller was not changed.</sys:String>
+    <sys:String xml:space="preserve" x:Key="S.AutoGaveUp">Auto-reconnect didn't help ({0} attempts)</sys:String>
+    <sys:String xml:space="preserve" x:Key="S.AutoGaveUpDetail">Re-plug the dongle or connect the cable, move a stick, then press «Reconnect».</sys:String>
+    <sys:String xml:space="preserve" x:Key="S.AutoReconnecting">Reconnecting automatically… (attempt {0}/{1})</sys:String>
+    <sys:String xml:space="preserve" x:Key="S.AutoReconnectingDetail">Reason: {0}. Moving a stick sometimes helps.</sys:String>
+    <sys:String xml:space="preserve" x:Key="S.SlotsStoppedReading">slots {0} stopped reading</sys:String>
+    <sys:String xml:space="preserve" x:Key="S.SlotStoppedReading">slot {0} stopped reading</sys:String>
 
     <!-- health check reasons -->
-    <sys:String x:Key="R.FwZero">firmware version reads as 0.0.0.0</sys:String>
-    <sys:String x:Key="R.BadName">controller name reads garbled ('{0}')</sys:String>
-    <sys:String x:Key="R.SlotUnstable">slot {0} name is unstable ('{1}' / '{2}')</sys:String>
-    <sys:String x:Key="R.SlotEmpty">slot {0} name is empty</sys:String>
+    <sys:String xml:space="preserve" x:Key="R.FwZero">firmware version reads as 0.0.0.0</sys:String>
+    <sys:String xml:space="preserve" x:Key="R.BadName">controller name reads garbled ('{0}')</sys:String>
+    <sys:String xml:space="preserve" x:Key="R.SlotUnstable">slot {0} name is unstable ('{1}' / '{2}')</sys:String>
+    <sys:String xml:space="preserve" x:Key="R.SlotEmpty">slot {0} name is empty</sys:String>
 
     <!-- slots -->
-    <sys:String x:Key="Slots.Title">Controller slots</sys:String>
-    <sys:String x:Key="Slot.Header">Slot {0}</sys:String>
-    <sys:String x:Key="Slot.Active">● active</sys:String>
-    <sys:String x:Key="Slot.OnController">On controller:</sys:String>
-    <sys:String x:Key="Slot.LibraryProfile">Profile from library:</sys:String>
-    <sys:String x:Key="Slot.Write">Write to slot</sys:String>
-    <sys:String x:Key="Slot.Edit">Edit</sys:String>
-    <sys:String x:Key="Slot.EditTip">Open the assigned profile in the editor</sys:String>
-    <sys:String x:Key="Slot.Read">Read</sys:String>
-    <sys:String x:Key="Slot.ToLibrary">→ to library</sys:String>
-    <sys:String x:Key="Slot.ToLibraryTip">Save what is in this slot right now as a library profile</sys:String>
-    <sys:String x:Key="Slot.Activate">Activate</sys:String>
-    <sys:String x:Key="Slots.ReadAll">Read all</sys:String>
-    <sys:String x:Key="Slots.WriteAll">Write all from files</sys:String>
-    <sys:String x:Key="Slots.WriteAllTip">Write each slot's assigned library profile (restore)</sys:String>
-    <sys:String x:Key="SlotState.Reading">reading…</sys:String>
-    <sys:String x:Key="SlotState.Writing">writing…</sys:String>
-    <sys:String x:Key="SlotState.Synced">✓ matches the file</sys:String>
-    <sys:String x:Key="SlotState.Different">≠ differs from the file</sys:String>
-    <sys:String x:Key="SlotState.NotAssigned">no profile assigned</sys:String>
-    <sys:String x:Key="SlotState.ReadFailed">✗ read failed</sys:String>
-    <sys:String x:Key="SlotState.Unknown">not read</sys:String>
-    <sys:String x:Key="Slot.GarbageDetail">the connection returns garbage — reconnect needed</sys:String>
-    <sys:String x:Key="Slot.ColorActiveOnly">color is verified only for the active slot</sys:String>
-    <sys:String x:Key="Slot.WrittenAt">written and verified {0}</sys:String>
-    <sys:String x:Key="Slot.NameDiff">name «{0}»</sys:String>
-    <sys:String x:Key="Slot.WriteProgress">Slot {0}: writing (attempt {1})…</sys:String>
-    <sys:String x:Key="Slot.VerifyProgress">Slot {0}: verifying…</sys:String>
+    <sys:String xml:space="preserve" x:Key="Slots.Title">Controller slots</sys:String>
+    <sys:String xml:space="preserve" x:Key="Slot.Header">Slot {0}</sys:String>
+    <sys:String xml:space="preserve" x:Key="Slot.Active">● active</sys:String>
+    <sys:String xml:space="preserve" x:Key="Slot.OnController">On controller:</sys:String>
+    <sys:String xml:space="preserve" x:Key="Slot.LibraryProfile">Profile from library:</sys:String>
+    <sys:String xml:space="preserve" x:Key="Slot.Write">Write to slot</sys:String>
+    <sys:String xml:space="preserve" x:Key="Slot.Edit">Edit</sys:String>
+    <sys:String xml:space="preserve" x:Key="Slot.EditTip">Open the assigned profile in the editor</sys:String>
+    <sys:String xml:space="preserve" x:Key="Slot.Read">Read</sys:String>
+    <sys:String xml:space="preserve" x:Key="Slot.ToLibrary">→ to library</sys:String>
+    <sys:String xml:space="preserve" x:Key="Slot.ToLibraryTip">Save what is in this slot right now as a library profile</sys:String>
+    <sys:String xml:space="preserve" x:Key="Slot.Activate">Activate</sys:String>
+    <sys:String xml:space="preserve" x:Key="Slots.ReadAll">Read all</sys:String>
+    <sys:String xml:space="preserve" x:Key="Slots.WriteAll">Write all from files</sys:String>
+    <sys:String xml:space="preserve" x:Key="Slots.WriteAllTip">Write each slot's assigned library profile (restore)</sys:String>
+    <sys:String xml:space="preserve" x:Key="SlotState.Reading">reading…</sys:String>
+    <sys:String xml:space="preserve" x:Key="SlotState.Writing">writing…</sys:String>
+    <sys:String xml:space="preserve" x:Key="SlotState.Synced">✓ matches the file</sys:String>
+    <sys:String xml:space="preserve" x:Key="SlotState.Different">≠ differs from the file</sys:String>
+    <sys:String xml:space="preserve" x:Key="SlotState.NotAssigned">no profile assigned</sys:String>
+    <sys:String xml:space="preserve" x:Key="SlotState.ReadFailed">✗ read failed</sys:String>
+    <sys:String xml:space="preserve" x:Key="SlotState.Unknown">not read</sys:String>
+    <sys:String xml:space="preserve" x:Key="Slot.GarbageDetail">the connection returns garbage — reconnect needed</sys:String>
+    <sys:String xml:space="preserve" x:Key="Slot.ColorActiveOnly">color is verified only for the active slot</sys:String>
+    <sys:String xml:space="preserve" x:Key="Slot.WrittenAt">written and verified {0}</sys:String>
+    <sys:String xml:space="preserve" x:Key="Slot.NameDiff">name «{0}»</sys:String>
+    <sys:String xml:space="preserve" x:Key="Slot.WriteProgress">Slot {0}: writing (attempt {1})…</sys:String>
+    <sys:String xml:space="preserve" x:Key="Slot.VerifyProgress">Slot {0}: verifying…</sys:String>
 
     <!-- library -->
-    <sys:String x:Key="Lib.Title">Profile library</sys:String>
-    <sys:String x:Key="Lib.New">New</sys:String>
-    <sys:String x:Key="Lib.Duplicate">Duplicate</sys:String>
-    <sys:String x:Key="Lib.Delete">Delete</sys:String>
-    <sys:String x:Key="Lib.Import">Import Razer backup</sys:String>
-    <sys:String x:Key="Lib.OpenFolder">Open folder</sys:String>
-    <sys:String x:Key="Lib.ImportFolderTitle">Backup folder (with onboard-slots.json / cloud-profiles.json)</sys:String>
+    <sys:String xml:space="preserve" x:Key="Lib.Title">Profile library</sys:String>
+    <sys:String xml:space="preserve" x:Key="Lib.New">New</sys:String>
+    <sys:String xml:space="preserve" x:Key="Lib.Duplicate">Duplicate</sys:String>
+    <sys:String xml:space="preserve" x:Key="Lib.Delete">Delete</sys:String>
+    <sys:String xml:space="preserve" x:Key="Lib.Import">Import Razer backup</sys:String>
+    <sys:String xml:space="preserve" x:Key="Lib.OpenFolder">Open folder</sys:String>
+    <sys:String xml:space="preserve" x:Key="Lib.ImportFolderTitle">Backup folder (with onboard-slots.json / cloud-profiles.json)</sys:String>
 
     <!-- editor -->
-    <sys:String x:Key="Ed.Title">Profile editor</sys:String>
-    <sys:String x:Key="Ed.Unsaved">● unsaved</sys:String>
-    <sys:String x:Key="Ed.Save">Save to file</sys:String>
-    <sys:String x:Key="Ed.Revert">Discard changes</sys:String>
-    <sys:String x:Key="Ed.Hint">← Pick a profile in the library (or press «Edit» on a slot card) to change M1–M6, triggers, sticks, vibration and lighting.</sys:String>
-    <sys:String x:Key="Ed.NameLabel">Name (up to 24 Latin characters — that's how the controller stores it)</sys:String>
-    <sys:String x:Key="Ed.Buttons">Extra buttons M1–M6</sys:String>
-    <sys:String x:Key="Ed.ClutchLeft">Clutch sensitivity, left stick: </sys:String>
-    <sys:String x:Key="Ed.ClutchRight">Clutch sensitivity, right stick: </sys:String>
-    <sys:String x:Key="Ed.Triggers">Triggers</sys:String>
-    <sys:String x:Key="Ed.LT">LT (left)</sys:String>
-    <sys:String x:Key="Ed.RT">RT (right)</sys:String>
-    <sys:String x:Key="Ed.RangeFrom">Range from: </sys:String>
-    <sys:String x:Key="Ed.RangeTo">Range to: </sys:String>
-    <sys:String x:Key="Ed.Actuation">Actuation point (digital): </sys:String>
-    <sys:String x:Key="Ed.Rapid">Rapid trigger</sys:String>
-    <sys:String x:Key="Ed.Sticks">Sticks &amp; D-pad</sys:String>
-    <sys:String x:Key="Ed.DzLeft">Deadzone, left stick: </sys:String>
-    <sys:String x:Key="Ed.DzRight">Deadzone, right stick: </sys:String>
-    <sys:String x:Key="Ed.PreventDouble">Prevent double deadzone (if the game has its own)</sys:String>
-    <sys:String x:Key="Ed.Circularity">Stick movement shape:</sys:String>
-    <sys:String x:Key="Ed.IgnoreDiagonals">D-pad: ignore diagonals</sys:String>
-    <sys:String x:Key="Ed.VibrationPower">Vibration &amp; power</sys:String>
-    <sys:String x:Key="Ed.Vibration">Vibration strength (0 = off): </sys:String>
-    <sys:String x:Key="Ed.Sleep">Sleep after inactivity: </sys:String>
-    <sys:String x:Key="Ed.Min"> min</sys:String>
-    <sys:String x:Key="Ed.Lighting">Lighting</sys:String>
-    <sys:String x:Key="Ed.Color">Color:</sys:String>
-    <sys:String x:Key="Ed.CustomColorTip">Custom color as #RRGGBB (up to 8 custom colors, shared by all profiles)</sys:String>
-    <sys:String x:Key="Ed.AddCustom">Add custom color</sys:String>
-    <sys:String x:Key="Ed.RemoveCustom">Remove selected ★</sys:String>
-    <sys:String x:Key="Ed.SpectrumSpeed">Spectrum speed:</sys:String>
-    <sys:String x:Key="Ed.Brightness">Brightness: </sys:String>
-    <sys:String x:Key="Ed.FileInfo">File modified: {0}</sys:String>
-    <sys:String x:Key="Ed.Source"> · source: {0}</sys:String>
-    <sys:String x:Key="Log.Title">Log</sys:String>
+    <sys:String xml:space="preserve" x:Key="Ed.Title">Profile editor</sys:String>
+    <sys:String xml:space="preserve" x:Key="Ed.Unsaved">● unsaved</sys:String>
+    <sys:String xml:space="preserve" x:Key="Ed.Save">Save to file</sys:String>
+    <sys:String xml:space="preserve" x:Key="Ed.Revert">Discard changes</sys:String>
+    <sys:String xml:space="preserve" x:Key="Ed.Hint">← Pick a profile in the library (or press «Edit» on a slot card) to change M1–M6, triggers, sticks, vibration and lighting.</sys:String>
+    <sys:String xml:space="preserve" x:Key="Ed.NameLabel">Name (up to 24 Latin characters — that's how the controller stores it)</sys:String>
+    <sys:String xml:space="preserve" x:Key="Ed.Buttons">Extra buttons M1–M6</sys:String>
+    <sys:String xml:space="preserve" x:Key="Ed.ClutchLeft">Clutch sensitivity, left stick: </sys:String>
+    <sys:String xml:space="preserve" x:Key="Ed.ClutchRight">Clutch sensitivity, right stick: </sys:String>
+    <sys:String xml:space="preserve" x:Key="Ed.Triggers">Triggers</sys:String>
+    <sys:String xml:space="preserve" x:Key="Ed.LT">LT (left)</sys:String>
+    <sys:String xml:space="preserve" x:Key="Ed.RT">RT (right)</sys:String>
+    <sys:String xml:space="preserve" x:Key="Ed.RangeFrom">Range from: </sys:String>
+    <sys:String xml:space="preserve" x:Key="Ed.RangeTo">Range to: </sys:String>
+    <sys:String xml:space="preserve" x:Key="Ed.Actuation">Actuation point (digital): </sys:String>
+    <sys:String xml:space="preserve" x:Key="Ed.Rapid">Rapid trigger</sys:String>
+    <sys:String xml:space="preserve" x:Key="Ed.Sticks">Sticks &amp; D-pad</sys:String>
+    <sys:String xml:space="preserve" x:Key="Ed.DzLeft">Deadzone, left stick: </sys:String>
+    <sys:String xml:space="preserve" x:Key="Ed.DzRight">Deadzone, right stick: </sys:String>
+    <sys:String xml:space="preserve" x:Key="Ed.PreventDouble">Prevent double deadzone (if the game has its own)</sys:String>
+    <sys:String xml:space="preserve" x:Key="Ed.Circularity">Stick movement shape:</sys:String>
+    <sys:String xml:space="preserve" x:Key="Ed.IgnoreDiagonals">D-pad: ignore diagonals</sys:String>
+    <sys:String xml:space="preserve" x:Key="Ed.VibrationPower">Vibration &amp; power</sys:String>
+    <sys:String xml:space="preserve" x:Key="Ed.Vibration">Vibration strength (0 = off): </sys:String>
+    <sys:String xml:space="preserve" x:Key="Ed.Sleep">Sleep after inactivity: </sys:String>
+    <sys:String xml:space="preserve" x:Key="Ed.Min"> min</sys:String>
+    <sys:String xml:space="preserve" x:Key="Ed.Lighting">Lighting</sys:String>
+    <sys:String xml:space="preserve" x:Key="Ed.Color">Color:</sys:String>
+    <sys:String xml:space="preserve" x:Key="Ed.CustomColorTip">Custom color as #RRGGBB (up to 8 custom colors, shared by all profiles)</sys:String>
+    <sys:String xml:space="preserve" x:Key="Ed.AddCustom">Add custom color</sys:String>
+    <sys:String xml:space="preserve" x:Key="Ed.RemoveCustom">Remove selected ★</sys:String>
+    <sys:String xml:space="preserve" x:Key="Ed.SpectrumSpeed">Spectrum speed:</sys:String>
+    <sys:String xml:space="preserve" x:Key="Ed.Brightness">Brightness: </sys:String>
+    <sys:String xml:space="preserve" x:Key="Ed.FileInfo">File modified: {0}</sys:String>
+    <sys:String xml:space="preserve" x:Key="Ed.Source"> · source: {0}</sys:String>
+    <sys:String xml:space="preserve" x:Key="Log.Title">Log</sys:String>
 
     <!-- options -->
-    <sys:String x:Key="Opt.None">— nothing —</sys:String>
-    <sys:String x:Key="Opt.L3">L3 (left stick press)</sys:String>
-    <sys:String x:Key="Opt.R3">R3 (right stick press)</sys:String>
-    <sys:String x:Key="Opt.ClutchL">Clutch: left stick</sys:String>
-    <sys:String x:Key="Opt.ClutchR">Clutch: right stick</sys:String>
-    <sys:String x:Key="Opt.ClutchDual">Clutch: both sticks</sys:String>
-    <sys:String x:Key="Opt.VolDown">Volume −</sys:String>
-    <sys:String x:Key="Opt.VolUp">Volume +</sys:String>
-    <sys:String x:Key="Opt.Analog">Analog</sys:String>
-    <sys:String x:Key="Opt.Digital">Digital (hair trigger)</sys:String>
-    <sys:String x:Key="Opt.CircStandard">Standard (square)</sys:String>
-    <sys:String x:Key="Opt.CircCircular">Circular</sys:String>
-    <sys:String x:Key="Opt.FxStatic">Static color</sys:String>
-    <sys:String x:Key="Opt.FxSpectrum">Spectrum</sys:String>
-    <sys:String x:Key="Opt.FxNone">Off</sys:String>
-    <sys:String x:Key="Opt.Slow">Slow</sys:String>
-    <sys:String x:Key="Opt.Medium">Medium</sys:String>
-    <sys:String x:Key="Opt.Fast">Fast</sys:String>
-    <sys:String x:Key="Color.PresetTip">Preset color {0}</sys:String>
-    <sys:String x:Key="Color.CustomTip">Custom color {0}: {1}</sys:String>
+    <sys:String xml:space="preserve" x:Key="Opt.None">— nothing —</sys:String>
+    <sys:String xml:space="preserve" x:Key="Opt.L3">L3 (left stick press)</sys:String>
+    <sys:String xml:space="preserve" x:Key="Opt.R3">R3 (right stick press)</sys:String>
+    <sys:String xml:space="preserve" x:Key="Opt.ClutchL">Clutch: left stick</sys:String>
+    <sys:String xml:space="preserve" x:Key="Opt.ClutchR">Clutch: right stick</sys:String>
+    <sys:String xml:space="preserve" x:Key="Opt.ClutchDual">Clutch: both sticks</sys:String>
+    <sys:String xml:space="preserve" x:Key="Opt.VolDown">Volume −</sys:String>
+    <sys:String xml:space="preserve" x:Key="Opt.VolUp">Volume +</sys:String>
+    <sys:String xml:space="preserve" x:Key="Opt.Analog">Analog</sys:String>
+    <sys:String xml:space="preserve" x:Key="Opt.Digital">Digital (hair trigger)</sys:String>
+    <sys:String xml:space="preserve" x:Key="Opt.CircStandard">Standard (square)</sys:String>
+    <sys:String xml:space="preserve" x:Key="Opt.CircCircular">Circular</sys:String>
+    <sys:String xml:space="preserve" x:Key="Opt.FxStatic">Static color</sys:String>
+    <sys:String xml:space="preserve" x:Key="Opt.FxSpectrum">Spectrum</sys:String>
+    <sys:String xml:space="preserve" x:Key="Opt.FxNone">Off</sys:String>
+    <sys:String xml:space="preserve" x:Key="Opt.Slow">Slow</sys:String>
+    <sys:String xml:space="preserve" x:Key="Opt.Medium">Medium</sys:String>
+    <sys:String xml:space="preserve" x:Key="Opt.Fast">Fast</sys:String>
+    <sys:String xml:space="preserve" x:Key="Color.PresetTip">Preset color {0}</sys:String>
+    <sys:String xml:space="preserve" x:Key="Color.CustomTip">Custom color {0}: {1}</sys:String>
 
     <!-- diff field names -->
-    <sys:String x:Key="F.ClutchL">Clutch L</sys:String>
-    <sys:String x:Key="F.ClutchR">Clutch R</sys:String>
-    <sys:String x:Key="F.TrigMode">{0} mode</sys:String>
-    <sys:String x:Key="F.TrigFrom">{0} range from</sys:String>
-    <sys:String x:Key="F.TrigTo">{0} range to</sys:String>
-    <sys:String x:Key="F.TrigAct">{0} actuation</sys:String>
-    <sys:String x:Key="F.TrigRapid">{0} rapid trigger</sys:String>
-    <sys:String x:Key="F.DzL">Deadzone L</sys:String>
-    <sys:String x:Key="F.DzR">Deadzone R</sys:String>
-    <sys:String x:Key="F.PreventDouble">Prevent double deadzone</sys:String>
-    <sys:String x:Key="F.Circularity">Stick shape</sys:String>
-    <sys:String x:Key="F.Diagonals">Ignore diagonals</sys:String>
-    <sys:String x:Key="F.Vibration">Vibration</sys:String>
-    <sys:String x:Key="F.Sleep">Sleep</sys:String>
-    <sys:String x:Key="F.Effect">Lighting effect</sys:String>
-    <sys:String x:Key="F.Color">Color</sys:String>
-    <sys:String x:Key="F.Brightness">Brightness</sys:String>
+    <sys:String xml:space="preserve" x:Key="F.ClutchL">Clutch L</sys:String>
+    <sys:String xml:space="preserve" x:Key="F.ClutchR">Clutch R</sys:String>
+    <sys:String xml:space="preserve" x:Key="F.TrigMode">{0} mode</sys:String>
+    <sys:String xml:space="preserve" x:Key="F.TrigFrom">{0} range from</sys:String>
+    <sys:String xml:space="preserve" x:Key="F.TrigTo">{0} range to</sys:String>
+    <sys:String xml:space="preserve" x:Key="F.TrigAct">{0} actuation</sys:String>
+    <sys:String xml:space="preserve" x:Key="F.TrigRapid">{0} rapid trigger</sys:String>
+    <sys:String xml:space="preserve" x:Key="F.DzL">Deadzone L</sys:String>
+    <sys:String xml:space="preserve" x:Key="F.DzR">Deadzone R</sys:String>
+    <sys:String xml:space="preserve" x:Key="F.PreventDouble">Prevent double deadzone</sys:String>
+    <sys:String xml:space="preserve" x:Key="F.Circularity">Stick shape</sys:String>
+    <sys:String xml:space="preserve" x:Key="F.Diagonals">Ignore diagonals</sys:String>
+    <sys:String xml:space="preserve" x:Key="F.Vibration">Vibration</sys:String>
+    <sys:String xml:space="preserve" x:Key="F.Sleep">Sleep</sys:String>
+    <sys:String xml:space="preserve" x:Key="F.Effect">Lighting effect</sys:String>
+    <sys:String xml:space="preserve" x:Key="F.Color">Color</sys:String>
+    <sys:String xml:space="preserve" x:Key="F.Brightness">Brightness</sys:String>
 
     <!-- dialogs -->
-    <sys:String x:Key="Dlg.OK">OK</sys:String>
-    <sys:String x:Key="Dlg.Cancel">Cancel</sys:String>
-    <sys:String x:Key="Dlg.Yes">Yes</sys:String>
-    <sys:String x:Key="Dlg.No">No</sys:String>
-    <sys:String x:Key="M.RestartFailed">Couldn't restart: {0}</sys:String>
-    <sys:String x:Key="M.NoProfileForSlot">No library profile is assigned to this slot yet.</sys:String>
-    <sys:String x:Key="M.PickProfileFirst">Pick a library profile for this slot first.</sys:String>
-    <sys:String x:Key="M.UnsavedWriteFile">The editor has unsaved changes to this profile. Write the FILE VERSION (without these changes) to the controller?</sys:String>
-    <sys:String x:Key="M.ConfirmWrite">Write «{0}» to slot {1}?</sys:String>
-    <sys:String x:Key="M.WriteBtn">Write</sys:String>
-    <sys:String x:Key="M.NoAssignments">No slot has a profile assigned.</sys:String>
-    <sys:String x:Key="M.ConfirmWriteAll">Write from files:&#10;{0}</sys:String>
-    <sys:String x:Key="M.WriteAllLine">  slot {0}: {1}</sys:String>
-    <sys:String x:Key="M.WriteFailed">Not everything was written after 3 attempts:&#10;&#10;{0}&#10;&#10;Try «Reconnect» and repeat.</sys:String>
-    <sys:String x:Key="M.WriteFailedLine">Slot {0}: {1}</sys:String>
-    <sys:String x:Key="M.SlotNotRead">The slot hasn't been read yet (or reading failed).</sys:String>
-    <sys:String x:Key="M.ReadFromSlot">read from slot {0} {1}</sys:String>
-    <sys:String x:Key="M.Renamed">Controller renamed.</sys:String>
-    <sys:String x:Key="M.Imported">Imported: {0}&#10;Skipped (name already exists): {1}</sys:String>
-    <sys:String x:Key="M.ConfirmDelete">Delete «{0}»?</sys:String>
-    <sys:String x:Key="M.DeleteAssigned">&#10;It is assigned to slots: {0}.</sys:String>
-    <sys:String x:Key="M.DeleteNote">&#10;(The file moves to profiles\deleted, the controller is not changed.)</sys:String>
-    <sys:String x:Key="M.DeleteBtn">Delete</sys:String>
-    <sys:String x:Key="M.BadHex">The color must be #RRGGBB, e.g. #FF8800.</sys:String>
-    <sys:String x:Key="M.MaxCustom">You can have at most {0} custom colors (same as the official app).</sys:String>
-    <sys:String x:Key="M.RemoveCustom">Remove custom color {0}?</sys:String>
-    <sys:String x:Key="M.RemoveCustomUsers">&#10;Used by: {0} — they will get green (preset 1).</sys:String>
-    <sys:String x:Key="M.RemoveCustomShift">&#10;Later custom colors shift by one position (profiles are updated automatically).</sys:String>
-    <sys:String x:Key="M.UnsavedSave">The profile has unsaved changes. Save them?</sys:String>
-    <sys:String x:Key="M.NameEmpty">The name can't be empty (Latin letters, digits, spaces and symbols only).</sys:String>
-    <sys:String x:Key="M.NameExists">A profile with this name already exists.</sys:String>
+    <sys:String xml:space="preserve" x:Key="Dlg.OK">OK</sys:String>
+    <sys:String xml:space="preserve" x:Key="Dlg.Cancel">Cancel</sys:String>
+    <sys:String xml:space="preserve" x:Key="Dlg.Yes">Yes</sys:String>
+    <sys:String xml:space="preserve" x:Key="Dlg.No">No</sys:String>
+    <sys:String xml:space="preserve" x:Key="M.RestartFailed">Couldn't restart: {0}</sys:String>
+    <sys:String xml:space="preserve" x:Key="M.NoProfileForSlot">No library profile is assigned to this slot yet.</sys:String>
+    <sys:String xml:space="preserve" x:Key="M.PickProfileFirst">Pick a library profile for this slot first.</sys:String>
+    <sys:String xml:space="preserve" x:Key="M.UnsavedWriteFile">The editor has unsaved changes to this profile. Write the FILE VERSION (without these changes) to the controller?</sys:String>
+    <sys:String xml:space="preserve" x:Key="M.ConfirmWrite">Write «{0}» to slot {1}?</sys:String>
+    <sys:String xml:space="preserve" x:Key="M.WriteBtn">Write</sys:String>
+    <sys:String xml:space="preserve" x:Key="M.NoAssignments">No slot has a profile assigned.</sys:String>
+    <sys:String xml:space="preserve" x:Key="M.ConfirmWriteAll">Write from files:&#10;{0}</sys:String>
+    <sys:String xml:space="preserve" x:Key="M.WriteAllLine">•  slot {0}: {1}</sys:String>
+    <sys:String xml:space="preserve" x:Key="M.WriteFailed">Not everything was written after 3 attempts:&#10;&#10;{0}&#10;&#10;Try «Reconnect» and repeat.</sys:String>
+    <sys:String xml:space="preserve" x:Key="M.WriteFailedLine">Slot {0}: {1}</sys:String>
+    <sys:String xml:space="preserve" x:Key="M.SlotNotRead">The slot hasn't been read yet (or reading failed).</sys:String>
+    <sys:String xml:space="preserve" x:Key="M.ReadFromSlot">read from slot {0} {1}</sys:String>
+    <sys:String xml:space="preserve" x:Key="M.Renamed">Controller renamed.</sys:String>
+    <sys:String xml:space="preserve" x:Key="M.Imported">Imported: {0}&#10;Skipped (name already exists): {1}</sys:String>
+    <sys:String xml:space="preserve" x:Key="M.ConfirmDelete">Delete «{0}»?</sys:String>
+    <sys:String xml:space="preserve" x:Key="M.DeleteAssigned">&#10;It is assigned to slots: {0}.</sys:String>
+    <sys:String xml:space="preserve" x:Key="M.DeleteNote">&#10;(The file moves to profiles\deleted, the controller is not changed.)</sys:String>
+    <sys:String xml:space="preserve" x:Key="M.DeleteBtn">Delete</sys:String>
+    <sys:String xml:space="preserve" x:Key="M.BadHex">The color must be #RRGGBB, e.g. #FF8800.</sys:String>
+    <sys:String xml:space="preserve" x:Key="M.MaxCustom">You can have at most {0} custom colors (same as the official app).</sys:String>
+    <sys:String xml:space="preserve" x:Key="M.RemoveCustom">Remove custom color {0}?</sys:String>
+    <sys:String xml:space="preserve" x:Key="M.RemoveCustomUsers">&#10;Used by: {0} — they will get green (preset 1).</sys:String>
+    <sys:String xml:space="preserve" x:Key="M.RemoveCustomShift">&#10;Later custom colors shift by one position (profiles are updated automatically).</sys:String>
+    <sys:String xml:space="preserve" x:Key="M.UnsavedSave">The profile has unsaved changes. Save them?</sys:String>
+    <sys:String xml:space="preserve" x:Key="M.NameEmpty">The name can't be empty (Latin letters, digits, spaces and symbols only).</sys:String>
+    <sys:String xml:space="preserve" x:Key="M.NameExists">A profile with this name already exists.</sys:String>
 
     <!-- device errors -->
-    <sys:String x:Key="E.EmptyProfileName">empty profile name — not writing</sys:String>
-    <sys:String x:Key="E.ControllerNameRule">the name must be 3–24 Latin characters</sys:String>
-    <sys:String x:Key="E.ControllerRejected">the controller rejected the write</sys:String>
-    <sys:String x:Key="E.NameReadsAs">after writing, the name reads as '{0}'</sys:String>
+    <sys:String xml:space="preserve" x:Key="E.EmptyProfileName">empty profile name — not writing</sys:String>
+    <sys:String xml:space="preserve" x:Key="E.ControllerNameRule">the name must be 3–24 Latin characters</sys:String>
+    <sys:String xml:space="preserve" x:Key="E.ControllerRejected">the controller rejected the write</sys:String>
+    <sys:String xml:space="preserve" x:Key="E.NameReadsAs">after writing, the name reads as '{0}'</sys:String>
 
     <!-- settings -->
-    <sys:String x:Key="Set.Title">Settings</sys:String>
-    <sys:String x:Key="Set.Language">Language</sys:String>
-    <sys:String x:Key="Set.System">As in system</sys:String>
-    <sys:String x:Key="Set.Theme">Theme</sys:String>
-    <sys:String x:Key="Set.ThemeLight">Light</sys:String>
-    <sys:String x:Key="Set.ThemeDark">Dark</sys:String>
-    <sys:String x:Key="Set.Diagnostics">Diagnostics</sys:String>
-    <sys:String x:Key="Set.Verbose">Detailed logging (every controller call)</sys:String>
-    <sys:String x:Key="Set.VerboseHint">Useful for tracking down errors. Logs are kept in:</sys:String>
-    <sys:String x:Key="Set.OpenLogs">Open logs folder</sys:String>
-    <sys:String x:Key="Set.Close">Close</sys:String>
-    <sys:String x:Key="Set.RestartForLanguage">The language will change after a restart. Restart now?</sys:String>
-    <sys:String x:Key="Set.RestartNow">Restart</sys:String>
-    <sys:String x:Key="Set.Later">Later</sys:String>
-    <sys:String x:Key="Set.DataFolder">Data folder</sys:String>
-    <sys:String x:Key="Set.DataFolderHint">Profiles, slot assignments, snapshots, custom colors and logs. Default: Documents\Wolverine Tool.</sys:String>
-    <sys:String x:Key="Set.Browse">Browse…</sys:String>
-    <sys:String x:Key="Set.Open">Open</sys:String>
-    <sys:String x:Key="Set.Default">Default</sys:String>
-    <sys:String x:Key="Set.Backup">Backup</sys:String>
-    <sys:String x:Key="Set.BackupFolder">Backup folder (e.g. a Google Drive folder):</sys:String>
-    <sys:String x:Key="Set.BackupNow">Back up now</sys:String>
-    <sys:String x:Key="Set.Restore">Restore from backup…</sys:String>
-    <sys:String x:Key="Set.BackupDone">Backup created:&#10;{0}</sys:String>
-    <sys:String x:Key="Set.BackupFailed">Backup failed: {0}</sys:String>
-    <sys:String x:Key="Set.RestoreConfirm">Restore profiles from&#10;{0}?&#10;&#10;Current data is saved to «restore-safety» first. The app will restart.</sys:String>
-    <sys:String x:Key="Set.RestoreBtn">Restore</sys:String>
-    <sys:String x:Key="Set.RestoreFailed">Restore failed: {0}</sys:String>
-    <sys:String x:Key="Set.RestoreDone">Restored. Previous data was saved to:&#10;{0}&#10;&#10;The app will restart now.</sys:String>
-    <sys:String x:Key="Set.MoveData">Use this folder for data?&#10;{0}&#10;&#10;Current files will be copied there. The app will restart.</sys:String>
-    <sys:String x:Key="Set.MoveDataBtn">Move</sys:String>
-    <sys:String x:Key="Set.DataExists">This folder already contains Wolverine Tool data:&#10;{0}&#10;&#10;Switch to it as is (nothing is copied)? The app will restart.</sys:String>
-    <sys:String x:Key="Set.UseBtn">Switch</sys:String>
-    <sys:String x:Key="Set.BackupFileType">Wolverine Tool backup</sys:String>
-    <sys:String x:Key="Set.Version">Wolverine Tool {0}</sys:String></ResourceDictionary>
+    <sys:String xml:space="preserve" x:Key="Set.Title">Settings</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.Language">Language</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.System">As in system</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.Theme">Theme</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.ThemeLight">Light</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.ThemeDark">Dark</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.Diagnostics">Diagnostics</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.Verbose">Detailed logging (every controller call)</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.VerboseHint">Useful for tracking down errors. Logs are kept in:</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.OpenLogs">Open logs folder</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.Close">Close</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.RestartForLanguage">The language will change after a restart. Restart now?</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.RestartNow">Restart</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.Later">Later</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.DataFolder">Data folder</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.DataFolderHint">Profiles, slot assignments, snapshots, custom colors and logs. Default: Documents\Wolverine Tool.</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.Browse">Browse…</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.Open">Open</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.Default">Default</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.Backup">Backup</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.BackupFolder">Backup folder (e.g. a Google Drive folder):</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.BackupNow">Back up now</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.Restore">Restore from backup…</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.BackupDone">Backup created:&#10;{0}</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.BackupFailed">Backup failed: {0}</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.RestoreConfirm">Restore profiles from&#10;{0}?&#10;&#10;Current data is saved to «restore-safety» first. The app will restart.</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.RestoreBtn">Restore</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.RestoreFailed">Restore failed: {0}</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.RestoreDone">Restored. Previous data was saved to:&#10;{0}&#10;&#10;The app will restart now.</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.MoveData">Use this folder for data?&#10;{0}&#10;&#10;Current files will be copied there. The app will restart.</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.MoveDataBtn">Move</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.DataExists">This folder already contains Wolverine Tool data:&#10;{0}&#10;&#10;Switch to it as is (nothing is copied)? The app will restart.</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.UseBtn">Switch</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.BackupFileType">Wolverine Tool backup</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.Version">Wolverine Tool {0}</sys:String></ResourceDictionary>
