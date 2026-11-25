@@ -1,0 +1,16 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+  </Configurations>
+  <Folder Name="/src/">
+    <Project Path="src/WolverineTool.csproj" />
+  </Folder>
+  <Folder Name="/Solution Items/">
+    <File Path="README.md" />
+    <File Path="deploy.ps1" />
+    <File Path="package/AppxManifest.xml" />
+    <File Path="installer/install.ps1" />
+    <File Path="tools/build-layout.ps1" />
+    <File Path="tools/build-release.ps1" />
+  </Folder>
+</Solution>

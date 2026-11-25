@@ -1,31 +1,35 @@
-using System.Collections.ObjectModel;
 using System.Windows.Media;
+using WolverineTool.Localization;
 using WolverineTool.Model;
 
 namespace WolverineTool;
 
 public sealed record Option(string Key, string Label);
+public sealed record IntOption(int Key, string Label);
 
+/// <summary>
+/// Choice lists for the editor. Labels are resolved once at first use; the language is
+/// applied before the main window is created and changing it restarts the app.
+/// </summary>
 public static class Options
 {
     public static readonly Option[] MappingTargets = Catalog.MappingTargets.Select(k => new Option(k, k switch
     {
-        "NONE" => "— нічого —",
+        "NONE" => Loc.T("Opt.None"),
         "UP" => "D-pad ↑", "DOWN" => "D-pad ↓", "LEFT" => "D-pad ←", "RIGHT" => "D-pad →",
-        "L3" => "L3 (натиск лівого стіка)", "R3" => "R3 (натиск правого стіка)",
+        "L3" => Loc.T("Opt.L3"), "R3" => Loc.T("Opt.R3"),
         "VIEW" => "View", "MENU" => "Menu",
-        "SENSITIVITYCLUTCHLEFT" => "Clutch: лівий стік",
-        "SENSITIVITYCLUTCHRIGHT" => "Clutch: правий стік",
-        "SENSITIVITYCLUTCHDUAL" => "Clutch: обидва стіки",
-        "VOLUMEMINUS" => "Гучність −", "VOLUMEPLUS" => "Гучність +",
+        "SENSITIVITYCLUTCHLEFT" => Loc.T("Opt.ClutchL"),
+        "SENSITIVITYCLUTCHRIGHT" => Loc.T("Opt.ClutchR"),
+        "SENSITIVITYCLUTCHDUAL" => Loc.T("Opt.ClutchDual"),
+        "VOLUMEMINUS" => Loc.T("Opt.VolDown"), "VOLUMEPLUS" => Loc.T("Opt.VolUp"),
         _ => k,
     })).ToArray();
 
-    public static readonly Option[] TriggerModes = [new("analog", "Аналоговий"), new("digital", "Цифровий (hair trigger)")];
-    public static readonly Option[] Circularity = [new("standard", "Стандартна (квадрат)"), new("circular", "Кругла")];
-    public static readonly Option[] LightingEffects = [new("static", "Статичний колір"), new("spectrum", "Спектр"), new("none", "Вимкнено")];
-
-    public static readonly IntOption[] SpectrumSpeeds = [new(1, "Повільно"), new(0, "Середньо"), new(2, "Швидко")];
+    public static readonly Option[] TriggerModes = [new("analog", Loc.T("Opt.Analog")), new("digital", Loc.T("Opt.Digital"))];
+    public static readonly Option[] Circularity = [new("standard", Loc.T("Opt.CircStandard")), new("circular", Loc.T("Opt.CircCircular"))];
+    public static readonly Option[] LightingEffects = [new("static", Loc.T("Opt.FxStatic")), new("spectrum", Loc.T("Opt.FxSpectrum")), new("none", Loc.T("Opt.FxNone"))];
+    public static readonly IntOption[] SpectrumSpeeds = [new(1, Loc.T("Opt.Slow")), new(0, Loc.T("Opt.Medium")), new(2, Loc.T("Opt.Fast"))];
 
     /// <summary>Preset colors (mode 0). Firmware colors are 0x00BBGGRR (BGR): idx 4 = red, idx 2 = blue.</summary>
     public static IEnumerable<ColorItem> PresetColors() =>
@@ -36,13 +40,11 @@ public static class Options
         hex.Select((h, i) => new ColorItem(1, i, (Color)ColorConverter.ConvertFromString(h), true));
 }
 
-public sealed record IntOption(int Key, string Label);
-
 public sealed record ColorItem(int Mode, int Index, Color Color, bool IsCustom)
 {
     public SolidColorBrush Brush { get; } = new(Color);
     public string Hex => $"#{Color.R:X2}{Color.G:X2}{Color.B:X2}";
-    public string Tooltip => IsCustom ? $"Власний колір {Index + 1}: {Hex}" : $"Стандартний колір {Index + 1}";
+    public string Tooltip => IsCustom ? Loc.F("Color.CustomTip", Index + 1, Hex) : Loc.F("Color.PresetTip", Index + 1);
 }
 
 public enum SlotState { Unknown, Reading, Synced, Different, NotAssigned, ReadFailed, Writing }
@@ -58,7 +60,7 @@ public sealed class SlotVM : Observable
 
     public int Slot { get; init; }
     public string Shortcut { get; init; } = "";
-    public string Header => $"Слот {Slot}";
+    public string Header => Loc.F("Slot.Header", Slot);
 
     public string? DeviceName { get => _deviceName; set { Set(ref _deviceName, value); Raise(nameof(DeviceNameText)); } }
     public string DeviceNameText => DeviceName is { Length: > 0 } n ? n : "—";
@@ -73,23 +75,14 @@ public sealed class SlotVM : Observable
     }
     public string Detail { get => _detail; set => Set(ref _detail, value); }
 
-    public string StateText => State switch
-    {
-        SlotState.Reading => "читаю…",
-        SlotState.Writing => "записую…",
-        SlotState.Synced => "✓ збігається з файлом",
-        SlotState.Different => "≠ відрізняється від файлу",
-        SlotState.NotAssigned => "профіль не призначено",
-        SlotState.ReadFailed => "✗ не вдалося прочитати",
-        _ => "не прочитано",
-    };
+    public string StateText => Loc.T("SlotState." + State);
 
     public Brush StateBrush => State switch
     {
-        SlotState.Synced => new SolidColorBrush(Color.FromRgb(0x5E, 0xD0, 0x6A)),
-        SlotState.Different => new SolidColorBrush(Color.FromRgb(0xF0, 0xB4, 0x3C)),
-        SlotState.ReadFailed => new SolidColorBrush(Color.FromRgb(0xF0, 0x5A, 0x5A)),
-        SlotState.Reading or SlotState.Writing => new SolidColorBrush(Color.FromRgb(0x6C, 0xB6, 0xFF)),
-        _ => new SolidColorBrush(Color.FromRgb(0x9A, 0x9A, 0x9A)),
+        SlotState.Synced => new SolidColorBrush(Color.FromRgb(0x3F, 0xB9, 0x50)),
+        SlotState.Different => new SolidColorBrush(Color.FromRgb(0xE0, 0x9A, 0x20)),
+        SlotState.ReadFailed => new SolidColorBrush(Color.FromRgb(0xE8, 0x4A, 0x4A)),
+        SlotState.Reading or SlotState.Writing => new SolidColorBrush(Color.FromRgb(0x4C, 0x9E, 0xF0)),
+        _ => new SolidColorBrush(Color.FromRgb(0x90, 0x90, 0x90)),
     };
 }

@@ -1,5 +1,6 @@
 using System.Collections.Concurrent;
 using ControllerAPIs;
+using WolverineTool.Localization;
 using WolverineTool.Model;
 
 namespace WolverineTool.Device;
@@ -18,9 +19,9 @@ public sealed record DeviceInfo(string Id, string Name, string Firmware, int Bat
     /// </summary>
     public string Connection => DockFwRaw switch
     {
-        0xFFFFFFFF => "кабель USB",
-        0 => "невідомо",
-        _ => "донгл 2.4 ГГц",
+        0xFFFFFFFF => Loc.T("Conn.Cable"),
+        0 => Loc.T("Conn.Unknown"),
+        _ => Loc.T("Conn.Dongle"),
     };
 
     public string ConnectionDebug => $"getConnectionType={ConnectionTypeRaw}, dongle FW=0x{DockFwRaw:X8}";
@@ -62,9 +63,24 @@ public sealed class WolverineDevice : IDisposable
 
     private T? SafeCall<T>(Func<T> f, T? fallback, string? what = null)
     {
-        try { return f(); }
+        var sw = AppLog.Verbose ? System.Diagnostics.Stopwatch.StartNew() : null;
+        try
+        {
+            var r = f();
+            if (sw != null) _log($"  · {what ?? "call"} -> {Describe(r)} ({sw.ElapsedMilliseconds} ms)");
+            return r;
+        }
         catch (Exception ex) { _log($"! {what ?? "call"} failed: {ex.Message}"); return fallback; }
     }
+
+    private static string Describe(object? o) => o switch
+    {
+        null => "null",
+        string s => $"'{s}'",
+        System.Collections.IEnumerable e => "[" + string.Join(",", e.Cast<object>().Take(16)) + "]",
+        _ when o.GetType().FullName?.StartsWith("ControllerAPIs.") == true => o.GetType().Name,
+        _ => o.ToString() ?? "",
+    };
 
     private bool Do(string what, Func<bool> f)
     {
@@ -97,19 +113,19 @@ public sealed class WolverineDevice : IDisposable
     public Task<(bool Healthy, DeviceInfo Info, string Reason)> HealthCheckAsync() => Run(() =>
     {
         var info = ReadInfoOnce();
-        if (info.Firmware == "0.0.0.0") return (false, info, "версія прошивки читається як 0.0.0.0");
+        if (info.Firmware == "0.0.0.0") return (false, info, Loc.T("R.FwZero"));
         if (!IsSaneName(info.Name))
         {
             var again = SafeCall(() => _c.getName(), "", "getName") ?? "";
-            if (!IsSaneName(again)) return (false, info, $"ім'я геймпада читається криво ('{info.Name}')");
+            if (!IsSaneName(again)) return (false, info, Loc.F("R.BadName", info.Name));
             info = info with { Name = again };
         }
         for (int s = 1; s <= 4; s++)
         {
             var a = SafeCall(() => _c.GetProfileName((uint)s), null, "GetProfileName");
             var b = SafeCall(() => _c.GetProfileName((uint)s), null, "GetProfileName");
-            if (a != b) return (false, info, $"ім'я слоту {s} читається нестабільно ('{a}' / '{b}')");
-            if (string.IsNullOrEmpty(a)) return (false, info, $"ім'я слоту {s} порожнє");
+            if (a != b) return (false, info, Loc.F("R.SlotUnstable", s, a, b));
+            if (string.IsNullOrEmpty(a)) return (false, info, Loc.F("R.SlotEmpty", s));
         }
         return (true, info, "");
     });
@@ -122,7 +138,7 @@ public sealed class WolverineDevice : IDisposable
     {
         var problems = new List<string>();
         var name = SafeCall(() => _c.GetProfileName((uint)slot), null, "GetProfileName");
-        if (string.IsNullOrWhiteSpace(name)) problems.Add("порожнє ім'я");
+        if (string.IsNullOrWhiteSpace(name)) problems.Add("empty name");
 
         var p = new Profile { Name = name ?? "", Source = $"controller slot {slot}" };
         // GetEffect() returns the ACTIVE slot's effect/color no matter which slot is selected
@@ -151,7 +167,7 @@ public sealed class WolverineDevice : IDisposable
                 p.Lighting.Speed = (int)SafeCall(() => fx.GetSpeed(), 0u);
             }
             else problems.Add("GetEffect=null");
-            if (bright < 0) problems.Add("яскравість -1");
+            if (bright < 0) problems.Add("brightness -1");
             else p.Lighting.Brightness = bright;
 
             int circ = 0;
@@ -181,20 +197,20 @@ public sealed class WolverineDevice : IDisposable
                 SafeCall(() => _c.GetDigitalTrigger(id, out act, out rapid), false, "GetDigitalTrigger");
                 t.Mode = mode == 0 ? "analog" : "digital";
                 t.RangeFrom = from; t.RangeTo = to; t.ActuationPoint = act; t.RapidTrigger = rapid;
-                if (from == 0 && to == 0) problems.Add($"тригер {(id == 1 ? "L" : "R")}: діапазон 0–0");
+                if (from == 0 && to == 0) problems.Add($"trigger {(id == 1 ? "L" : "R")}: range 0-0");
             }
 
             foreach (var m in p.Mapping)
             {
                 var mi = SafeCall(() => _c.GetMapping2(m.Button), null, "GetMapping2");
                 var key = mi == null ? "" : SafeCall(() => mi.GetMappingKey(), "") ?? "";
-                if (key == "") { problems.Add($"{m.Button}: порожній маппінг"); m.Target = "NONE"; continue; }
+                if (key == "") { problems.Add($"{m.Button}: empty mapping"); m.Target = "NONE"; continue; }
                 m.Target = key;
                 if (key is "SENSITIVITYCLUTCHLEFT" or "SENSITIVITYCLUTCHDUAL") p.ClutchLeft = (int)SafeCall(() => mi!.GetParam1(), 5u);
                 if (key is "SENSITIVITYCLUTCHRIGHT" or "SENSITIVITYCLUTCHDUAL") p.ClutchRight = (int)SafeCall(() => mi!.GetParam2(), 5u);
             }
 
-            if (dzL == 0 && dzR == 0 && sleep == 0) problems.Add("дедзони і таймер сну = 0");
+            if (dzL == 0 && dzR == 0 && sleep == 0) problems.Add("deadzones and sleep timer = 0");
         }
         finally
         {
@@ -232,7 +248,7 @@ public sealed class WolverineDevice : IDisposable
             Thread.Sleep(300);
         }
         return new SlotRead(slot, prev?.Name, null,
-            lastProblems.Count > 0 ? lastProblems : new List<string> { "читання не стабілізувалось" });
+            lastProblems.Count > 0 ? lastProblems : new List<string> { "reads did not stabilize" });
     }
 
     // ------------------------------------------------------------------ slot write
@@ -301,25 +317,25 @@ public sealed class WolverineDevice : IDisposable
     public Task<List<string>> WriteSlotAsync(int slot, Profile profile, IList<uint> customColorsBgr, IProgress<string>? progress = null) => Run(() =>
     {
         var name = Profile.Sanitize(profile.Name);
-        if (name.Length == 0) return new List<string> { "порожнє ім'я профілю — не записую" };
+        if (name.Length == 0) return new List<string> { Loc.T("E.EmptyProfileName") };
 
-        List<string> diff = new() { "не перевірено" };
+        List<string> diff = new() { "not verified" };
         for (int attempt = 1; attempt <= 3; attempt++)
         {
-            progress?.Report($"Слот {slot}: запис (спроба {attempt})…");
+            progress?.Report(Loc.F("Slot.WriteProgress", slot, attempt));
             _log($"slot {slot}: write attempt {attempt} ('{name}')");
             WriteSlotOnce(slot, profile, customColorsBgr);
 
             var current = SafeCall(() => _c.GetProfileName((uint)slot), null, "GetProfileName");
             if (current != name) Do($"SetOBMProfileName({slot})", () => _c.SetOBMProfileName((uint)slot, name));
 
-            progress?.Report($"Слот {slot}: перевірка…");
+            progress?.Report(Loc.F("Slot.VerifyProgress", slot));
             Thread.Sleep(200);
             var back = ReadSlotStable(slot);
             if (back.Settings == null) { diff = back.Problems; _log($"slot {slot}: verify read failed: {string.Join("; ", diff)}"); continue; }
 
             diff = profile.DiffOnDevice(back.Settings);
-            if (back.Name != name) diff.Insert(0, $"ім'я: '{back.Name}' ≠ '{name}'");
+            if (back.Name != name) diff.Insert(0, Loc.F("Slot.NameDiff", back.Name) + $" ≠ '{name}'");
             if (diff.Count == 0) { _log($"slot {slot}: write verified OK"); return diff; }
             _log($"slot {slot}: verify mismatch: {string.Join("; ", diff)}");
         }
@@ -334,10 +350,10 @@ public sealed class WolverineDevice : IDisposable
     public Task<string?> SetControllerNameAsync(string name) => Run(() =>
     {
         var n = Profile.Sanitize(name);
-        if (!IsSaneName(n)) return "ім'я має містити 3–24 латинських символи";
-        if (!Do("setName", () => _c.setName(n))) return "геймпад відхилив запис";
+        if (!IsSaneName(n)) return Loc.T("E.ControllerNameRule");
+        if (!Do("setName", () => _c.setName(n))) return Loc.T("E.ControllerRejected");
         Thread.Sleep(200);
         var back = SafeCall(() => _c.getName(), "") ?? "";
-        return back == n ? null : $"після запису ім'я читається як '{back}'";
+        return back == n ? null : Loc.F("E.NameReadsAs", back);
     });
 }

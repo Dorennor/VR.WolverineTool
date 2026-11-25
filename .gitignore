@@ -13,3 +13,5 @@ profiles/deleted/
 .vs/
 .vscode/
 *.user
+
+dist/

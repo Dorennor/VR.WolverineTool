@@ -29,13 +29,26 @@ profiles/snapshots/  controller state captured on connect and before every write
 deploy.ps1           build + register the app (requires Windows Developer Mode)
 ```
 
-## Build & install
+## Install (no build needed)
 
-```powershell
-powershell -ExecutionPolicy Bypass -File .\deploy.ps1
-```
+1. Download `WolverineTool-<version>.zip` from Releases and unzip it.
+2. Run `Install.cmd`: pick the install folder (e.g. `D:\Programs`), confirm UAC once if
+   Developer Mode is off. The app starts and appears in the Start menu as **Wolverine Tool**.
+3. In the app: ⚙ → **Data folder** / **Backup** → *Restore from backup*.
 
-Then start **Wolverine Tool** from the Start menu. Close Razer's app while using it.
+App data (profiles, slot assignments, snapshots, custom colors, logs) lives in
+`Documents\Wolverine Tool` by default (follows Documents folder redirection) and is
+independent of the install folder. `config.json` (language, theme, paths) is always there too.
+
+Close Razer's own app while using Wolverine Tool.
+
+## Develop
+
+- Open `WolverineTool.slnx` in Visual Studio (x64).
+- `deploy.ps1` — build + register `<repo>\layout` for testing (Developer Mode required).
+- `tools\build-release.ps1 -Version X.Y.Z [-Publish]` — self-contained release zip in `dist\` (and a GitHub release with `-Publish`).
+- `tools\make-icons.ps1` — regenerate icons.
+- UI strings: `src\Localization\Strings.en.xaml` / `Strings.uk.xaml` (English is the default).
 
 ## Notes
 

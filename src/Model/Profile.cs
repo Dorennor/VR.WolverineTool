@@ -180,33 +180,35 @@ public sealed class Profile : Observable
     {
         var d = new List<string>();
         void Cmp<T>(string what, T a, T b) { if (!EqualityComparer<T>.Default.Equals(a, b)) d.Add($"{what}: {a} ≠ {b}"); }
+        static string L(string key, params object[] a) => Localization.Loc.F(key, a);
 
         foreach (var b in Catalog.ExtraButtons) Cmp(b, GetMapping(b), other.GetMapping(b));
-        if (Mapping.Any(m => m.Target is "SENSITIVITYCLUTCHLEFT" or "SENSITIVITYCLUTCHDUAL")) Cmp("Clutch L", ClutchLeft, other.ClutchLeft);
-        if (Mapping.Any(m => m.Target is "SENSITIVITYCLUTCHRIGHT" or "SENSITIVITYCLUTCHDUAL")) Cmp("Clutch R", ClutchRight, other.ClutchRight);
+        if (Mapping.Any(m => m.Target is "SENSITIVITYCLUTCHLEFT" or "SENSITIVITYCLUTCHDUAL")) Cmp(L("F.ClutchL"), ClutchLeft, other.ClutchLeft);
+        if (Mapping.Any(m => m.Target is "SENSITIVITYCLUTCHRIGHT" or "SENSITIVITYCLUTCHDUAL")) Cmp(L("F.ClutchR"), ClutchRight, other.ClutchRight);
         foreach (var (n, a, b) in new[] { ("LT", LeftTrigger, other.LeftTrigger), ("RT", RightTrigger, other.RightTrigger) })
         {
-            Cmp($"{n} mode", a.Mode, b.Mode);
-            Cmp($"{n} range from", a.RangeFrom, b.RangeFrom);
-            Cmp($"{n} range to", a.RangeTo, b.RangeTo);
-            Cmp($"{n} actuation", a.ActuationPoint, b.ActuationPoint);
-            Cmp($"{n} rapid", a.RapidTrigger, b.RapidTrigger);
+            Cmp(L("F.TrigMode", n), a.Mode, b.Mode);
+            Cmp(L("F.TrigFrom", n), a.RangeFrom, b.RangeFrom);
+            Cmp(L("F.TrigTo", n), a.RangeTo, b.RangeTo);
+            Cmp(L("F.TrigAct", n), a.ActuationPoint, b.ActuationPoint);
+            Cmp(L("F.TrigRapid", n), a.RapidTrigger, b.RapidTrigger);
         }
-        Cmp("Deadzone L", DeadzoneLeft, other.DeadzoneLeft);
-        Cmp("Deadzone R", DeadzoneRight, other.DeadzoneRight);
-        Cmp("Prevent double deadzone", PreventDoubleDeadzone, other.PreventDoubleDeadzone);
-        Cmp("Circularity", Circularity, other.Circularity);
-        Cmp("Ignore diagonals", IgnoreDiagonals, other.IgnoreDiagonals);
-        Cmp("Vibration", VibrationLevel, other.VibrationLevel);
-        Cmp("Sleep", SleepMinutes, other.SleepMinutes);
+        Cmp(L("F.DzL"), DeadzoneLeft, other.DeadzoneLeft);
+        Cmp(L("F.DzR"), DeadzoneRight, other.DeadzoneRight);
+        Cmp(L("F.PreventDouble"), PreventDoubleDeadzone, other.PreventDoubleDeadzone);
+        Cmp(L("F.Circularity"), Circularity, other.Circularity);
+        Cmp(L("F.Diagonals"), IgnoreDiagonals, other.IgnoreDiagonals);
+        Cmp(L("F.Vibration"), VibrationLevel, other.VibrationLevel);
+        Cmp(L("F.Sleep"), SleepMinutes, other.SleepMinutes);
         // Effect/color can only be read for the active slot; skip when either side is unknown.
         bool knownFx = Lighting.Effect != Model.Lighting.Unknown && other.Lighting.Effect != Model.Lighting.Unknown;
         if (knownFx)
         {
-            Cmp("Lighting effect", Lighting.Effect, other.Lighting.Effect);
-            if (Lighting.Effect == "static") Cmp("Static color", Lighting.StaticIndex, other.Lighting.StaticIndex);
+            Cmp(L("F.Effect"), Lighting.Effect, other.Lighting.Effect);
+            if (Lighting.Effect == "static")
+                Cmp(L("F.Color"), $"{Lighting.StaticMode}:{Lighting.StaticIndex}", $"{other.Lighting.StaticMode}:{other.Lighting.StaticIndex}");
         }
-        if (Lighting.Effect != "none" && other.Lighting.Effect != "none") Cmp("Brightness", Lighting.Brightness, other.Lighting.Brightness);
+        if (Lighting.Effect != "none" && other.Lighting.Effect != "none") Cmp(L("F.Brightness"), Lighting.Brightness, other.Lighting.Brightness);
         return d;
     }
 

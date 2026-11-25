@@ -9,6 +9,8 @@ using System.Windows.Media;
 using System.Windows.Threading;
 using ControllerAPIs;
 using WolverineTool.Device;
+using WolverineTool.Dialogs;
+using WolverineTool.Localization;
 using WolverineTool.Model;
 using WolverineTool.Native;
 using WolverineTool.Storage;
@@ -17,11 +19,7 @@ namespace WolverineTool;
 
 public partial class MainWindow : Window, INotifyPropertyChanged
 {
-    // <project>\layout\WolverineTool.exe -> <project>
-    private static readonly string ProjectRoot = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, ".."));
-    private static readonly string LogFile = Path.Combine(ProjectRoot, "logs", $"app_{DateTime.Now:yyyy-MM-dd_HH-mm-ss}.log");
-
-    private readonly ProfileStore _store = new(Path.Combine(ProjectRoot, "profiles"));
+    private readonly ProfileStore _store = new(AppPaths.ProfilesDir);
     private Hailey? _hailey;
     private WolverineDevice? _device;
     private bool _healthy;
@@ -35,24 +33,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
     private bool _suppressSlotSave;
     private bool _syncingColor;
     private bool _sawAdding;
-    private List<string> _customColors;
-
-    /// <summary>
-    /// Replacing/moving/clearing items in Library makes the slot ComboBoxes push null
-    /// into AssignedId. Run such changes through here so assignments survive.
-    /// </summary>
-    private void PreserveAssignments(Action change)
-    {
-        var saved = Slots.ToDictionary(s => s.Slot, s => s.AssignedId);
-        _suppressSlotSave = true;
-        try { change(); }
-        finally
-        {
-            foreach (var s in Slots)
-                s.AssignedId = saved[s.Slot] is { } id && Library.Any(p => p.Id == id) ? id : null;
-            _suppressSlotSave = false;
-        }
-    }
+    private readonly List<string> _customColors;
 
     public ObservableCollection<Profile> Library { get; } = new();
     public ObservableCollection<SlotVM> Slots { get; } = new(new[]
@@ -84,29 +65,31 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         InitializeComponent();
         DataContext = this;
         SlotsList.ItemsSource = Slots;
-        Directory.CreateDirectory(Path.GetDirectoryName(LogFile)!);
         _customColors = _store.LoadCustomColors();
         CustomColorBox.TextChanged += (_, _) =>
         {
             if (Catalog.IsHexColor(CustomColorBox.Text))
                 CustomColorPreview.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#" + CustomColorBox.Text.Trim().TrimStart('#')));
         };
+        AppLog.Line += line => Dispatcher.BeginInvoke(() =>
+        {
+            LogBox.AppendText(line + Environment.NewLine);
+            if (LogBox.LineCount > 3000) LogBox.Text = string.Join(Environment.NewLine, LogBox.Text.Split(Environment.NewLine).TakeLast(2000));
+            LogBox.ScrollToEnd();
+        });
+        App.CanRestart = () => ConfirmDiscardEdits();
         Loaded += (_, _) => Startup();
         Closing += MainWindow_Closing;
     }
 
-    // ================================================================ logging / status
+    private static void Log(string s) => AppLog.Write(s);
 
-    private void Log(string s)
-    {
-        var line = $"{DateTime.Now:HH:mm:ss.fff}  {s}";
-        try { File.AppendAllText(LogFile, line + Environment.NewLine); } catch { }
-        Dispatcher.BeginInvoke(() =>
-        {
-            LogBox.AppendText(line + Environment.NewLine);
-            LogBox.ScrollToEnd();
-        });
-    }
+    private DialogAnswer Ask(string message, DialogButtons buttons = DialogButtons.OkCancel, DialogKind kind = DialogKind.Question, string? primary = null) =>
+        MessageDialog.Show(this, message, buttons, kind, primaryText: primary);
+
+    private void Tell(string message, DialogKind kind = DialogKind.Info) => MessageDialog.Show(this, message, DialogButtons.Ok, kind);
+
+    // ================================================================ status
 
     private enum Conn { Starting, Waiting, Checking, Healthy, Bad, Disconnected }
 
@@ -116,10 +99,10 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         StatusDetail.Text = detail;
         StatusDot.Fill = new SolidColorBrush(c switch
         {
-            Conn.Healthy => Color.FromRgb(0x5E, 0xD0, 0x6A),
-            Conn.Bad => Color.FromRgb(0xF0, 0x5A, 0x5A),
-            Conn.Checking or Conn.Waiting => Color.FromRgb(0xF0, 0xB4, 0x3C),
-            _ => Color.FromRgb(0x9A, 0x9A, 0x9A),
+            Conn.Healthy => Color.FromRgb(0x3F, 0xB9, 0x50),
+            Conn.Bad => Color.FromRgb(0xE8, 0x4A, 0x4A),
+            Conn.Checking or Conn.Waiting => Color.FromRgb(0xE0, 0x9A, 0x20),
+            _ => Color.FromRgb(0x90, 0x90, 0x90),
         });
     }
 
@@ -127,11 +110,12 @@ public partial class MainWindow : Window, INotifyPropertyChanged
 
     private void Startup()
     {
-        Log($"Wolverine Tool started. Project: {ProjectRoot}");
+        var v = global::Windows.ApplicationModel.Package.Current.Id.Version;
+        Log($"Wolverine Tool {v.Major}.{v.Minor}.{v.Build} started. Data: {AppPaths.DataDir}  Language: {Loc.Current}  Theme: {AppSettings.Current.Theme}  Verbose: {AppSettings.Current.VerboseLogging}");
         LoadLibrary();
         AutoImportIfEmpty();
 
-        SetStatus(Conn.Waiting, "Шукаю геймпад…", "Якщо довго не з'являється — поворуши стік або натисни «Перепідключити».");
+        SetStatus(Conn.Waiting, Loc.T("S.Searching"), Loc.T("S.SearchingDetail"));
         try
         {
             // Razer's library needs a CoreWindow on this thread (see CoreWindowShim).
@@ -141,7 +125,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         catch (Exception ex)
         {
             Log("Failed to init Razer library: " + ex);
-            SetStatus(Conn.Bad, "Не вдалося завантажити бібліотеку Razer", ex.Message);
+            SetStatus(Conn.Bad, Loc.T("S.LibFailed"), ex.Message);
             return;
         }
 
@@ -164,13 +148,11 @@ public partial class MainWindow : Window, INotifyPropertyChanged
             var waited = (DateTime.Now - started).TotalSeconds;
             if (_sawAdding && waited > 8)
             {
-                // the library started connecting and got stuck half-way
                 _watchdog.Stop();
-                AutoReconnect("підключення зависло на півдорозі");
+                AutoReconnect(Loc.T("S.Stalled"));
             }
             else if (!_sawAdding && waited > 8)
-                SetStatus(Conn.Waiting, "Геймпад не знайдено",
-                    "Увімкни геймпад (кнопка Xbox) або підключи донгл/кабель. Застосунок підхопить його сам.");
+                SetStatus(Conn.Waiting, Loc.T("S.NotFound"), Loc.T("S.NotFoundDetail"));
         };
         _watchdog.Start();
     }
@@ -192,7 +174,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         _healthy = false;
         foreach (var s in Slots) { s.State = SlotState.Unknown; s.IsActive = false; }
         ConnectionText.Text = "—";
-        SetStatus(Conn.Disconnected, "Геймпад відключено", "Підключи його знову (донгл або кабель).");
+        SetStatus(Conn.Disconnected, Loc.T("S.Disconnected"), Loc.T("S.DisconnectedDetail"));
         RaiseCaps();
     }
 
@@ -200,7 +182,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
     {
         if (_device == null) return;
         _busy = true; _healthy = false; RaiseCaps();
-        SetStatus(Conn.Checking, "Перевіряю з'єднання…", "Після підключення геймпаду потрібно кілька секунд, щоб «прогрітися».");
+        SetStatus(Conn.Checking, Loc.T("S.Checking"), Loc.T("S.CheckingDetail"));
         if (initial) await Task.Delay(2500);
 
         string reason = "";
@@ -217,7 +199,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
 
         if (info != null)
         {
-            DeviceInfoText.Text = $"FW {info.Firmware} · батарея {(info.Battery >= 0 ? info.Battery + "%" : "?")}";
+            DeviceInfoText.Text = Loc.F("H.DeviceInfo", info.Firmware, info.Battery >= 0 ? info.Battery + "%" : "?");
             ConnectionText.Text = info.Connection;
             ConnectionText.ToolTip = info.ConnectionDebug;
             Log($"connection: {info.Connection} ({info.ConnectionDebug})");
@@ -232,14 +214,13 @@ public partial class MainWindow : Window, INotifyPropertyChanged
 
         if (_healthy)
         {
-            SetStatus(Conn.Healthy, "Підключено, з'єднання стабільне", "Можна читати й записувати.");
+            SetStatus(Conn.Healthy, Loc.T("S.Healthy"), Loc.T("S.HealthyDetail"));
             RaiseCaps();
             if (await ReadAllSlots(snapshotLabel: "on-connect")) ResetAutoReconnect();
         }
         else
         {
-            SetStatus(Conn.Bad, "З'єднання погане — запис заблоковано",
-                $"Причина: {reason}. Натисни «Перепідключити» (і поворуши стік), поки не стане зеленим.");
+            SetStatus(Conn.Bad, Loc.T("S.Bad"), Loc.F("S.BadDetail", reason));
             RaiseCaps();
             AutoReconnect(reason);
         }
@@ -248,7 +229,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
     // ---------------------------------------------------------------- auto-reconnect
 
     private const int MaxAutoReconnects = 4;
-    private static readonly string AutoReconnectFile = Path.Combine(ProjectRoot, "logs", "autoreconnect.txt");
+    private static string AutoReconnectFile => Path.Combine(AppPaths.LogsDir, "autoreconnect.txt");
 
     /// <summary>
     /// Restart the app to get a fresh connection, at most MaxAutoReconnects times in a row
@@ -259,7 +240,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         if (_dirty)
         {
             Log($"auto-reconnect skipped (unsaved edits): {reason}");
-            return; // status already tells the user to press «Перепідключити»
+            return;
         }
 
         int count = 0;
@@ -274,44 +255,22 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         {
             Log($"auto-reconnect gave up after {count} attempts: {reason}");
             ResetAutoReconnect();
-            SetStatus(Conn.Bad, $"Автоперепідключення не допомогло ({count} спроби)",
-                "Вийми й встав донгл або підключи кабель, поворуши стік, потім натисни «Перепідключити».");
+            SetStatus(Conn.Bad, Loc.F("S.AutoGaveUp", count), Loc.T("S.AutoGaveUpDetail"));
             return;
         }
 
         count++;
-        try { File.WriteAllText(AutoReconnectFile, count.ToString()); } catch { }
+        try { Directory.CreateDirectory(AppPaths.LogsDir); File.WriteAllText(AutoReconnectFile, count.ToString()); } catch { }
         Log($"auto-reconnect {count}/{MaxAutoReconnects}: {reason}");
-        SetStatus(Conn.Checking, $"Автоматично перепідключаюсь… (спроба {count}/{MaxAutoReconnects})", $"Причина: {reason}. Поворуши стік — це іноді допомагає.");
+        SetStatus(Conn.Checking, Loc.F("S.AutoReconnecting", count, MaxAutoReconnects), Loc.F("S.AutoReconnectingDetail", reason));
         await Task.Delay(1500);
         if (_dirty) return;
-        RestartApp();
+        App.Restart();
     }
 
     private static void ResetAutoReconnect()
     {
         try { if (File.Exists(AutoReconnectFile)) File.Delete(AutoReconnectFile); } catch { }
-    }
-
-    private void RestartApp()
-    {
-        try
-        {
-            var pfn = global::Windows.ApplicationModel.Package.Current.Id.FamilyName;
-            Log("restarting app for a fresh connection");
-            // Start the new instance only ~3 s after this one has exited: launching it while the
-            // old process still holds the controller makes the new connection stall.
-            Process.Start(new ProcessStartInfo("cmd.exe",
-                $"/c ping -n 4 127.0.0.1 >nul & start \"\" explorer.exe shell:AppsFolder\\{pfn}!App")
-            { CreateNoWindow = true, UseShellExecute = false, WindowStyle = ProcessWindowStyle.Hidden });
-            _dirty = false;
-            Application.Current.Shutdown();
-        }
-        catch (Exception ex)
-        {
-            Log("restart failed: " + ex.Message);
-            MessageBox.Show(this, "Не вдалося перезапуститись: " + ex.Message, "Wolverine Tool");
-        }
     }
 
     private async void Recheck_Click(object sender, RoutedEventArgs e) => await RunHealthCheck(initial: false);
@@ -322,8 +281,10 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         // The Razer library registers itself with Windows when created and can't be
         // re-created in the same process, so a clean reconnect = restart the app.
         ResetAutoReconnect(); // a manual reconnect starts a fresh series of auto attempts
-        RestartApp();
+        App.Restart();
     }
+
+    private void Settings_Click(object sender, RoutedEventArgs e) => new SettingsWindow { Owner = this }.ShowDialog();
 
     // ================================================================ slots
 
@@ -338,7 +299,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
 
         if (failed.Count > 0)
         {
-            MarkSessionBad($"слоти {string.Join(", ", failed)} перестали читатися");
+            MarkSessionBad(Loc.F("S.SlotsStoppedReading", string.Join(", ", failed)));
             return false;
         }
         if (snapshotLabel != null)
@@ -354,8 +315,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
     {
         _healthy = false;
         Log($"session marked BAD: {reason}");
-        SetStatus(Conn.Bad, "З'єднання деградувало — запис заблоковано",
-            $"{reason}. Натисни «Перепідключити» (і поворуши стік), поки не стане зеленим. Геймпад не змінено.");
+        SetStatus(Conn.Bad, Loc.T("S.Degraded"), Loc.F("S.DegradedDetail", reason));
         RaiseCaps();
         AutoReconnect(reason);
     }
@@ -368,7 +328,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         if (r.Settings == null)
         {
             s.State = SlotState.ReadFailed;
-            s.Detail = "з'єднання повертає сміття — потрібне перепідключення";
+            s.Detail = Loc.T("Slot.GarbageDetail");
             Log($"slot {s.Slot}: read failed: {string.Join("; ", r.Problems)}");
             return false;
         }
@@ -386,19 +346,21 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         var assigned = Library.FirstOrDefault(p => p.Id == s.AssignedId);
         if (assigned == null) { s.State = SlotState.NotAssigned; s.Detail = ""; return; }
         var diff = assigned.DiffOnDevice(s.DeviceSettings);
-        if (!string.Equals(assigned.Name, s.DeviceName, StringComparison.Ordinal)) diff.Insert(0, $"ім'я «{s.DeviceName}»");
+        if (!string.Equals(assigned.Name, s.DeviceName, StringComparison.Ordinal)) diff.Insert(0, Loc.F("Slot.NameDiff", s.DeviceName));
         s.State = diff.Count == 0 ? SlotState.Synced : SlotState.Different;
         s.Detail = diff.Count == 0 ? "" : string.Join("; ", diff.Take(4)) + (diff.Count > 4 ? $" … (+{diff.Count - 4})" : "");
         if (diff.Count == 0 && s.DeviceSettings.Lighting.Effect == Lighting.Unknown)
-            s.Detail = "колір перевіряється лише для активного слоту";
+            s.Detail = Loc.T("Slot.ColorActiveOnly");
     }
 
     private void UpdateAllSlotStates() { foreach (var s in Slots) UpdateSlotState(s); }
 
+    private void SaveSlotAssignments() => _store.SaveSlots(Slots.ToDictionary(s => s.Slot, s => s.AssignedId));
+
     private void SlotAssignment_Changed(object sender, SelectionChangedEventArgs e)
     {
         if (!IsLoaded || _suppressSlotSave) return;
-        _store.SaveSlots(Slots.ToDictionary(s => s.Slot, s => s.AssignedId));
+        SaveSlotAssignments();
         UpdateAllSlotStates();
     }
 
@@ -408,7 +370,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         _busy = true; RaiseCaps();
         var ok = await ReadSlot(s);
         _busy = false; RaiseCaps();
-        if (!ok) MarkSessionBad($"слот {s.Slot} перестав читатися");
+        if (!ok) MarkSessionBad(Loc.F("S.SlotStoppedReading", s.Slot));
     }
 
     /// <summary>Open the profile assigned to this slot in the editor.</summary>
@@ -416,7 +378,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
     {
         if ((sender as FrameworkElement)?.Tag is not SlotVM s) return;
         var p = Library.FirstOrDefault(x => x.Id == s.AssignedId);
-        if (p == null) { MessageBox.Show(this, "Цьому слоту ще не призначено профіль з бібліотеки.", "Wolverine Tool"); return; }
+        if (p == null) { Tell(Loc.T("M.NoProfileForSlot")); return; }
         LibraryList.SelectedItem = p;
         LibraryList.ScrollIntoView(p);
     }
@@ -427,11 +389,10 @@ public partial class MainWindow : Window, INotifyPropertyChanged
     {
         if ((sender as FrameworkElement)?.Tag is not SlotVM s) return;
         var p = Library.FirstOrDefault(x => x.Id == s.AssignedId);
-        if (p == null) { MessageBox.Show(this, "Спершу вибери профіль з бібліотеки для цього слоту.", "Wolverine Tool"); return; }
+        if (p == null) { Tell(Loc.T("M.PickProfileFirst")); return; }
         if (_dirty && _original?.Id == p.Id &&
-            MessageBox.Show(this, "У редакторі є незбережені зміни цього профілю. Записати в геймпад ВЕРСІЮ З ФАЙЛУ (без цих змін)?",
-                "Wolverine Tool", MessageBoxButton.OKCancel) != MessageBoxResult.OK) return;
-        if (MessageBox.Show(this, $"Записати «{p.Name}» у слот {s.Slot}?", "Wolverine Tool", MessageBoxButton.OKCancel) != MessageBoxResult.OK) return;
+            Ask(Loc.T("M.UnsavedWriteFile"), kind: DialogKind.Warning) != DialogAnswer.Ok) return;
+        if (Ask(Loc.F("M.ConfirmWrite", p.Name, s.Slot), primary: Loc.T("M.WriteBtn")) != DialogAnswer.Ok) return;
         await WriteSlots(new[] { (s, p) });
     }
 
@@ -439,9 +400,9 @@ public partial class MainWindow : Window, INotifyPropertyChanged
     {
         var jobs = Slots.Select(s => (s, p: Library.FirstOrDefault(x => x.Id == s.AssignedId)))
                         .Where(j => j.p != null).Select(j => (j.s, j.p!)).ToArray();
-        if (jobs.Length == 0) { MessageBox.Show(this, "Жодному слоту не призначено профіль.", "Wolverine Tool"); return; }
-        var list = string.Join("\n", jobs.Select(j => $"  слот {j.s.Slot}: {j.Item2.Name}"));
-        if (MessageBox.Show(this, $"Записати з файлів:\n{list}", "Wolverine Tool", MessageBoxButton.OKCancel) != MessageBoxResult.OK) return;
+        if (jobs.Length == 0) { Tell(Loc.T("M.NoAssignments")); return; }
+        var list = string.Join("\n", jobs.Select(j => Loc.F("M.WriteAllLine", j.s.Slot, j.Item2.Name)));
+        if (Ask(Loc.F("M.ConfirmWriteAll", list), primary: Loc.T("M.WriteBtn")) != DialogAnswer.Ok) return;
         await WriteSlots(jobs);
     }
 
@@ -466,13 +427,12 @@ public partial class MainWindow : Window, INotifyPropertyChanged
             {
                 s.DeviceName = Profile.Sanitize(p.Name);
                 s.DeviceSettings = p.Clone();
-                s.Detail = $"записано та перевірено {DateTime.Now:HH:mm:ss}";
                 UpdateSlotState(s);
-                if (s.State == SlotState.Synced) s.Detail = $"записано та перевірено {DateTime.Now:HH:mm:ss}";
+                if (s.State == SlotState.Synced) s.Detail = Loc.F("Slot.WrittenAt", DateTime.Now.ToString("HH:mm:ss"));
             }
             else
             {
-                failures.Add($"Слот {s.Slot}: {string.Join("; ", diff)}");
+                failures.Add(Loc.F("M.WriteFailedLine", s.Slot, string.Join("; ", diff)));
                 await ReadSlot(s);
             }
         }
@@ -481,8 +441,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         if (failures.Count > 0)
         {
             Log("write failures: " + string.Join(" | ", failures));
-            MessageBox.Show(this, "Не все записалось після 3 спроб:\n\n" + string.Join("\n", failures) +
-                "\n\nСпробуй «Перепідключити» і повторити.", "Wolverine Tool", MessageBoxButton.OK, MessageBoxImage.Warning);
+            Tell(Loc.F("M.WriteFailed", string.Join("\n", failures)), DialogKind.Warning);
         }
     }
 
@@ -495,19 +454,20 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         foreach (var x in Slots) x.IsActive = x.Slot == info.ActiveSlot;
         Log($"activate slot {s.Slot}: result={ok}, active now {info.ActiveSlot}");
         // now this slot's color is readable — refresh it
-        var readOk = info.ActiveSlot == s.Slot ? await ReadSlot(s) : true;
+        var readOk = info.ActiveSlot != s.Slot || await ReadSlot(s);
         _busy = false; RaiseCaps();
-        if (!readOk) MarkSessionBad($"слот {s.Slot} перестав читатися");
+        if (!readOk) MarkSessionBad(Loc.F("S.SlotStoppedReading", s.Slot));
     }
 
     private void SlotToLibrary_Click(object sender, RoutedEventArgs e)
     {
         if ((sender as FrameworkElement)?.Tag is not SlotVM s) return;
-        if (s.DeviceSettings == null) { MessageBox.Show(this, "Слот ще не прочитано (або читання не вдалося).", "Wolverine Tool"); return; }
+        if (s.DeviceSettings == null) { Tell(Loc.T("M.SlotNotRead")); return; }
+        if (!ConfirmDiscardEdits()) return;
         var p = s.DeviceSettings.Clone();
         p.Id = Guid.NewGuid().ToString("N")[..12];
         p.Name = UniqueName(Profile.Sanitize(s.DeviceName) is { Length: > 0 } n ? n : $"Slot {s.Slot}");
-        p.Source = $"прочитано зі слоту {s.Slot} {DateTime.Now:yyyy-MM-dd HH:mm}";
+        p.Source = Loc.F("M.ReadFromSlot", s.Slot, DateTime.Now.ToString("yyyy-MM-dd HH:mm"));
         if (p.Lighting.Effect == Lighting.Unknown)
         {
             // color is only readable for the active slot: take it from the assigned profile, else default
@@ -518,12 +478,10 @@ public partial class MainWindow : Window, INotifyPropertyChanged
             p.Lighting.Speed = assigned?.Lighting.Speed ?? 0;
         }
         _store.Save(p);
-        Library.Add(p);
-        SortLibrary();
+        AddToLibraryTop(p);
         s.AssignedId = p.Id;
-        _store.SaveSlots(Slots.ToDictionary(x => x.Slot, x => x.AssignedId));
+        SaveSlotAssignments();
         UpdateAllSlotStates();
-        LibraryList.SelectedItem = p;
         Log($"slot {s.Slot} saved to library as '{p.Name}'");
     }
 
@@ -534,10 +492,27 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         var err = await _device.SetControllerNameAsync(ControllerNameBox.Text);
         _busy = false; RaiseCaps();
         Log(err == null ? $"controller renamed to '{ControllerNameBox.Text}'" : $"rename failed: {err}");
-        MessageBox.Show(this, err ?? "Ім'я геймпада змінено.", "Wolverine Tool");
+        Tell(err ?? Loc.T("M.Renamed"), err == null ? DialogKind.Success : DialogKind.Warning);
     }
 
     // ================================================================ library
+
+    /// <summary>
+    /// Replacing/moving/clearing items in Library makes the slot ComboBoxes push null
+    /// into AssignedId. Run such changes through here so assignments survive.
+    /// </summary>
+    private void PreserveAssignments(Action change)
+    {
+        var saved = Slots.ToDictionary(s => s.Slot, s => s.AssignedId);
+        _suppressSlotSave = true;
+        try { change(); }
+        finally
+        {
+            foreach (var s in Slots)
+                s.AssignedId = saved[s.Slot] is { } id && Library.Any(p => p.Id == id) ? id : null;
+            _suppressSlotSave = false;
+        }
+    }
 
     private void LoadLibrary()
     {
@@ -567,6 +542,14 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         _suppressSelection = false;
     }
 
+    /// <summary>New/duplicated profiles go to the top so they are easy to find; they get sorted once saved.</summary>
+    private void AddToLibraryTop(Profile p)
+    {
+        PreserveAssignments(() => Library.Insert(0, p));
+        LibraryList.SelectedItem = p;
+        LibraryList.ScrollIntoView(p);
+    }
+
     private string UniqueName(string baseName)
     {
         var n = baseName;
@@ -592,25 +575,29 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         foreach (var s in Slots)
             if (s.AssignedId == null && slotNames.TryGetValue(s.Slot, out var nm))
                 s.AssignedId = Library.FirstOrDefault(p => p.Name == nm)?.Id;
-        _store.SaveSlots(Slots.ToDictionary(s => s.Slot, s => s.AssignedId));
+        SaveSlotAssignments();
         UpdateAllSlotStates();
         Log($"import from {dir}: {imported} imported, {skipped} skipped");
-        if (!silent) MessageBox.Show(this, $"Імпортовано: {imported}\nПропущено (вже є з такою назвою): {skipped}", "Wolverine Tool");
+        if (!silent) Tell(Loc.F("M.Imported", imported, skipped), DialogKind.Success);
     }
 
     private void ImportRazer_Click(object sender, RoutedEventArgs e)
     {
+        if (!ConfirmDiscardEdits()) return;
         var latest = ProfileStore.FindLatestRazerBackup();
         var dlg = new Microsoft.Win32.OpenFolderDialog
         {
-            Title = "Папка бекапу (з onboard-slots.json / cloud-profiles.json)",
+            Title = Loc.T("Lib.ImportFolderTitle"),
             InitialDirectory = latest ?? Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
         };
         if (dlg.ShowDialog(this) == true) ImportFrom(dlg.FolderName, silent: false);
     }
 
-    private void OpenFolder_Click(object sender, RoutedEventArgs e) =>
+    private void OpenFolder_Click(object sender, RoutedEventArgs e)
+    {
+        Directory.CreateDirectory(_store.Root);
         Process.Start(new ProcessStartInfo("explorer.exe", $"\"{_store.Root}\"") { UseShellExecute = true });
+    }
 
     private void NewProfile_Click(object sender, RoutedEventArgs e)
     {
@@ -618,9 +605,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         var p = new Profile { Name = UniqueName("New profile") };
         p.HookChildren();
         _store.Save(p);
-        Library.Add(p);
-        SortLibrary();
-        LibraryList.SelectedItem = p;
+        AddToLibraryTop(p);
     }
 
     private void DuplicateProfile_Click(object sender, RoutedEventArgs e)
@@ -630,21 +615,20 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         p.Id = Guid.NewGuid().ToString("N")[..12];
         p.Name = UniqueName(Profile.Sanitize(_original.Name + " copy"));
         _store.Save(p);
-        Library.Add(p);
-        SortLibrary();
-        LibraryList.SelectedItem = p;
+        AddToLibraryTop(p);
     }
 
     private void DeleteProfile_Click(object sender, RoutedEventArgs e)
     {
         if (_original == null) return;
         var usedIn = Slots.Where(s => s.AssignedId == _original.Id).Select(s => s.Slot).ToList();
-        var msg = $"Видалити «{_original.Name}»?" + (usedIn.Count > 0 ? $"\nВін призначений слотам: {string.Join(", ", usedIn)}." : "") +
-                  "\n(Файл переїде в profiles\\deleted, геймпад не змінюється.)";
-        if (MessageBox.Show(this, msg, "Wolverine Tool", MessageBoxButton.OKCancel) != MessageBoxResult.OK) return;
+        var msg = Loc.F("M.ConfirmDelete", _original.Name) +
+                  (usedIn.Count > 0 ? Loc.F("M.DeleteAssigned", string.Join(", ", usedIn)) : "") +
+                  Loc.T("M.DeleteNote");
+        if (Ask(msg, kind: DialogKind.Warning, primary: Loc.T("M.DeleteBtn")) != DialogAnswer.Ok) return;
         _store.Delete(_original);
         foreach (var s in Slots.Where(s => s.AssignedId == _original.Id)) s.AssignedId = null;
-        _store.SaveSlots(Slots.ToDictionary(s => s.Slot, s => s.AssignedId));
+        SaveSlotAssignments();
         var removed = _original;
         PreserveAssignments(() => Library.Remove(removed));
         _dirty = false;
@@ -673,26 +657,74 @@ public partial class MainWindow : Window, INotifyPropertyChanged
     {
         _original = p;
         _editing = p?.Clone();
-        if (_editing != null) _editing.Changed = MarkDirty;
-        _editing?.HookChildren();
         if (_editing != null)
         {
-            // HookChildren forwards to Changed, which we just set
-            foreach (var m in _editing.Mapping) m.Changed = MarkDirty;
-            _editing.LeftTrigger.Changed = MarkDirty;
-            _editing.RightTrigger.Changed = MarkDirty;
-            _editing.Lighting.Changed = MarkDirty;
+            _editing.Changed = MarkDirty;
+            _editing.HookChildren(); // children forward to Changed
         }
         Editor.DataContext = _editing;
         RebuildColorList();
         UpdateLightingPanels();
         Editor.Visibility = _editing != null ? Visibility.Visible : Visibility.Collapsed;
         EditorHint.Visibility = _editing != null ? Visibility.Collapsed : Visibility.Visible;
-        SourceText.Text = p == null ? "" : $"Файл змінено: {p.Modified:yyyy-MM-dd HH:mm}" + (p.Source != null ? $" · джерело: {p.Source}" : "");
+        EditorScroll.ScrollToTop();
+        SourceText.Text = p == null ? "" :
+            Loc.F("Ed.FileInfo", p.Modified.ToString("yyyy-MM-dd HH:mm")) + (p.Source != null ? Loc.F("Ed.Source", p.Source) : "");
         SetDirty(false);
     }
 
     private void MarkDirty() => SetDirty(true);
+
+    private void SetDirty(bool d)
+    {
+        _dirty = d;
+        DirtyMark.Visibility = d ? Visibility.Visible : Visibility.Collapsed;
+        SaveButton.IsEnabled = d;
+        RevertButton.IsEnabled = d;
+    }
+
+    private bool ConfirmDiscardEdits()
+    {
+        if (!_dirty) return true;
+        var r = Ask(Loc.T("M.UnsavedSave"), DialogButtons.YesNoCancel);
+        if (r == DialogAnswer.Cancel) return false;
+        if (r == DialogAnswer.Yes) return SaveEditing();
+        SetDirty(false);
+        return true;
+    }
+
+    private bool SaveEditing()
+    {
+        if (_editing == null || _original == null) return true;
+        var name = Profile.Sanitize(_editing.Name);
+        if (name.Length == 0) { Tell(Loc.T("M.NameEmpty"), DialogKind.Warning); return false; }
+        if (Library.Any(p => p.Id != _original.Id && string.Equals(p.Name, name, StringComparison.OrdinalIgnoreCase)))
+        { Tell(Loc.T("M.NameExists"), DialogKind.Warning); return false; }
+
+        _editing.Name = name;
+        _store.Save(_editing);
+        var idx = Library.IndexOf(_original);
+        var saved = _editing;
+        _suppressSelection = true;
+        PreserveAssignments(() => Library[idx] = saved);
+        LibraryList.SelectedItem = saved;
+        _suppressSelection = false;
+        SortLibrary();
+        Log($"profile saved: '{saved.Name}'");
+        ShowInEditor(saved);
+        LibraryList.ScrollIntoView(saved);
+        UpdateAllSlotStates();
+        return true;
+    }
+
+    private void Save_Click(object sender, RoutedEventArgs e) => SaveEditing();
+
+    private void Revert_Click(object sender, RoutedEventArgs e) => ShowInEditor(_original);
+
+    private void MainWindow_Closing(object? sender, CancelEventArgs e)
+    {
+        if (!ConfirmDiscardEdits()) e.Cancel = true;
+    }
 
     // ---------------------------------------------------------------- lighting
 
@@ -728,10 +760,8 @@ public partial class MainWindow : Window, INotifyPropertyChanged
 
     private void AddCustomColor_Click(object sender, RoutedEventArgs e)
     {
-        if (!Catalog.IsHexColor(CustomColorBox.Text))
-        { MessageBox.Show(this, "Колір має бути у форматі #RRGGBB, наприклад #FF8800.", "Wolverine Tool"); return; }
-        if (_customColors.Count >= Catalog.MaxCustomColors)
-        { MessageBox.Show(this, $"Можна мати максимум {Catalog.MaxCustomColors} власних кольорів (як і в оригінальній програмі).", "Wolverine Tool"); return; }
+        if (!Catalog.IsHexColor(CustomColorBox.Text)) { Tell(Loc.T("M.BadHex"), DialogKind.Warning); return; }
+        if (_customColors.Count >= Catalog.MaxCustomColors) { Tell(Loc.F("M.MaxCustom", Catalog.MaxCustomColors), DialogKind.Warning); return; }
         var hex = "#" + CustomColorBox.Text.Trim().TrimStart('#').ToUpperInvariant();
         _customColors.Add(hex);
         _store.SaveCustomColors(_customColors);
@@ -744,10 +774,10 @@ public partial class MainWindow : Window, INotifyPropertyChanged
     {
         if (ColorList.SelectedItem is not ColorItem { IsCustom: true } item) return;
         var users = Library.Where(p => p.Lighting.StaticMode == 1 && p.Lighting.StaticIndex == item.Index).Select(p => p.Name).ToList();
-        var msg = $"Видалити власний колір {item.Hex}?" +
-                  (users.Count > 0 ? $"\nЙого використовують: {string.Join(", ", users)} — вони отримають зелений (стандартний 1)." : "") +
-                  "\nНаступні власні кольори зсунуться на одну позицію (профілі оновляться автоматично).";
-        if (MessageBox.Show(this, msg, "Wolverine Tool", MessageBoxButton.OKCancel) != MessageBoxResult.OK) return;
+        var msg = Loc.F("M.RemoveCustom", item.Hex) +
+                  (users.Count > 0 ? Loc.F("M.RemoveCustomUsers", string.Join(", ", users)) : "") +
+                  Loc.T("M.RemoveCustomShift");
+        if (Ask(msg, kind: DialogKind.Warning, primary: Loc.T("M.DeleteBtn")) != DialogAnswer.Ok) return;
 
         _customColors.RemoveAt(item.Index);
         _store.SaveCustomColors(_customColors);
@@ -766,55 +796,5 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         Log($"custom color removed: {item.Hex}");
         RebuildColorList();
         UpdateAllSlotStates();
-    }
-
-    private void SetDirty(bool d)
-    {
-        _dirty = d;
-        DirtyMark.Visibility = d ? Visibility.Visible : Visibility.Collapsed;
-        SaveButton.IsEnabled = d;
-        RevertButton.IsEnabled = d;
-    }
-
-    private bool ConfirmDiscardEdits()
-    {
-        if (!_dirty) return true;
-        var r = MessageBox.Show(this, "Є незбережені зміни в профілі. Зберегти?", "Wolverine Tool", MessageBoxButton.YesNoCancel);
-        if (r == MessageBoxResult.Cancel) return false;
-        if (r == MessageBoxResult.Yes) return SaveEditing();
-        SetDirty(false);
-        return true;
-    }
-
-    private bool SaveEditing()
-    {
-        if (_editing == null || _original == null) return true;
-        var name = Profile.Sanitize(_editing.Name);
-        if (name.Length == 0) { MessageBox.Show(this, "Назва не може бути порожньою (тільки латиниця, цифри, пробіли, символи).", "Wolverine Tool"); return false; }
-        if (Library.Any(p => p.Id != _original.Id && string.Equals(p.Name, name, StringComparison.OrdinalIgnoreCase)))
-        { MessageBox.Show(this, "Профіль з такою назвою вже існує.", "Wolverine Tool"); return false; }
-
-        _editing.Name = name;
-        _store.Save(_editing);
-        var idx = Library.IndexOf(_original);
-        var saved = _editing;
-        _suppressSelection = true;
-        PreserveAssignments(() => Library[idx] = saved);
-        LibraryList.SelectedItem = saved;
-        _suppressSelection = false;
-        SortLibrary();
-        Log($"profile saved: '{saved.Name}'");
-        ShowInEditor(saved);
-        UpdateAllSlotStates();
-        return true;
-    }
-
-    private void Save_Click(object sender, RoutedEventArgs e) => SaveEditing();
-
-    private void Revert_Click(object sender, RoutedEventArgs e) => ShowInEditor(_original);
-
-    private void MainWindow_Closing(object? sender, CancelEventArgs e)
-    {
-        if (!ConfirmDiscardEdits()) e.Cancel = true;
     }
 }
