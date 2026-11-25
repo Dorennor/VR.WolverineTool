@@ -21,7 +21,7 @@
                     <TextBlock x:Name="StatusDetail" Style="{StaticResource Muted}" FontSize="12" TextWrapping="Wrap" MaxWidth="460"/>
                 </StackPanel>
 
-                <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" Content="&#xE713;" Margin="8,0,0,0"
+                <Button DockPanel.Dock="Right" FontFamily="{StaticResource IconFont}" FontSize="16" Content="&#xE713;" Margin="8,0,0,0"
                         ToolTip="{DynamicResource H.Settings}" Click="Settings_Click"/>
                 <Button x:Name="ReconnectButton" DockPanel.Dock="Right" Content="{DynamicResource H.Reconnect}" Margin="8,0,0,0" Click="Reconnect_Click"/>
                 <Button x:Name="RecheckButton" DockPanel.Dock="Right" Content="{DynamicResource H.Recheck}" Margin="8,0,0,0" Click="Recheck_Click" IsEnabled="False"/>
