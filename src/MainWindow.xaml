@@ -17,26 +17,38 @@
 
         <!-- connection bar -->
         <Border Grid.Row="0" Style="{StaticResource Card}" Margin="0,0,0,12">
-            <DockPanel LastChildFill="False">
-                <Ellipse x:Name="StatusDot" Width="12" Height="12" Fill="Gray" VerticalAlignment="Center" Margin="0,0,10,0"/>
-                <StackPanel VerticalAlignment="Center">
-                    <TextBlock x:Name="StatusText" Text="{DynamicResource H.Starting}" FontWeight="SemiBold" FontSize="14"/>
-                    <TextBlock x:Name="StatusDetail" Style="{StaticResource Muted}" FontSize="12" TextWrapping="Wrap" MaxWidth="460"/>
-                </StackPanel>
+            <StackPanel>
+                <!-- row 1: connection state + actions -->
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" FontFamily="{StaticResource IconFont}" FontSize="16" Content="&#xE713;" Margin="8,0,0,0"
+                            VerticalAlignment="Center" ToolTip="{DynamicResource H.Settings}" Click="Settings_Click"/>
+                    <Button x:Name="ReconnectButton" DockPanel.Dock="Right" Content="{DynamicResource H.Reconnect}" Margin="8,0,0,0"
+                            VerticalAlignment="Center" Click="Reconnect_Click"/>
+                    <Button x:Name="RecheckButton" DockPanel.Dock="Right" Content="{DynamicResource H.Recheck}" Margin="8,0,0,0"
+                            VerticalAlignment="Center" Click="Recheck_Click" IsEnabled="False"/>
+                    <Ellipse x:Name="StatusDot" Width="12" Height="12" Fill="Gray" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock x:Name="StatusText" Text="{DynamicResource H.Starting}" FontWeight="SemiBold" FontSize="14"/>
+                        <TextBlock x:Name="StatusDetail" Style="{StaticResource Muted}" FontSize="12" TextWrapping="Wrap"/>
+                    </StackPanel>
+                </DockPanel>
 
-                <Button DockPanel.Dock="Right" FontFamily="{StaticResource IconFont}" FontSize="16" Content="&#xE713;" Margin="8,0,0,0"
-                        ToolTip="{DynamicResource H.Settings}" Click="Settings_Click"/>
-                <Button x:Name="ReconnectButton" DockPanel.Dock="Right" Content="{DynamicResource H.Reconnect}" Margin="8,0,0,0" Click="Reconnect_Click"/>
-                <Button x:Name="RecheckButton" DockPanel.Dock="Right" Content="{DynamicResource H.Recheck}" Margin="8,0,0,0" Click="Recheck_Click" IsEnabled="False"/>
-                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,8,0">
-                    <TextBlock Text="{DynamicResource H.Controller}" Style="{StaticResource Muted}" Margin="0,0,8,0"/>
-                    <TextBox x:Name="ControllerNameBox" Width="200" MaxLength="24" IsEnabled="False"/>
-                    <Button x:Name="RenameControllerButton" Content="{DynamicResource H.Rename}" Margin="6,0,0,0" Click="RenameController_Click" IsEnabled="False"/>
-                    <TextBlock Text="{DynamicResource H.Connection}" Style="{StaticResource Muted}" Margin="16,0,6,0"/>
-                    <TextBlock x:Name="ConnectionText" Text="—" FontWeight="SemiBold" VerticalAlignment="Center"/>
-                    <TextBlock x:Name="DeviceInfoText" Style="{StaticResource Muted}" Margin="16,0,0,0"/>
-                </StackPanel>
-            </DockPanel>
+                <Separator Margin="0,10,0,10" Opacity="0.5"/>
+
+                <!-- row 2: controller info -->
+                <WrapPanel VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal" Margin="0,0,24,0">
+                        <TextBlock Text="{DynamicResource H.Controller}" Style="{StaticResource Muted}" Margin="0,0,8,0"/>
+                        <TextBox x:Name="ControllerNameBox" Width="220" MaxLength="24" IsEnabled="False"/>
+                        <Button x:Name="RenameControllerButton" Content="{DynamicResource H.Rename}" Margin="6,0,0,0" Click="RenameController_Click" IsEnabled="False"/>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,24,0">
+                        <TextBlock Text="{DynamicResource H.Connection}" Style="{StaticResource Muted}" Margin="0,0,6,0"/>
+                        <TextBlock x:Name="ConnectionText" Text="—" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                    </StackPanel>
+                    <TextBlock x:Name="DeviceInfoText" Style="{StaticResource Muted}" VerticalAlignment="Center"/>
+                </WrapPanel>
+            </StackPanel>
         </Border>
 
         <!-- main -->
