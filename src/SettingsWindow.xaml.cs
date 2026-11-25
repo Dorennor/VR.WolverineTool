@@ -33,6 +33,13 @@ public partial class SettingsWindow : Window
         ThemeCombo.SelectedValue = s.Theme;
 
         VerboseCheck.IsChecked = s.VerboseLogging;
+
+        KeepCombo.ItemsSource = new[] { 1, 3, 5, 10, 20, 50 }
+            .Select(n => new IntOption(n, () => n.ToString()))
+            .Append(new IntOption(0, () => Loc.T("Set.KeepAll")))
+            .ToArray();
+        KeepCombo.SelectedValue = s.BackupKeepCount;
+        if (KeepCombo.SelectedIndex < 0) KeepCombo.SelectedValue = 5;
         RefreshPaths();
 
         RenderVersion();
@@ -189,12 +196,22 @@ public partial class SettingsWindow : Window
 
     private void OpenBackupFolder_Click(object sender, RoutedEventArgs e) => OpenInExplorer(AppPaths.BackupDir);
 
+    private void Keep_Changed(object sender, SelectionChangedEventArgs e)
+    {
+        if (_loading || KeepCombo.SelectedValue is not int keep) return;
+        AppSettings.Current.BackupKeepCount = keep;
+        AppSettings.Save();
+        AppLog.Write($"settings: keep {keep} backups (0 = all)");
+    }
+
     private void BackupNow_Click(object sender, RoutedEventArgs e)
     {
         try
         {
             var zip = DataTools.CreateBackup(AppPaths.BackupDir);
             AppLog.Write($"backup created: {zip}");
+            foreach (var old in DataTools.PruneBackups(AppPaths.BackupDir, AppSettings.Current.BackupKeepCount))
+                AppLog.Write($"old backup removed (keep {AppSettings.Current.BackupKeepCount}): {old}");
             MessageDialog.Show(this, Loc.F("Set.BackupDone", zip), kind: DialogKind.Success);
         }
         catch (Exception ex)

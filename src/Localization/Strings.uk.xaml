@@ -259,4 +259,7 @@
     <sys:String xml:space="preserve" x:Key="Set.TestedWith">Wolverine Tool перевірено з: геймпад {0}, радіо {1}, донгл {2}.</sys:String>
     <sys:String xml:space="preserve" x:Key="M.FirmwareChangeLine">•  {0}: {1} → {2}</sys:String>
     <sys:String xml:space="preserve" x:Key="M.FirmwareChanged">Прошивка геймпада змінилась з минулого підключення:&#10;{0}&#10;&#10;Wolverine Tool перевірено з: геймпад {1}, радіо {2}, донгл {3}. Оновлення прошивки може змінити те, як геймпад працює із застосунком — якщо щось виглядає не так, перевір застосунок перед записом профілів.</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.KeepBackups">Зберігати останні</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.KeepBackupsSuffix">бекапів — старіші видаляються після кожного нового бекапу</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.KeepAll">усі</sys:String>
 </ResourceDictionary>

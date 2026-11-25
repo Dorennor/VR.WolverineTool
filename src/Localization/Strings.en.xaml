@@ -259,4 +259,7 @@
     <sys:String xml:space="preserve" x:Key="Set.TestedWith">Wolverine Tool was tested with: controller {0}, radio {1}, dongle {2}.</sys:String>
     <sys:String xml:space="preserve" x:Key="M.FirmwareChangeLine">•  {0}: {1} → {2}</sys:String>
     <sys:String xml:space="preserve" x:Key="M.FirmwareChanged">The controller firmware changed since the last connection:&#10;{0}&#10;&#10;Wolverine Tool was tested with controller {1}, radio {2}, dongle {3}. A firmware update can change how the controller works with the app — if something looks wrong, have the app checked before writing profiles.</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.KeepBackups">Keep the last</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.KeepBackupsSuffix">backups — older ones are deleted after each new backup</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.KeepAll">all</sys:String>
 </ResourceDictionary>

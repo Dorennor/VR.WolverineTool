@@ -38,6 +38,8 @@ public sealed class AppSettings
     public string? DataDir { get; set; }
     /// <summary>Where "Backup now" puts zip files (e.g. a Google Drive folder); null = &lt;data&gt;\backups.</summary>
     public string? BackupDir { get; set; }
+    /// <summary>How many backup zips to keep in the backup folder (0 = keep all).</summary>
+    public int BackupKeepCount { get; set; } = 5;
 
     /// <summary>Last firmware versions seen per controller id (to notice firmware updates).</summary>
     public Dictionary<string, FirmwareRecord> KnownFirmware { get; set; } = new();
@@ -151,6 +153,21 @@ public static class DataTools
         }
         finally { try { Directory.Delete(tmp, true); } catch { } }
         return zip;
+    }
+
+    public const string BackupFilePattern = "WolverineTool-backup-*.zip";
+
+    /// <summary>Delete the oldest Wolverine Tool backups beyond <paramref name="keep"/> (0 = keep all). Returns deleted files.</summary>
+    public static List<string> PruneBackups(string backupDir, int keep)
+    {
+        var deleted = new List<string>();
+        if (keep <= 0 || !Directory.Exists(backupDir)) return deleted;
+        foreach (var f in new DirectoryInfo(backupDir).GetFiles(BackupFilePattern)
+                     .OrderByDescending(f => f.Name).Skip(keep))
+        {
+            try { f.Delete(); deleted.Add(f.Name); } catch { }
+        }
+        return deleted;
     }
 
     /// <summary>
