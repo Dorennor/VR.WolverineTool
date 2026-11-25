@@ -67,6 +67,8 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         InitializeComponent();
         DataContext = this;
         SlotsList.ItemsSource = Slots;
+        foreach (var s in Slots)
+            s.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(SlotVM.State)) RefreshSlotsWarning(); };
         _customColors = _store.LoadCustomColors();
         CustomColorBox.TextChanged += (_, _) =>
         {
@@ -360,6 +362,24 @@ public partial class MainWindow : Window, INotifyPropertyChanged
     }
 
     private void UpdateAllSlotStates() { foreach (var s in Slots) UpdateSlotState(s); }
+
+    private IEnumerable<SlotVM> ProblemSlots() => Slots.Where(s => s.State is SlotState.Different or SlotState.ReadFailed);
+
+    /// <summary>Visible banner above the slot list, so a problem in a scrolled-away slot is never missed.</summary>
+    private void RefreshSlotsWarning()
+    {
+        var problems = ProblemSlots().ToList();
+        SlotsWarning.Visibility = problems.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+        if (problems.Count == 0) return;
+        SlotsWarningText.Text = Loc.F("Slots.Warn", string.Join(", ", problems.Select(s =>
+            $"{s.Slot} ({Loc.T(s.State == SlotState.ReadFailed ? "Slots.WarnFailed" : "Slots.WarnDiff")})")));
+    }
+
+    private void ShowProblemSlot_Click(object sender, RoutedEventArgs e)
+    {
+        if (ProblemSlots().FirstOrDefault() is not { } s) return;
+        (SlotsList.ItemContainerGenerator.ContainerFromItem(s) as FrameworkElement)?.BringIntoView();
+    }
 
     private void SaveSlotAssignments() => _store.SaveSlots(Slots.ToDictionary(s => s.Slot, s => s.AssignedId));
 

@@ -49,6 +49,15 @@
             <!-- slots -->
             <DockPanel Grid.Column="0">
                 <TextBlock DockPanel.Dock="Top" Text="{DynamicResource Slots.Title}" Style="{StaticResource PaneTitle}"/>
+                <!-- shown when any slot differs from its file or failed to read (slots may be scrolled out of view) -->
+                <Border x:Name="SlotsWarning" DockPanel.Dock="Top" Visibility="Collapsed" Margin="0,0,0,10" Padding="10,8"
+                        Background="#33E09A20" BorderBrush="#E09A20" BorderThickness="1" CornerRadius="8">
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Content="{DynamicResource Slots.WarnShow}" Margin="8,0,0,0" VerticalAlignment="Center" Click="ShowProblemSlot_Click"/>
+                        <TextBlock FontFamily="{StaticResource IconFont}" Text="&#xE7BA;" Foreground="#E09A20" FontSize="18" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <TextBlock x:Name="SlotsWarningText" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                    </DockPanel>
+                </Border>
                 <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,4,0,0">
                     <Button x:Name="ReadAllButton" Content="{DynamicResource Slots.ReadAll}" Click="ReadAll_Click" IsEnabled="False"/>
                     <Button x:Name="WriteAllButton" Content="{DynamicResource Slots.WriteAll}" Margin="8,0,0,0" Click="WriteAll_Click" IsEnabled="False"
