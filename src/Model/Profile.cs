@@ -41,6 +41,22 @@ public static class Catalog
     public static readonly string[] Circularity = ["standard", "circular"];
     public static readonly string[] LightingEffects = ["static", "spectrum", "none"];
 
+    /// <summary>Spectrum speed values used by the firmware: 1 = slow, 0 = medium, 2 = fast.</summary>
+    public static readonly int[] SpectrumSpeeds = [1, 0, 2];
+
+    public const int MaxCustomColors = 8;
+
+    /// <summary>"#RRGGBB" -> firmware 0x00BBGGRR (same as Razer's hexColorToDec).</summary>
+    public static uint HexToBgr(string hex)
+    {
+        var v = Convert.ToUInt32(hex.TrimStart('#'), 16);
+        uint r = (v >> 16) & 0xFF, g = (v >> 8) & 0xFF, b = v & 0xFF;
+        return r | (g << 8) | (b << 16);
+    }
+
+    public static bool IsHexColor(string? s) =>
+        s != null && System.Text.RegularExpressions.Regex.IsMatch(s.Trim(), "^#?[0-9A-Fa-f]{6}$");
+
     /// <summary>
     /// Preset static colors of the controller (index 0-7), as read from firmware, in BGR (0x00BBGGRR):
     /// green, cyan, blue, purple, red, orange, yellow, white.

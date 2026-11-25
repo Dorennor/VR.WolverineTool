@@ -9,7 +9,22 @@ public sealed record SlotRead(int Slot, string? Name, Profile? Settings, List<st
     public bool Ok => Settings != null && !string.IsNullOrWhiteSpace(Name) && Problems.Count == 0;
 }
 
-public sealed record DeviceInfo(string Id, string Name, string Firmware, int Battery, int ActiveSlot);
+public sealed record DeviceInfo(string Id, string Name, string Firmware, int Battery, int ActiveSlot,
+                                int ConnectionTypeRaw = -1, uint DockFwRaw = 0)
+{
+    /// <summary>
+    /// Same rule as Razer's updater: dock (dongle) firmware 0xFFFFFFFF = no dongle in the path → cable.
+    /// 0 = could not be read.
+    /// </summary>
+    public string Connection => DockFwRaw switch
+    {
+        0xFFFFFFFF => "кабель USB",
+        0 => "невідомо",
+        _ => "донгл 2.4 ГГц",
+    };
+
+    public string ConnectionDebug => $"getConnectionType={ConnectionTypeRaw}, dongle FW=0x{DockFwRaw:X8}";
+}
 
 /// <summary>
 /// Safe wrapper around Razer's native controller object.
@@ -70,7 +85,9 @@ public sealed class WolverineDevice : IDisposable
         SafeCall(() => _c.getName(), "", "getName") ?? "",
         FormatVersion(SafeCall(() => _c.getFWVer(true), 0, "getFWVer")),
         SafeCall(() => _c.GetBatteryLevel(), -1, "GetBatteryLevel"),
-        SafeCall(() => _c.GetOBMActiveProfile(), -1, "GetOBMActiveProfile"));
+        SafeCall(() => _c.GetOBMActiveProfile(), -1, "GetOBMActiveProfile"),
+        SafeCall(() => _c.getConnectionType(), -1, "getConnectionType"),
+        SafeCall(() => _c.getDockFWVer(true), 0u, "getDockFWVer"));
 
     /// <summary>
     /// Is this session trustworthy? Firmware version non-zero, controller name sane,
@@ -220,7 +237,7 @@ public sealed class WolverineDevice : IDisposable
 
     // ------------------------------------------------------------------ slot write
 
-    private void WriteSlotOnce(int slot, Profile p)
+    private void WriteSlotOnce(int slot, Profile p, IList<uint> customColorsBgr)
     {
         Do("SetTempProfile", () => _c.SetTempProfile(slot));
         try
@@ -233,7 +250,7 @@ public sealed class WolverineDevice : IDisposable
                     // Wolverine V3 Pro: always mode 1 with a continuous index
                     // (0-7 = preset colors, 8-15 = custom colors) — same as Razer's lighting page.
                     var colorIndex = (uint)(p.Lighting.StaticIndex + (p.Lighting.StaticMode == 1 ? 8 : 0));
-                    Do("SetStaticEx", () => _c.SetStaticEx(1, colorIndex, new List<uint>()));
+                    Do("SetStaticEx", () => _c.SetStaticEx(1, colorIndex, customColorsBgr));
                     Do("SetBrightness", () => _c.SetBrightness(p.Lighting.Brightness));
                     break;
                 case "spectrum":
@@ -281,7 +298,7 @@ public sealed class WolverineDevice : IDisposable
     /// Write a profile to a slot and verify by reading back (up to 3 write attempts).
     /// Returns the list of remaining differences (empty = success).
     /// </summary>
-    public Task<List<string>> WriteSlotAsync(int slot, Profile profile, IProgress<string>? progress = null) => Run(() =>
+    public Task<List<string>> WriteSlotAsync(int slot, Profile profile, IList<uint> customColorsBgr, IProgress<string>? progress = null) => Run(() =>
     {
         var name = Profile.Sanitize(profile.Name);
         if (name.Length == 0) return new List<string> { "порожнє ім'я профілю — не записую" };
@@ -291,7 +308,7 @@ public sealed class WolverineDevice : IDisposable
         {
             progress?.Report($"Слот {slot}: запис (спроба {attempt})…");
             _log($"slot {slot}: write attempt {attempt} ('{name}')");
-            WriteSlotOnce(slot, profile);
+            WriteSlotOnce(slot, profile, customColorsBgr);
 
             var current = SafeCall(() => _c.GetProfileName((uint)slot), null, "GetProfileName");
             if (current != name) Do($"SetOBMProfileName({slot})", () => _c.SetOBMProfileName((uint)slot, name));

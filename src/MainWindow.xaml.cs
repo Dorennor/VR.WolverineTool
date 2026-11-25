@@ -33,6 +33,9 @@ public partial class MainWindow : Window, INotifyPropertyChanged
     private bool _dirty;
     private bool _suppressSelection;
     private bool _suppressSlotSave;
+    private bool _syncingColor;
+    private bool _sawAdding;
+    private List<string> _customColors;
 
     /// <summary>
     /// Replacing/moving/clearing items in Library makes the slot ComboBoxes push null
@@ -82,6 +85,12 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         DataContext = this;
         SlotsList.ItemsSource = Slots;
         Directory.CreateDirectory(Path.GetDirectoryName(LogFile)!);
+        _customColors = _store.LoadCustomColors();
+        CustomColorBox.TextChanged += (_, _) =>
+        {
+            if (Catalog.IsHexColor(CustomColorBox.Text))
+                CustomColorPreview.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#" + CustomColorBox.Text.Trim().TrimStart('#')));
+        };
         Loaded += (_, _) => Startup();
         Closing += MainWindow_Closing;
     }
@@ -136,7 +145,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
             return;
         }
 
-        _hailey.haileyAdding += () => Dispatcher.BeginInvoke(() => Log("controller: adding"));
+        _hailey.haileyAdding += () => Dispatcher.BeginInvoke(() => { _sawAdding = true; Log("controller: adding"); });
         _hailey.haileyAdded += c => Dispatcher.BeginInvoke(() => OnControllerAdded(c));
         _hailey.haileyRemoved += id => Dispatcher.BeginInvoke(() => OnControllerRemoved(id));
 
@@ -152,9 +161,16 @@ public partial class MainWindow : Window, INotifyPropertyChanged
                 if (list != null && list.Count > 0) { OnControllerAdded(list[0]); return; }
             }
             catch { }
-            if ((DateTime.Now - started).TotalSeconds > 8)
-                SetStatus(Conn.Waiting, "Геймпад не підключився",
-                    "Поворуши стік / натисни будь-яку кнопку. Якщо не допомагає — «Перепідключити».");
+            var waited = (DateTime.Now - started).TotalSeconds;
+            if (_sawAdding && waited > 8)
+            {
+                // the library started connecting and got stuck half-way
+                _watchdog.Stop();
+                AutoReconnect("підключення зависло на півдорозі");
+            }
+            else if (!_sawAdding && waited > 8)
+                SetStatus(Conn.Waiting, "Геймпад не знайдено",
+                    "Увімкни геймпад (кнопка Xbox) або підключи донгл/кабель. Застосунок підхопить його сам.");
         };
         _watchdog.Start();
     }
@@ -175,6 +191,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         _device = null;
         _healthy = false;
         foreach (var s in Slots) { s.State = SlotState.Unknown; s.IsActive = false; }
+        ConnectionText.Text = "—";
         SetStatus(Conn.Disconnected, "Геймпад відключено", "Підключи його знову (донгл або кабель).");
         RaiseCaps();
     }
@@ -201,6 +218,9 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         if (info != null)
         {
             DeviceInfoText.Text = $"FW {info.Firmware} · батарея {(info.Battery >= 0 ? info.Battery + "%" : "?")}";
+            ConnectionText.Text = info.Connection;
+            ConnectionText.ToolTip = info.ConnectionDebug;
+            Log($"connection: {info.Connection} ({info.ConnectionDebug})");
             if (WolverineDevice.IsSaneName(info.Name)) ControllerNameBox.Text = info.Name;
             foreach (var s in Slots) s.IsActive = s.Slot == info.ActiveSlot;
 
@@ -214,13 +234,83 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         {
             SetStatus(Conn.Healthy, "Підключено, з'єднання стабільне", "Можна читати й записувати.");
             RaiseCaps();
-            await ReadAllSlots(snapshotLabel: "on-connect");
+            if (await ReadAllSlots(snapshotLabel: "on-connect")) ResetAutoReconnect();
         }
         else
         {
             SetStatus(Conn.Bad, "З'єднання погане — запис заблоковано",
                 $"Причина: {reason}. Натисни «Перепідключити» (і поворуши стік), поки не стане зеленим.");
             RaiseCaps();
+            AutoReconnect(reason);
+        }
+    }
+
+    // ---------------------------------------------------------------- auto-reconnect
+
+    private const int MaxAutoReconnects = 4;
+    private static readonly string AutoReconnectFile = Path.Combine(ProjectRoot, "logs", "autoreconnect.txt");
+
+    /// <summary>
+    /// Restart the app to get a fresh connection, at most MaxAutoReconnects times in a row
+    /// (counter survives the restart via a small file). Never while edits are unsaved.
+    /// </summary>
+    private async void AutoReconnect(string reason)
+    {
+        if (_dirty)
+        {
+            Log($"auto-reconnect skipped (unsaved edits): {reason}");
+            return; // status already tells the user to press «Перепідключити»
+        }
+
+        int count = 0;
+        try
+        {
+            if (File.Exists(AutoReconnectFile) && DateTime.Now - File.GetLastWriteTime(AutoReconnectFile) < TimeSpan.FromMinutes(3))
+                int.TryParse(File.ReadAllText(AutoReconnectFile).Trim(), out count);
+        }
+        catch { }
+
+        if (count >= MaxAutoReconnects)
+        {
+            Log($"auto-reconnect gave up after {count} attempts: {reason}");
+            ResetAutoReconnect();
+            SetStatus(Conn.Bad, $"Автоперепідключення не допомогло ({count} спроби)",
+                "Вийми й встав донгл або підключи кабель, поворуши стік, потім натисни «Перепідключити».");
+            return;
+        }
+
+        count++;
+        try { File.WriteAllText(AutoReconnectFile, count.ToString()); } catch { }
+        Log($"auto-reconnect {count}/{MaxAutoReconnects}: {reason}");
+        SetStatus(Conn.Checking, $"Автоматично перепідключаюсь… (спроба {count}/{MaxAutoReconnects})", $"Причина: {reason}. Поворуши стік — це іноді допомагає.");
+        await Task.Delay(1500);
+        if (_dirty) return;
+        RestartApp();
+    }
+
+    private static void ResetAutoReconnect()
+    {
+        try { if (File.Exists(AutoReconnectFile)) File.Delete(AutoReconnectFile); } catch { }
+    }
+
+    private void RestartApp()
+    {
+        try
+        {
+            var pfn = global::Windows.ApplicationModel.Package.Current.Id.FamilyName;
+            Log("restarting app for a fresh connection");
+            // Start the new instance only ~3 s after this one has exited: launching it while the
+            // old process still holds the controller makes the new connection stall.
+            Process.Start(new ProcessStartInfo("cmd.exe",
+                $"/c ping -n 4 127.0.0.1 >nul & start \"\" explorer.exe shell:AppsFolder\\{pfn}!App")
+            { CreateNoWindow = true, UseShellExecute = false, WindowStyle = ProcessWindowStyle.Hidden });
+            _dirty = false;
+            Application.Current.Shutdown();
+        }
+        catch (Exception ex)
+        {
+            Log("restart failed: " + ex.Message);
+            MessageBox.Show(this, "Не вдалося перезапуститись: " + ex.Message, "Wolverine Tool");
         }
     }
 
@@ -231,26 +321,15 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         if (!ConfirmDiscardEdits()) return;
         // The Razer library registers itself with Windows when created and can't be
         // re-created in the same process, so a clean reconnect = restart the app.
-        try
-        {
-            var pfn = global::Windows.ApplicationModel.Package.Current.Id.FamilyName;
-            Log("reconnect: restarting app");
-            Process.Start(new ProcessStartInfo("explorer.exe", $"shell:AppsFolder\\{pfn}!App") { UseShellExecute = true });
-            _dirty = false;
-            Application.Current.Shutdown();
-        }
-        catch (Exception ex)
-        {
-            Log("reconnect failed: " + ex.Message);
-            MessageBox.Show(this, "Не вдалося перезапуститись: " + ex.Message, "Wolverine Tool");
-        }
+        ResetAutoReconnect(); // a manual reconnect starts a fresh series of auto attempts
+        RestartApp();
     }
 
     // ================================================================ slots
 
-    private async Task ReadAllSlots(string? snapshotLabel)
+    private async Task<bool> ReadAllSlots(string? snapshotLabel)
     {
-        if (_device == null) return;
+        if (_device == null) return false;
         _busy = true; RaiseCaps();
         var failed = new List<int>();
         foreach (var s in Slots)
@@ -260,13 +339,14 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         if (failed.Count > 0)
         {
             MarkSessionBad($"слоти {string.Join(", ", failed)} перестали читатися");
-            return;
+            return false;
         }
         if (snapshotLabel != null)
         {
             var f = _store.SaveSnapshot(snapshotLabel, Slots.Select(s => (s.Slot, s.DeviceName, s.DeviceSettings)));
             Log($"snapshot saved: {Path.GetFileName(f)}");
         }
+        return true;
     }
 
     /// <summary>The connection degraded mid-session: block writes until reconnect.</summary>
@@ -277,6 +357,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         SetStatus(Conn.Bad, "З'єднання деградувало — запис заблоковано",
             $"{reason}. Натисни «Перепідключити» (і поворуши стік), поки не стане зеленим. Геймпад не змінено.");
         RaiseCaps();
+        AutoReconnect(reason);
     }
 
     private async Task<bool> ReadSlot(SlotVM s)
@@ -379,7 +460,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
             s.State = SlotState.Writing;
             s.Detail = "";
             var progress = new Progress<string>(m => s.Detail = m);
-            var diff = await _device.WriteSlotAsync(s.Slot, p, progress);
+            var diff = await _device.WriteSlotAsync(s.Slot, p, _customColors.Select(Catalog.HexToBgr).ToList(), progress);
             s.State = SlotState.Unknown;
             if (diff.Count == 0)
             {
@@ -603,6 +684,8 @@ public partial class MainWindow : Window, INotifyPropertyChanged
             _editing.Lighting.Changed = MarkDirty;
         }
         Editor.DataContext = _editing;
+        RebuildColorList();
+        UpdateLightingPanels();
         Editor.Visibility = _editing != null ? Visibility.Visible : Visibility.Collapsed;
         EditorHint.Visibility = _editing != null ? Visibility.Collapsed : Visibility.Visible;
         SourceText.Text = p == null ? "" : $"Файл змінено: {p.Modified:yyyy-MM-dd HH:mm}" + (p.Source != null ? $" · джерело: {p.Source}" : "");
@@ -610,6 +693,80 @@ public partial class MainWindow : Window, INotifyPropertyChanged
     }
 
     private void MarkDirty() => SetDirty(true);
+
+    // ---------------------------------------------------------------- lighting
+
+    private void RebuildColorList()
+    {
+        _syncingColor = true;
+        var items = Options.PresetColors().Concat(Options.CustomColors(_customColors)).ToList();
+        ColorList.ItemsSource = items;
+        var l = _editing?.Lighting;
+        ColorList.SelectedItem = l == null ? null : items.FirstOrDefault(i => i.Mode == l.StaticMode && i.Index == l.StaticIndex);
+        RemoveCustomColorButton.IsEnabled = (ColorList.SelectedItem as ColorItem)?.IsCustom == true;
+        _syncingColor = false;
+    }
+
+    private void UpdateLightingPanels()
+    {
+        var fx = _editing?.Lighting.Effect;
+        StaticPanel.Visibility = fx == "static" ? Visibility.Visible : Visibility.Collapsed;
+        SpectrumPanel.Visibility = fx == "spectrum" ? Visibility.Visible : Visibility.Collapsed;
+        BrightnessPanel.Visibility = fx is "static" or "spectrum" ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private void Effect_Changed(object sender, SelectionChangedEventArgs e) => UpdateLightingPanels();
+
+    private void ColorList_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        var item = ColorList.SelectedItem as ColorItem;
+        RemoveCustomColorButton.IsEnabled = item?.IsCustom == true;
+        if (_syncingColor || _editing == null || item == null) return;
+        _editing.Lighting.StaticMode = item.Mode;
+        _editing.Lighting.StaticIndex = item.Index;
+    }
+
+    private void AddCustomColor_Click(object sender, RoutedEventArgs e)
+    {
+        if (!Catalog.IsHexColor(CustomColorBox.Text))
+        { MessageBox.Show(this, "Колір має бути у форматі #RRGGBB, наприклад #FF8800.", "Wolverine Tool"); return; }
+        if (_customColors.Count >= Catalog.MaxCustomColors)
+        { MessageBox.Show(this, $"Можна мати максимум {Catalog.MaxCustomColors} власних кольорів (як і в оригінальній програмі).", "Wolverine Tool"); return; }
+        var hex = "#" + CustomColorBox.Text.Trim().TrimStart('#').ToUpperInvariant();
+        _customColors.Add(hex);
+        _store.SaveCustomColors(_customColors);
+        Log($"custom color added: {hex}");
+        if (_editing != null) { _editing.Lighting.StaticMode = 1; _editing.Lighting.StaticIndex = _customColors.Count - 1; }
+        RebuildColorList();
+    }
+
+    private void RemoveCustomColor_Click(object sender, RoutedEventArgs e)
+    {
+        if (ColorList.SelectedItem is not ColorItem { IsCustom: true } item) return;
+        var users = Library.Where(p => p.Lighting.StaticMode == 1 && p.Lighting.StaticIndex == item.Index).Select(p => p.Name).ToList();
+        var msg = $"Видалити власний колір {item.Hex}?" +
+                  (users.Count > 0 ? $"\nЙого використовують: {string.Join(", ", users)} — вони отримають зелений (стандартний 1)." : "") +
+                  "\nНаступні власні кольори зсунуться на одну позицію (профілі оновляться автоматично).";
+        if (MessageBox.Show(this, msg, "Wolverine Tool", MessageBoxButton.OKCancel) != MessageBoxResult.OK) return;
+
+        _customColors.RemoveAt(item.Index);
+        _store.SaveCustomColors(_customColors);
+        // keep every library profile pointing at the same actual color
+        foreach (var p in Library.Where(p => p.Lighting.StaticMode == 1 && p.Lighting.StaticIndex >= item.Index).ToList())
+        {
+            if (p.Lighting.StaticIndex == item.Index) { p.Lighting.StaticMode = 0; p.Lighting.StaticIndex = 0; }
+            else p.Lighting.StaticIndex--;
+            _store.Save(p);
+        }
+        if (_editing != null && _editing.Lighting.StaticMode == 1)
+        {
+            if (_editing.Lighting.StaticIndex == item.Index) { _editing.Lighting.StaticMode = 0; _editing.Lighting.StaticIndex = 0; }
+            else if (_editing.Lighting.StaticIndex > item.Index) _editing.Lighting.StaticIndex--;
+        }
+        Log($"custom color removed: {item.Hex}");
+        RebuildColorList();
+        UpdateAllSlotStates();
+    }
 
     private void SetDirty(bool d)
     {

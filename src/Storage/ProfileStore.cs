@@ -84,6 +84,33 @@ public sealed class ProfileStore
         _fileById.Remove(p.Id);
     }
 
+    // ---------------------------------------------------------------- settings
+
+    private string SettingsFile => Path.Combine(Root, "settings.json");
+
+    /// <summary>Custom static colors ("#RRGGBB"), shared by all profiles like in Razer's app.</summary>
+    public List<string> LoadCustomColors()
+    {
+        try
+        {
+            if (File.Exists(SettingsFile) &&
+                JsonNode.Parse(File.ReadAllText(SettingsFile))?["customColors"] is JsonArray a)
+                return a.Select(x => x?.GetValue<string>() ?? "").Where(Catalog.IsHexColor)
+                        .Select(x => "#" + x.Trim().TrimStart('#').ToUpperInvariant()).Take(Catalog.MaxCustomColors).ToList();
+        }
+        catch { }
+        return new List<string>();
+    }
+
+    public void SaveCustomColors(IEnumerable<string> colors)
+    {
+        JsonObject o;
+        try { o = File.Exists(SettingsFile) ? JsonNode.Parse(File.ReadAllText(SettingsFile))!.AsObject() : new JsonObject(); }
+        catch { o = new JsonObject(); }
+        o["customColors"] = new JsonArray(colors.Select(c => (JsonNode?)JsonValue.Create(c)).ToArray());
+        File.WriteAllText(SettingsFile, o.ToJsonString(Json.Options));
+    }
+
     // ---------------------------------------------------------------- slots
 
     public Dictionary<int, string?> LoadSlots()

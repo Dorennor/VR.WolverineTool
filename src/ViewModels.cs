@@ -25,14 +25,24 @@ public static class Options
     public static readonly Option[] Circularity = [new("standard", "Стандартна (квадрат)"), new("circular", "Кругла")];
     public static readonly Option[] LightingEffects = [new("static", "Статичний колір"), new("spectrum", "Спектр"), new("none", "Вимкнено")];
 
-    public static readonly ObservableCollection<SwatchVM> Palette = new(
-        // Firmware colors are 0x00BBGGRR (BGR): index 4 = 0x0000FF = red, index 2 = 0xFF0000 = blue.
-        Catalog.StaticPalette.Select((c, i) => new SwatchVM(i, Color.FromRgb((byte)c, (byte)(c >> 8), (byte)(c >> 16)))));
+    public static readonly IntOption[] SpectrumSpeeds = [new(1, "Повільно"), new(0, "Середньо"), new(2, "Швидко")];
+
+    /// <summary>Preset colors (mode 0). Firmware colors are 0x00BBGGRR (BGR): idx 4 = red, idx 2 = blue.</summary>
+    public static IEnumerable<ColorItem> PresetColors() =>
+        Catalog.StaticPalette.Select((c, i) => new ColorItem(0, i, Color.FromRgb((byte)c, (byte)(c >> 8), (byte)(c >> 16)), false));
+
+    /// <summary>Custom colors (mode 1), "#RRGGBB".</summary>
+    public static IEnumerable<ColorItem> CustomColors(IEnumerable<string> hex) =>
+        hex.Select((h, i) => new ColorItem(1, i, (Color)ColorConverter.ConvertFromString(h), true));
 }
 
-public sealed record SwatchVM(int Index, Color Color)
+public sealed record IntOption(int Key, string Label);
+
+public sealed record ColorItem(int Mode, int Index, Color Color, bool IsCustom)
 {
     public SolidColorBrush Brush { get; } = new(Color);
+    public string Hex => $"#{Color.R:X2}{Color.G:X2}{Color.B:X2}";
+    public string Tooltip => IsCustom ? $"Власний колір {Index + 1}: {Hex}" : $"Стандартний колір {Index + 1}";
 }
 
 public enum SlotState { Unknown, Reading, Synced, Different, NotAssigned, ReadFailed, Writing }

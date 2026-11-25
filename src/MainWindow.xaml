@@ -26,6 +26,8 @@
                     <TextBlock Text="Геймпад:" Style="{StaticResource Muted}" Margin="0,0,8,0"/>
                     <TextBox x:Name="ControllerNameBox" Width="220" MaxLength="24" IsEnabled="False"/>
                     <Button x:Name="RenameControllerButton" Content="Перейменувати" Margin="6,0,0,0" Click="RenameController_Click" IsEnabled="False"/>
+                    <TextBlock Text="Підключення:" Style="{StaticResource Muted}" Margin="16,0,6,0"/>
+                    <TextBlock x:Name="ConnectionText" Text="—" FontWeight="SemiBold" VerticalAlignment="Center"/>
                     <TextBlock x:Name="DeviceInfoText" Style="{StaticResource Muted}" Margin="16,0,0,0"/>
                 </StackPanel>
             </DockPanel>
@@ -222,21 +224,57 @@
 
                         <TextBlock Text="Підсвітка" Style="{StaticResource SectionTitle}"/>
                         <StackPanel DataContext="{Binding Lighting}">
-                            <ComboBox ItemsSource="{x:Static local:Options.LightingEffects}" DisplayMemberPath="Label" SelectedValuePath="Key" SelectedValue="{Binding Effect}" Width="240" HorizontalAlignment="Left"/>
-                            <TextBlock Text="Колір (для статичного режиму):" Style="{StaticResource Muted}" Margin="0,8,0,4"/>
-                            <ListBox ItemsSource="{x:Static local:Options.Palette}" SelectedValuePath="Index" SelectedValue="{Binding StaticIndex}"
-                                     ScrollViewer.HorizontalScrollBarVisibility="Disabled" BorderThickness="0" Background="Transparent">
-                                <ListBox.ItemsPanel>
-                                    <ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate>
-                                </ListBox.ItemsPanel>
-                                <ListBox.ItemTemplate>
-                                    <DataTemplate>
-                                        <Border Width="28" Height="28" CornerRadius="14" Background="{Binding Brush}" BorderBrush="#55FFFFFF" BorderThickness="1"/>
-                                    </DataTemplate>
-                                </ListBox.ItemTemplate>
-                            </ListBox>
-                            <TextBlock Style="{StaticResource Muted}" Margin="0,8,0,0"><Run Text="Яскравість: "/><Run Text="{Binding Brightness}"/><Run Text="%"/></TextBlock>
-                            <Slider Minimum="0" Maximum="100" Value="{Binding Brightness}" IsSnapToTickEnabled="True" TickFrequency="1"/>
+                            <ComboBox x:Name="EffectCombo" ItemsSource="{x:Static local:Options.LightingEffects}" DisplayMemberPath="Label" SelectedValuePath="Key"
+                                      SelectedValue="{Binding Effect}" Width="240" HorizontalAlignment="Left" SelectionChanged="Effect_Changed"/>
+
+                            <!-- static -->
+                            <StackPanel x:Name="StaticPanel">
+                                <TextBlock Text="Колір:" Style="{StaticResource Muted}" Margin="0,8,0,4"/>
+                                <ListBox x:Name="ColorList" SelectionChanged="ColorList_SelectionChanged"
+                                         ScrollViewer.HorizontalScrollBarVisibility="Disabled" BorderThickness="0" Background="Transparent">
+                                    <ListBox.ItemsPanel>
+                                        <ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate>
+                                    </ListBox.ItemsPanel>
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate DataType="{x:Type local:ColorItem}">
+                                            <Grid ToolTip="{Binding Tooltip}">
+                                                <Border Width="28" Height="28" CornerRadius="14" Background="{Binding Brush}" BorderBrush="#55FFFFFF" BorderThickness="1"/>
+                                                <TextBlock Text="★" FontSize="10" Foreground="Black" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                    <TextBlock.Style>
+                                                        <Style TargetType="TextBlock">
+                                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding IsCustom}" Value="True">
+                                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </TextBlock.Style>
+                                                </TextBlock>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+                                <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                                    <TextBox x:Name="CustomColorBox" Width="110" MaxLength="7" Text="#FF8800"
+                                             ToolTip="Власний колір у форматі #RRGGBB (до 8 власних кольорів, спільні для всіх профілів)"/>
+                                    <Border x:Name="CustomColorPreview" Width="28" Height="28" CornerRadius="14" Margin="8,0,0,0" BorderBrush="#55FFFFFF" BorderThickness="1" Background="#FF8800"/>
+                                    <Button Content="Додати власний колір" Margin="8,0,0,0" Click="AddCustomColor_Click"/>
+                                    <Button x:Name="RemoveCustomColorButton" Content="Видалити вибраний ★" Margin="8,0,0,0" Click="RemoveCustomColor_Click" IsEnabled="False"/>
+                                </StackPanel>
+                            </StackPanel>
+
+                            <!-- spectrum -->
+                            <StackPanel x:Name="SpectrumPanel" Orientation="Horizontal" Margin="0,8,0,0">
+                                <TextBlock Text="Швидкість спектра:" Style="{StaticResource Muted}" Margin="0,0,8,0"/>
+                                <ComboBox ItemsSource="{x:Static local:Options.SpectrumSpeeds}" DisplayMemberPath="Label" SelectedValuePath="Key"
+                                          SelectedValue="{Binding Speed}" Width="160"/>
+                            </StackPanel>
+
+                            <StackPanel x:Name="BrightnessPanel">
+                                <TextBlock Style="{StaticResource Muted}" Margin="0,8,0,0"><Run Text="Яскравість: "/><Run Text="{Binding Brightness}"/><Run Text="%"/></TextBlock>
+                                <Slider Minimum="0" Maximum="100" Value="{Binding Brightness}" IsSnapToTickEnabled="True" TickFrequency="25" TickPlacement="BottomRight"/>
+                            </StackPanel>
                         </StackPanel>
 
                         <TextBlock x:Name="SourceText" Style="{StaticResource Muted}" FontSize="11" Margin="0,16,0,0" TextWrapping="Wrap"/>
