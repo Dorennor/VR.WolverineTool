@@ -1,0 +1,15 @@
+# build output
+src/bin/
+src/obj/
+build/
+layout/
+
+# runtime noise
+logs/
+reads/
+profiles/deleted/
+
+# IDE
+.vs/
+.vscode/
+*.user

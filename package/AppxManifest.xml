@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Package
+  xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+  xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+  xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+  IgnorableNamespaces="uap rescap">
+
+  <Identity Name="LocalDev.WolverineTool" Publisher="CN=LocalDev" Version="0.1.0.0" ProcessorArchitecture="x64" />
+
+  <Properties>
+    <DisplayName>Wolverine Tool</DisplayName>
+    <PublisherDisplayName>LocalDev</PublisherDisplayName>
+    <Logo>Assets\StoreLogo.png</Logo>
+  </Properties>
+
+  <Dependencies>
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.19041.0" MaxVersionTested="10.0.26100.0" />
+    <!-- Razer's native DLLs are built against the UWP C++ runtime (*_APP.dll) -->
+    <PackageDependency Name="Microsoft.VCLibs.140.00" MinVersion="14.0.33519.0"
+                       Publisher="CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US" />
+  </Dependencies>
+
+  <Resources>
+    <Resource Language="en-us" />
+  </Resources>
+
+  <Applications>
+    <Application Id="App" Executable="WolverineTool.exe" EntryPoint="Windows.FullTrustApplication">
+      <uap:VisualElements DisplayName="Wolverine Tool" Description="Wolverine V3 Pro settings"
+                          BackgroundColor="transparent"
+                          Square150x150Logo="Assets\Square150x150Logo.png"
+                          Square44x44Logo="Assets\Square44x44Logo.png" />
+    </Application>
+  </Applications>
+
+  <Capabilities>
+    <rescap:Capability Name="runFullTrust" />
+    <DeviceCapability Name="humaninterfacedevice">
+      <Device Id="any">
+        <Function Type="usage:0001 0000" />
+        <Function Type="usage:0001 0005" />
+      </Device>
+    </DeviceCapability>
+  </Capabilities>
+
+  <Extensions>
+    <Extension Category="windows.activatableClass.inProcessServer">
+      <InProcessServer>
+        <Path>ControllerAPIs.dll</Path>
+        <ActivatableClass ActivatableClassId="ControllerAPIs.Hailey" ThreadingModel="both" />
+        <ActivatableClass ActivatableClassId="ControllerAPIs.HaileyTriggerCalibrationData" ThreadingModel="both" />
+        <ActivatableClass ActivatableClassId="ControllerAPIs.HaileyJoystickCalibrationData" ThreadingModel="both" />
+        <ActivatableClass ActivatableClassId="ControllerAPIs.HaileyMappingInfo" ThreadingModel="both" />
+        <ActivatableClass ActivatableClassId="ControllerAPIs.HaileyControllerObject" ThreadingModel="both" />
+        <ActivatableClass ActivatableClassId="ControllerAPIs.HaileyADCInfo" ThreadingModel="both" />
+        <ActivatableClass ActivatableClassId="ControllerAPIs.HaileyLightingInfo" ThreadingModel="both" />
+        <ActivatableClass ActivatableClassId="ControllerAPIs.HaileyFwVersionInfo" ThreadingModel="both" />
+        <ActivatableClass ActivatableClassId="ControllerAPIs.sFwUpdateInfo" ThreadingModel="both" />
+      </InProcessServer>
+    </Extension>
+    <Extension Category="windows.activatableClass.inProcessServer">
+      <InProcessServer>
+        <Path>HaileyGameController.dll</Path>
+        <ActivatableClass ActivatableClassId="CustomGameController.HaileyController" ThreadingModel="both" />
+      </InProcessServer>
+    </Extension>
+  </Extensions>
+</Package>
