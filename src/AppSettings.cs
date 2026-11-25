@@ -39,6 +39,9 @@ public sealed class AppSettings
     /// <summary>Where "Backup now" puts zip files (e.g. a Google Drive folder); null = &lt;data&gt;\backups.</summary>
     public string? BackupDir { get; set; }
 
+    /// <summary>Last firmware versions seen per controller id (to notice firmware updates).</summary>
+    public Dictionary<string, FirmwareRecord> KnownFirmware { get; set; } = new();
+
     public static AppSettings Current { get; private set; } = new();
 
     public static void Load()
@@ -75,6 +78,24 @@ public sealed class AppSettings
         }
         catch (Exception ex) { log("migration failed: " + ex.Message); }
     }
+}
+
+public sealed class FirmwareRecord
+{
+    public string Name { get; set; } = "";
+    public string Controller { get; set; } = "";
+    public string Radio { get; set; } = "";
+    /// <summary>Last known dongle firmware (only readable while connected through the dongle).</summary>
+    public string Dongle { get; set; } = "";
+    public DateTime SeenAt { get; set; }
+}
+
+/// <summary>Firmware versions Wolverine Tool was developed and verified against.</summary>
+public static class TestedFirmware
+{
+    public const string Controller = "2.4.0.0";
+    public const string Radio = "2.0.2.0";
+    public const string Dongle = "2.0.3.0";
 }
 
 /// <summary>

@@ -259,6 +259,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
             {
                 ResetAutoReconnect();
                 await CheckInterruptedWrite();
+                CheckFirmware();
             }
         }
         else
@@ -267,6 +268,56 @@ public partial class MainWindow : Window, INotifyPropertyChanged
             RaiseCaps();
             AutoReconnect(reason);
         }
+    }
+
+    // ---------------------------------------------------------------- firmware tracking
+
+    private bool _firmwareChecked;
+
+    /// <summary>
+    /// Remember the firmware versions of this controller and warn when they changed since the
+    /// last healthy connect (a firmware update may change how the controller talks to us).
+    /// Only called from a healthy session, so the versions are trustworthy.
+    /// </summary>
+    private void CheckFirmware()
+    {
+        if (_firmwareChecked || _lastInfo is not { } info || _device == null) return;
+        _firmwareChecked = true;
+        if (info.Firmware == "0.0.0.0") return;
+
+        var known = AppSettings.Current.KnownFirmware;
+        known.TryGetValue(info.Id, out var old);
+        var radio = info.RadioFirmware != "0.0.0.0" ? info.RadioFirmware : old?.Radio ?? "";
+        var record = new FirmwareRecord
+        {
+            Name = WolverineDevice.IsSaneName(info.Name) ? info.Name : old?.Name ?? "",
+            Controller = info.Firmware,
+            Radio = radio,
+            Dongle = info.DongleFirmware ?? old?.Dongle ?? "",   // dongle FW is only readable over the dongle
+            SeenAt = DateTime.Now,
+        };
+
+        var changes = new List<string>();
+        if (old != null)
+        {
+            void Cmp(string label, string before, string now)
+            {
+                if (!string.IsNullOrEmpty(before) && !string.IsNullOrEmpty(now) && before != now)
+                    changes.Add(Loc.F("M.FirmwareChangeLine", Loc.T(label), before, now));
+            }
+            Cmp("Set.FwController", old.Controller, record.Controller);
+            Cmp("Set.FwRadio", old.Radio, record.Radio);
+            if (info.DongleFirmware != null) Cmp("Set.FwDongle", old.Dongle, record.Dongle);
+        }
+
+        known[info.Id] = record;
+        AppSettings.Save();
+        Log($"firmware: controller {record.Controller}, radio {record.Radio}, dongle {(info.DongleFirmware ?? "n/a (cable)")}" +
+            (changes.Count > 0 ? $" — CHANGED since {old!.SeenAt:yyyy-MM-dd HH:mm}" : ""));
+
+        if (changes.Count > 0)
+            Tell(Loc.F("M.FirmwareChanged", string.Join("\n", changes),
+                TestedFirmware.Controller, TestedFirmware.Radio, TestedFirmware.Dongle), DialogKind.Warning);
     }
 
     // ---------------------------------------------------------------- controller events

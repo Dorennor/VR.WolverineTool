@@ -80,6 +80,20 @@
                         </DockPanel>
                     </StackPanel>
                 </Border>
+
+                <!-- about -->
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="{DynamicResource Set.About}" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                        <Grid x:Name="AboutGrid">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="200"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                        </Grid>
+                        <TextBlock x:Name="TestedWithText" Style="{StaticResource Muted}" FontSize="12" TextWrapping="Wrap" Margin="0,8,0,0"/>
+                    </StackPanel>
+                </Border>
             </StackPanel>
         </ScrollViewer>
     </DockPanel>

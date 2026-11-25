@@ -44,7 +44,41 @@ public partial class SettingsWindow : Window
     private void RenderVersion()
     {
         var v = global::Windows.ApplicationModel.Package.Current.Id.Version;
-        VersionText.Text = Loc.F("Set.Version", $"{v.Major}.{v.Minor}.{v.Build}");
+        var app = $"{v.Major}.{v.Minor}.{v.Build}";
+        VersionText.Text = Loc.F("Set.Version", app);
+        RenderAbout(app);
+    }
+
+    /// <summary>App + firmware versions (last seen on a healthy connect) and what the app was tested with.</summary>
+    private void RenderAbout(string appVersion)
+    {
+        AboutGrid.Children.Clear();
+        AboutGrid.RowDefinitions.Clear();
+        void Row(string label, string value)
+        {
+            int r = AboutGrid.RowDefinitions.Count;
+            AboutGrid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+            var l = new TextBlock { Text = label, Opacity = 0.7, Margin = new Thickness(0, 2, 0, 2) };
+            var t = new TextBlock { Text = value, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 2, 0, 2), TextWrapping = TextWrapping.Wrap };
+            Grid.SetRow(l, r); Grid.SetRow(t, r); Grid.SetColumn(t, 1);
+            AboutGrid.Children.Add(l); AboutGrid.Children.Add(t);
+        }
+
+        Row(Loc.T("Set.AppVersionLabel"), appVersion);
+        var rec = AppSettings.Current.KnownFirmware.Values.OrderByDescending(x => x.SeenAt).FirstOrDefault();
+        if (rec == null)
+        {
+            Row(Loc.T("Set.ControllerLabel"), Loc.T("Set.NotSeen"));
+        }
+        else
+        {
+            string Mark(string v, string tested) => string.IsNullOrEmpty(v) ? "—" : v == tested ? v + "  ✓" : v + "  " + Loc.T("Set.Untested");
+            Row(Loc.T("Set.ControllerLabel"), $"{rec.Name}  ·  {Loc.F("Set.LastSeen", rec.SeenAt.ToString("yyyy-MM-dd HH:mm"))}");
+            Row(Loc.T("Set.FwController"), Mark(rec.Controller, TestedFirmware.Controller));
+            Row(Loc.T("Set.FwRadio"), Mark(rec.Radio, TestedFirmware.Radio));
+            Row(Loc.T("Set.FwDongle"), Mark(rec.Dongle, TestedFirmware.Dongle));
+        }
+        TestedWithText.Text = Loc.F("Set.TestedWith", TestedFirmware.Controller, TestedFirmware.Radio, TestedFirmware.Dongle);
     }
 
     private void RefreshPaths()

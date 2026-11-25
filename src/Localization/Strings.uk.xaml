@@ -247,4 +247,16 @@
     <sys:String xml:space="preserve" x:Key="Lib.SlotBadge">слот {0}</sys:String>
     <sys:String xml:space="preserve" x:Key="M.ProfileInOtherSlot">«{0}» вже призначено слоту {1}. Один профіль може бути лише в одному слоті — якщо потрібна копія для іншого слоту, скористайся «Дублювати» в бібліотеці.</sys:String>
     <sys:String xml:space="preserve" x:Key="Set.AppliedLive">Зміни застосовуються одразу.</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.About">Про програму</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.AppVersionLabel">Wolverine Tool</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.ControllerLabel">Геймпад</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.FwController">Прошивка геймпада</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.FwRadio">Прошивка радіо (RF)</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.FwDongle">Прошивка донгла</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.LastSeen">востаннє {0}</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.NotSeen">ще не підключався</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.Untested">(не та, з якою перевірено)</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.TestedWith">Wolverine Tool перевірено з: геймпад {0}, радіо {1}, донгл {2}.</sys:String>
+    <sys:String xml:space="preserve" x:Key="M.FirmwareChangeLine">•  {0}: {1} → {2}</sys:String>
+    <sys:String xml:space="preserve" x:Key="M.FirmwareChanged">Прошивка геймпада змінилась з минулого підключення:&#10;{0}&#10;&#10;Wolverine Tool перевірено з: геймпад {1}, радіо {2}, донгл {3}. Оновлення прошивки може змінити те, як геймпад працює із застосунком — якщо щось виглядає не так, перевір застосунок перед записом профілів.</sys:String>
 </ResourceDictionary>

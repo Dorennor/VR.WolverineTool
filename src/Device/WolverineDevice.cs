@@ -11,8 +11,11 @@ public sealed record SlotRead(int Slot, string? Name, Profile? Settings, List<st
 }
 
 public sealed record DeviceInfo(string Id, string Name, string Firmware, int Battery, int ActiveSlot,
-                                int ConnectionTypeRaw = -1, uint DockFwRaw = 0)
+                                int ConnectionTypeRaw = -1, uint DockFwRaw = 0, string RadioFirmware = "0.0.0.0")
 {
+    /// <summary>Dongle (dock) firmware, or null when no dongle is in the path / it couldn't be read.</summary>
+    public string? DongleFirmware => DockFwRaw is 0 or 0xFFFFFFFF ? null : WolverineDevice.FormatVersion((int)DockFwRaw);
+
     /// <summary>
     /// Same rule as Razer's updater: dock (dongle) firmware 0xFFFFFFFF = no dongle in the path → cable.
     /// 0 = could not be read.
@@ -103,7 +106,8 @@ public sealed class WolverineDevice : IDisposable
         SafeCall(() => _c.GetBatteryLevel(), -1, "GetBatteryLevel"),
         SafeCall(() => _c.GetOBMActiveProfile(), -1, "GetOBMActiveProfile"),
         SafeCall(() => _c.getConnectionType(), -1, "getConnectionType"),
-        SafeCall(() => _c.getDockFWVer(true), 0u, "getDockFWVer"));
+        SafeCall(() => _c.getDockFWVer(true), 0u, "getDockFWVer"),
+        FormatVersion(SafeCall(() => _c.getRFFWVer(true), 0, "getRFFWVer")));
 
     /// <summary>
     /// Is this session trustworthy? Firmware version non-zero, controller name sane,

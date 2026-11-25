@@ -247,4 +247,16 @@
     <sys:String xml:space="preserve" x:Key="Lib.SlotBadge">slot {0}</sys:String>
     <sys:String xml:space="preserve" x:Key="M.ProfileInOtherSlot">«{0}» is already assigned to slot {1}. One profile can be in only one slot — use «Duplicate» in the library if you need a copy for another slot.</sys:String>
     <sys:String xml:space="preserve" x:Key="Set.AppliedLive">Changes are applied immediately.</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.About">About</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.AppVersionLabel">Wolverine Tool</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.ControllerLabel">Controller</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.FwController">Controller firmware</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.FwRadio">Radio (RF) firmware</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.FwDongle">Dongle firmware</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.LastSeen">last seen {0}</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.NotSeen">not connected yet</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.Untested">(newer/other than tested)</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.TestedWith">Wolverine Tool was tested with: controller {0}, radio {1}, dongle {2}.</sys:String>
+    <sys:String xml:space="preserve" x:Key="M.FirmwareChangeLine">•  {0}: {1} → {2}</sys:String>
+    <sys:String xml:space="preserve" x:Key="M.FirmwareChanged">The controller firmware changed since the last connection:&#10;{0}&#10;&#10;Wolverine Tool was tested with controller {1}, radio {2}, dongle {3}. A firmware update can change how the controller works with the app — if something looks wrong, have the app checked before writing profiles.</sys:String>
 </ResourceDictionary>
