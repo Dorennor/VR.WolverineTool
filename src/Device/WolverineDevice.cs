@@ -36,7 +36,7 @@ public sealed record DeviceInfo(string Id, string Name, string Firmware, int Bat
 ///  - every read is repeated until two consecutive VALID reads agree;
 ///  - every write is verified by reading back; nothing is written from an unverified read.
 /// </summary>
-public sealed class WolverineDevice : IDisposable
+public sealed partial class WolverineDevice : IDisposable
 {
     private readonly HaileyControllerObject _c;
     private readonly Action<string> _log;

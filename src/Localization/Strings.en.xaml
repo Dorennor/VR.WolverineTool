@@ -262,4 +262,53 @@
     <sys:String xml:space="preserve" x:Key="Set.KeepBackups">Keep the last</sys:String>
     <sys:String xml:space="preserve" x:Key="Set.KeepBackupsSuffix">backups — older ones are deleted after each new backup</sys:String>
     <sys:String xml:space="preserve" x:Key="Set.KeepAll">all</sys:String>
+    <sys:String xml:space="preserve" x:Key="H.Calibration">Calibration &amp; test</sys:String>
+    <sys:String xml:space="preserve" x:Key="Ed.TestVibration">Test vibration</sys:String>
+    <sys:String xml:space="preserve" x:Key="Ed.TestVibrationTip">Short rumble at the selected strength (the controller's current slot setting is not changed)</sys:String>
+    <sys:String xml:space="preserve" x:Key="Ed.VibrationOff">Vibration strength is 0 (off) — nothing to test.</sys:String>
+    <sys:String xml:space="preserve" x:Key="Ed.ResetDefaults">Reset to defaults</sys:String>
+    <sys:String xml:space="preserve" x:Key="Ed.ResetDefaultsTip">Razer's default settings for the Wolverine V3 Pro (the name is kept)</sys:String>
+    <sys:String xml:space="preserve" x:Key="M.ResetDefaultsConfirm">Reset all settings of «{0}» to Razer's defaults?&#10;&#10;The name stays. Nothing is written to the controller until you save the profile and write it to a slot.</sys:String>
+    <sys:String xml:space="preserve" x:Key="Cal.Title">Calibration &amp; input test</sys:String>
+    <sys:String xml:space="preserve" x:Key="Cal.Hint">Prefer a cable, put the controller on a table and don't touch other controls during a calibration. The calibration in use is backed up before every change and can be restored.</sys:String>
+    <sys:String xml:space="preserve" x:Key="Cal.Live">Live input (as games see it)</sys:String>
+    <sys:String xml:space="preserve" x:Key="Cal.LeftStick">Left stick</sys:String>
+    <sys:String xml:space="preserve" x:Key="Cal.RightStick">Right stick</sys:String>
+    <sys:String xml:space="preserve" x:Key="Cal.LeftTrigger">Left trigger</sys:String>
+    <sys:String xml:space="preserve" x:Key="Cal.RightTrigger">Right trigger</sys:String>
+    <sys:String xml:space="preserve" x:Key="Cal.Raw">sensor {0} / {1}</sys:String>
+    <sys:String xml:space="preserve" x:Key="Cal.RawTrig">sensor {0}</sys:String>
+    <sys:String xml:space="preserve" x:Key="Cal.ButtonsNote">M1–M6 light up the buttons they are mapped to.</sys:String>
+    <sys:String xml:space="preserve" x:Key="Cal.Current">Current calibration (raw sensor values)</sys:String>
+    <sys:String xml:space="preserve" x:Key="Cal.RestoreFactory">Restore original</sys:String>
+    <sys:String xml:space="preserve" x:Key="Cal.RestorePrevious">Undo last change</sys:String>
+    <sys:String xml:space="preserve" x:Key="Cal.FactoryNote">Original = the calibration read the first time this window was opened, before Wolverine Tool changed anything.</sys:String>
+    <sys:String xml:space="preserve" x:Key="Cal.Calibrate">Calibrate</sys:String>
+    <sys:String xml:space="preserve" x:Key="Cal.WizardTitle">Calibrating: {0}</sys:String>
+    <sys:String xml:space="preserve" x:Key="Cal.DirRight">right</sys:String>
+    <sys:String xml:space="preserve" x:Key="Cal.DirUp">up</sys:String>
+    <sys:String xml:space="preserve" x:Key="Cal.DirLeft">left</sys:String>
+    <sys:String xml:space="preserve" x:Key="Cal.DirDown">down</sys:String>
+    <sys:String xml:space="preserve" x:Key="Cal.StickPush">Push the stick fully {0} and let it spring back to the center ({1}/{2})</sys:String>
+    <sys:String xml:space="preserve" x:Key="Cal.StickWait">Let go of the stick and don't touch it…</sys:String>
+    <sys:String xml:space="preserve" x:Key="Cal.StickRotate">Now rotate the stick slowly along its outer edge — full circles: {0}/{1}</sys:String>
+    <sys:String xml:space="preserve" x:Key="Cal.TrigRelease">Release the trigger and don't touch it…</sys:String>
+    <sys:String xml:space="preserve" x:Key="Cal.TrigPress">Press the trigger all the way down</sys:String>
+    <sys:String xml:space="preserve" x:Key="Cal.TrigHold">Keep holding it fully pressed…</sys:String>
+    <sys:String xml:space="preserve" x:Key="Cal.TrigLetGo">Release the trigger</sys:String>
+    <sys:String xml:space="preserve" x:Key="Cal.Done">Done. Measured: {0}. Press «Save to controller» to apply it.</sys:String>
+    <sys:String xml:space="preserve" x:Key="Cal.Before">Currently on the controller: {0}</sys:String>
+    <sys:String xml:space="preserve" x:Key="Cal.Save">Save to controller</sys:String>
+    <sys:String xml:space="preserve" x:Key="Cal.StartOver">Start over</sys:String>
+    <sys:String xml:space="preserve" x:Key="Cal.CancelWizard">Cancel</sys:String>
+    <sys:String xml:space="preserve" x:Key="Cal.Saved">Calibration saved and verified.</sys:String>
+    <sys:String xml:space="preserve" x:Key="Cal.SaveFailed">The controller did not confirm the new calibration (read-back differs). The previous calibration is backed up — use «Undo last change» if needed.</sys:String>
+    <sys:String xml:space="preserve" x:Key="Cal.ErrCenterUnstable">The center position differed too much between the pushes (the stick may stick or drift). Start over and let the stick spring back freely each time.</sys:String>
+    <sys:String xml:space="preserve" x:Key="Cal.ErrRange">The measured range is too small or invalid — move it all the way to the edge. Start over.</sys:String>
+    <sys:String xml:space="preserve" x:Key="Cal.RestoreConfirm">Write the {0} calibration back to the controller?&#10;&#10;{1}</sys:String>
+    <sys:String xml:space="preserve" x:Key="Cal.RestoreBtn">Restore</sys:String>
+    <sys:String xml:space="preserve" x:Key="Cal.FactoryName">original</sys:String>
+    <sys:String xml:space="preserve" x:Key="Cal.PreviousName">previous</sys:String>
+    <sys:String xml:space="preserve" x:Key="Cal.NoBackup">There is no such backup yet.</sys:String>
+    <sys:String xml:space="preserve" x:Key="Cal.Restored">Calibration restored and verified.</sys:String>
 </ResourceDictionary>

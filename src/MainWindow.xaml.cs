@@ -60,6 +60,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         RecheckButton.IsEnabled = _device != null && !_busy;
         RenameControllerButton.IsEnabled = CanWrite;
         ControllerNameBox.IsEnabled = CanWrite;
+        CalibrationButton.IsEnabled = CanWrite;
     }
 
     public MainWindow()
@@ -470,6 +471,49 @@ public partial class MainWindow : Window, INotifyPropertyChanged
     }
 
     private void Settings_Click(object sender, RoutedEventArgs e) => new SettingsWindow { Owner = this }.ShowDialog();
+
+    /// <summary>Calibration &amp; input tester. While it is open the main window doesn't touch the controller.</summary>
+    private void Calibration_Click(object sender, RoutedEventArgs e)
+    {
+        if (_device == null || !_healthy) return;
+        _busy = true; RaiseCaps();
+        try
+        {
+            new CalibrationWindow(_device, _device.Id, new CalibrationStore(AppPaths.ProfilesDir)) { Owner = this }.ShowDialog();
+        }
+        finally { _busy = false; RaiseCaps(); }
+    }
+
+    private async void TestVibration_Click(object sender, RoutedEventArgs e)
+    {
+        if (_editing == null) return;
+        var percent = Catalog.VibrationPercent[Math.Clamp(_editing.VibrationLevel, 0, 6)];
+        if (percent == 0) { Tell(Loc.T("Ed.VibrationOff")); return; }
+        if (_device == null || !_healthy || _busy) return;
+        VibrationTestButton.IsEnabled = false;
+        try { await _device.VibrateAsync(percent, 500); }
+        finally { VibrationTestButton.IsEnabled = true; }
+    }
+
+    /// <summary>Reset the edited profile to Razer's defaults for the Wolverine V3 Pro (name is kept; nothing is written until saved).</summary>
+    private void ResetDefaults_Click(object sender, RoutedEventArgs e)
+    {
+        if (_editing == null) return;
+        if (Ask(Loc.F("M.ResetDefaultsConfirm", _editing.Name), kind: DialogKind.Warning, primary: Loc.T("Ed.ResetDefaults")) != DialogAnswer.Ok) return;
+        var p = _editing;
+        foreach (var m in p.Mapping) m.Target = "NONE";
+        p.ClutchLeft = 5; p.ClutchRight = 5;
+        foreach (var t in new[] { p.LeftTrigger, p.RightTrigger })
+        { t.Mode = "analog"; t.RangeFrom = 0; t.RangeTo = 100; t.ActuationPoint = 10; t.RapidTrigger = false; }
+        p.DeadzoneLeft = 7; p.DeadzoneRight = 7; p.PreventDoubleDeadzone = true;
+        p.Circularity = "standard"; p.IgnoreDiagonals = false;
+        p.VibrationLevel = 4; p.SleepMinutes = 15;
+        p.Lighting.Effect = "spectrum"; p.Lighting.Brightness = 100; p.Lighting.Speed = 0;
+        p.Lighting.StaticMode = 0; p.Lighting.StaticIndex = 0;
+        RebuildColorList();
+        UpdateLightingPanels();
+        Log($"editor: '{p.Name}' reset to defaults (unsaved)");
+    }
 
     // ================================================================ slots
 
@@ -952,6 +996,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         UpdateLightingPanels();
         Editor.Visibility = _editing != null ? Visibility.Visible : Visibility.Collapsed;
         EditorHint.Visibility = _editing != null ? Visibility.Collapsed : Visibility.Visible;
+        ResetDefaultsButton.IsEnabled = _editing != null;
         EditorScroll.ScrollToTop();
         UpdateSourceText();
         SetDirty(false);

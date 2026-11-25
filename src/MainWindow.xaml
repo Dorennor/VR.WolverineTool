@@ -26,6 +26,8 @@
                             VerticalAlignment="Center" Click="Reconnect_Click"/>
                     <Button x:Name="RecheckButton" DockPanel.Dock="Right" Content="{DynamicResource H.Recheck}" Margin="8,0,0,0"
                             VerticalAlignment="Center" Click="Recheck_Click" IsEnabled="False"/>
+                    <Button x:Name="CalibrationButton" DockPanel.Dock="Right" Content="{DynamicResource H.Calibration}" Margin="8,0,0,0"
+                            VerticalAlignment="Center" Click="Calibration_Click" IsEnabled="False"/>
                     <Ellipse x:Name="StatusDot" Width="12" Height="12" Fill="Gray" VerticalAlignment="Center" Margin="0,0,10,0"/>
                     <StackPanel VerticalAlignment="Center">
                         <TextBlock x:Name="StatusText" Text="{DynamicResource H.Starting}" FontWeight="SemiBold" FontSize="14"/>
@@ -190,6 +192,8 @@
                 <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,8,0,0">
                     <Button x:Name="SaveButton" Content="{DynamicResource Ed.Save}" Style="{DynamicResource AccentButtonStyle}" Click="Save_Click" IsEnabled="False"/>
                     <Button x:Name="RevertButton" Content="{DynamicResource Ed.Revert}" Margin="8,0,0,0" Click="Revert_Click" IsEnabled="False"/>
+                    <Button x:Name="ResetDefaultsButton" Content="{DynamicResource Ed.ResetDefaults}" Margin="24,0,0,0" Click="ResetDefaults_Click" IsEnabled="False"
+                            ToolTip="{DynamicResource Ed.ResetDefaultsTip}"/>
                 </StackPanel>
 
                 <TextBlock x:Name="EditorHint" DockPanel.Dock="Top" TextWrapping="Wrap" Opacity="0.75" FontSize="14" Margin="0,20,0,0"
@@ -278,6 +282,8 @@
                             <StackPanel>
                                 <TextBlock Style="{StaticResource Muted}"><Run Text="{DynamicResource Ed.Vibration}"/><Run Text="{Binding VibrationLevel}"/><Run Text=" / 6"/></TextBlock>
                                 <Slider Minimum="0" Maximum="6" Value="{Binding VibrationLevel}" IsSnapToTickEnabled="True" TickFrequency="1" TickPlacement="BottomRight"/>
+                                <Button x:Name="VibrationTestButton" Content="{DynamicResource Ed.TestVibration}" HorizontalAlignment="Left" Margin="0,4,0,0"
+                                        Click="TestVibration_Click" ToolTip="{DynamicResource Ed.TestVibrationTip}"/>
                             </StackPanel>
                             <StackPanel Grid.Column="2">
                                 <TextBlock Style="{StaticResource Muted}"><Run Text="{DynamicResource Ed.Sleep}"/><Run Text="{Binding SleepMinutes}"/><Run Text="{DynamicResource Ed.Min}"/></TextBlock>

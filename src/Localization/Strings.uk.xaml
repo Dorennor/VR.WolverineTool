@@ -262,4 +262,53 @@
     <sys:String xml:space="preserve" x:Key="Set.KeepBackups">Зберігати останні</sys:String>
     <sys:String xml:space="preserve" x:Key="Set.KeepBackupsSuffix">бекапів — старіші видаляються після кожного нового бекапу</sys:String>
     <sys:String xml:space="preserve" x:Key="Set.KeepAll">усі</sys:String>
+    <sys:String xml:space="preserve" x:Key="H.Calibration">Калібрування і тест</sys:String>
+    <sys:String xml:space="preserve" x:Key="Ed.TestVibration">Перевірити вібрацію</sys:String>
+    <sys:String xml:space="preserve" x:Key="Ed.TestVibrationTip">Короткий імпульс вибраної сили (налаштування слоту в геймпаді не змінюється)</sys:String>
+    <sys:String xml:space="preserve" x:Key="Ed.VibrationOff">Сила вібрації 0 (вимкнено) — нічого перевіряти.</sys:String>
+    <sys:String xml:space="preserve" x:Key="Ed.ResetDefaults">Скинути до стандартних</sys:String>
+    <sys:String xml:space="preserve" x:Key="Ed.ResetDefaultsTip">Стандартні налаштування Razer для Wolverine V3 Pro (назва зберігається)</sys:String>
+    <sys:String xml:space="preserve" x:Key="M.ResetDefaultsConfirm">Скинути всі налаштування «{0}» до стандартних Razer?&#10;&#10;Назва лишиться. У геймпад нічого не запишеться, поки не збережеш профіль і не запишеш його в слот.</sys:String>
+    <sys:String xml:space="preserve" x:Key="Cal.Title">Калібрування і тест вводу</sys:String>
+    <sys:String xml:space="preserve" x:Key="Cal.Hint">Бажано по кабелю: поклади геймпад на стіл і не чіпай інші елементи під час калібрування. Поточне калібрування зберігається перед кожною зміною, і його можна відновити.</sys:String>
+    <sys:String xml:space="preserve" x:Key="Cal.Live">Вхід наживо (як бачать ігри)</sys:String>
+    <sys:String xml:space="preserve" x:Key="Cal.LeftStick">Лівий стік</sys:String>
+    <sys:String xml:space="preserve" x:Key="Cal.RightStick">Правий стік</sys:String>
+    <sys:String xml:space="preserve" x:Key="Cal.LeftTrigger">Лівий тригер</sys:String>
+    <sys:String xml:space="preserve" x:Key="Cal.RightTrigger">Правий тригер</sys:String>
+    <sys:String xml:space="preserve" x:Key="Cal.Raw">датчик {0} / {1}</sys:String>
+    <sys:String xml:space="preserve" x:Key="Cal.RawTrig">датчик {0}</sys:String>
+    <sys:String xml:space="preserve" x:Key="Cal.ButtonsNote">M1–M6 підсвічують кнопки, на які вони перепризначені.</sys:String>
+    <sys:String xml:space="preserve" x:Key="Cal.Current">Поточне калібрування (сирі значення датчиків)</sys:String>
+    <sys:String xml:space="preserve" x:Key="Cal.RestoreFactory">Відновити оригінальне</sys:String>
+    <sys:String xml:space="preserve" x:Key="Cal.RestorePrevious">Скасувати останню зміну</sys:String>
+    <sys:String xml:space="preserve" x:Key="Cal.FactoryNote">Оригінальне = калібрування, прочитане при першому відкритті цього вікна, до будь-яких змін Wolverine Tool.</sys:String>
+    <sys:String xml:space="preserve" x:Key="Cal.Calibrate">Калібрувати</sys:String>
+    <sys:String xml:space="preserve" x:Key="Cal.WizardTitle">Калібрування: {0}</sys:String>
+    <sys:String xml:space="preserve" x:Key="Cal.DirRight">вправо</sys:String>
+    <sys:String xml:space="preserve" x:Key="Cal.DirUp">вгору</sys:String>
+    <sys:String xml:space="preserve" x:Key="Cal.DirLeft">вліво</sys:String>
+    <sys:String xml:space="preserve" x:Key="Cal.DirDown">вниз</sys:String>
+    <sys:String xml:space="preserve" x:Key="Cal.StickPush">Відведи стік до упору {0} і відпусти, щоб він сам повернувся в центр ({1}/{2})</sys:String>
+    <sys:String xml:space="preserve" x:Key="Cal.StickWait">Відпусти стік і не чіпай його…</sys:String>
+    <sys:String xml:space="preserve" x:Key="Cal.StickRotate">Тепер повільно обертай стік по зовнішньому краю — повних кіл: {0}/{1}</sys:String>
+    <sys:String xml:space="preserve" x:Key="Cal.TrigRelease">Відпусти тригер і не чіпай його…</sys:String>
+    <sys:String xml:space="preserve" x:Key="Cal.TrigPress">Натисни тригер до упору</sys:String>
+    <sys:String xml:space="preserve" x:Key="Cal.TrigHold">Тримай натиснутим до упору…</sys:String>
+    <sys:String xml:space="preserve" x:Key="Cal.TrigLetGo">Відпусти тригер</sys:String>
+    <sys:String xml:space="preserve" x:Key="Cal.Done">Готово. Виміряно: {0}. Натисни «Зберегти в геймпад», щоб застосувати.</sys:String>
+    <sys:String xml:space="preserve" x:Key="Cal.Before">Зараз у геймпаді: {0}</sys:String>
+    <sys:String xml:space="preserve" x:Key="Cal.Save">Зберегти в геймпад</sys:String>
+    <sys:String xml:space="preserve" x:Key="Cal.StartOver">Почати заново</sys:String>
+    <sys:String xml:space="preserve" x:Key="Cal.CancelWizard">Скасувати</sys:String>
+    <sys:String xml:space="preserve" x:Key="Cal.Saved">Калібрування збережено і перевірено.</sys:String>
+    <sys:String xml:space="preserve" x:Key="Cal.SaveFailed">Геймпад не підтвердив нове калібрування (зворотне читання відрізняється). Попереднє калібрування збережено — за потреби натисни «Скасувати останню зміну».</sys:String>
+    <sys:String xml:space="preserve" x:Key="Cal.ErrCenterUnstable">Центр стіка надто відрізнявся між відведеннями (стік може залипати або дрейфувати). Почни заново і щоразу відпускай стік повністю.</sys:String>
+    <sys:String xml:space="preserve" x:Key="Cal.ErrRange">Виміряний діапазон замалий або некоректний — доводь до самого краю. Почни заново.</sys:String>
+    <sys:String xml:space="preserve" x:Key="Cal.RestoreConfirm">Записати {0} калібрування назад у геймпад?&#10;&#10;{1}</sys:String>
+    <sys:String xml:space="preserve" x:Key="Cal.RestoreBtn">Відновити</sys:String>
+    <sys:String xml:space="preserve" x:Key="Cal.FactoryName">оригінальне</sys:String>
+    <sys:String xml:space="preserve" x:Key="Cal.PreviousName">попереднє</sys:String>
+    <sys:String xml:space="preserve" x:Key="Cal.NoBackup">Такої резервної копії ще немає.</sys:String>
+    <sys:String xml:space="preserve" x:Key="Cal.Restored">Калібрування відновлено і перевірено.</sys:String>
 </ResourceDictionary>
