@@ -18,6 +18,19 @@ public partial class App : Application
         ApplyTheme(AppSettings.Current.Theme);
         Loc.Apply(AppSettings.Current.Language);
 
+        // Mouse wheel over a CLOSED ComboBox must scroll the page, not change the selection
+        // (scrolling the slot list once silently reassigned a slot to the neighbouring profile).
+        EventManager.RegisterClassHandler(typeof(System.Windows.Controls.ComboBox), UIElement.PreviewMouseWheelEvent,
+            new System.Windows.Input.MouseWheelEventHandler((sender, ev) =>
+            {
+                var cb = (System.Windows.Controls.ComboBox)sender;
+                if (cb.IsDropDownOpen) return;
+                ev.Handled = true;
+                if (System.Windows.Media.VisualTreeHelper.GetParent(cb) is UIElement parent)
+                    parent.RaiseEvent(new System.Windows.Input.MouseWheelEventArgs(ev.MouseDevice, ev.Timestamp, ev.Delta)
+                    { RoutedEvent = UIElement.MouseWheelEvent, Source = cb });
+            }));
+
         // never lose an error silently
         DispatcherUnhandledException += (_, ev) => { AppLog.Write("UNHANDLED (UI): " + ev.Exception); ev.Handled = true; };
         AppDomain.CurrentDomain.UnhandledException += (_, ev) => AppLog.Write("UNHANDLED: " + ev.ExceptionObject);
