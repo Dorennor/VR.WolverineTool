@@ -55,8 +55,7 @@ public sealed class AppSettings
     {
         try
         {
-            Directory.CreateDirectory(Path.GetDirectoryName(AppPaths.ConfigFile)!);
-            File.WriteAllText(AppPaths.ConfigFile, JsonSerializer.Serialize(Current, Json.Options));
+            SafeFile.WriteAllText(AppPaths.ConfigFile, JsonSerializer.Serialize(Current, Json.Options));
         }
         catch { }
     }
@@ -75,6 +74,27 @@ public sealed class AppSettings
             log($"migrated profiles from {legacy} to {AppPaths.ProfilesDir}");
         }
         catch (Exception ex) { log("migration failed: " + ex.Message); }
+    }
+}
+
+/// <summary>
+/// Crash-safe file writes: write to a temp file, flush it to disk, then atomically replace
+/// the target. A crash / power loss leaves either the old or the new file, never a torn one.
+/// </summary>
+public static class SafeFile
+{
+    public static void WriteAllText(string path, string text)
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        var tmp = path + ".tmp";
+        using (var fs = new FileStream(tmp, FileMode.Create, FileAccess.Write, FileShare.None, 4096, FileOptions.WriteThrough))
+        using (var w = new StreamWriter(fs, new System.Text.UTF8Encoding(false)))
+        {
+            w.Write(text);
+            w.Flush();
+            fs.Flush(flushToDisk: true);
+        }
+        File.Move(tmp, path, overwrite: true);
     }
 }
 

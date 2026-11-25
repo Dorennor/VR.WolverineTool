@@ -237,4 +237,7 @@
     <sys:String xml:space="preserve" x:Key="Set.DataExists">У цій папці вже є дані Wolverine Tool:&#10;{0}&#10;&#10;Перейти на неї як є (нічого не копіюючи)? Застосунок перезапуститься.</sys:String>
     <sys:String xml:space="preserve" x:Key="Set.UseBtn">Перейти</sys:String>
     <sys:String xml:space="preserve" x:Key="Set.BackupFileType">Бекап Wolverine Tool</sys:String>
-    <sys:String xml:space="preserve" x:Key="Set.Version">Wolverine Tool {0}</sys:String></ResourceDictionary>
+    <sys:String xml:space="preserve" x:Key="Set.Version">Wolverine Tool {0}</sys:String>    <sys:String xml:space="preserve" x:Key="M.InterruptedWrite">Попередній запис у геймпад обірвався ({0}) — застосунок закрився або Windows впала під час запису:&#10;{1}&#10;&#10;У цих слотах може бути записаний наполовину профіль. Записати їх з файлів ще раз?</sys:String>
+    <sys:String xml:space="preserve" x:Key="M.RewriteBtn">Записати ще раз</sys:String>
+    <sys:String xml:space="preserve" x:Key="M.WriteInProgress">Іде запис у геймпад — зачекай кілька секунд, поки він завершиться.</sys:String>
+</ResourceDictionary>

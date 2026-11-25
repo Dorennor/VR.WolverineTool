@@ -33,6 +33,8 @@ public partial class MainWindow : Window, INotifyPropertyChanged
     private bool _suppressSlotSave;
     private bool _syncingColor;
     private bool _sawAdding;
+    private bool _writing;
+    private bool _journalChecked;
     private readonly List<string> _customColors;
 
     public ObservableCollection<Profile> Library { get; } = new();
@@ -216,7 +218,11 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         {
             SetStatus(Conn.Healthy, Loc.T("S.Healthy"), Loc.T("S.HealthyDetail"));
             RaiseCaps();
-            if (await ReadAllSlots(snapshotLabel: "on-connect")) ResetAutoReconnect();
+            if (await ReadAllSlots(snapshotLabel: "on-connect"))
+            {
+                ResetAutoReconnect();
+                await CheckInterruptedWrite();
+            }
         }
         else
         {
@@ -412,9 +418,31 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         _busy = true; RaiseCaps();
 
         // Safety net: snapshot of what is on the controller right now.
+        string? snapshot = null;
         if (Slots.All(x => x.DeviceSettings != null))
-            Log($"snapshot saved: {Path.GetFileName(_store.SaveSnapshot("before-write", Slots.Select(x => (x.Slot, x.DeviceName, x.DeviceSettings))))}");
+        {
+            snapshot = _store.SaveSnapshot("before-write", Slots.Select(x => (x.Slot, x.DeviceName, x.DeviceSettings)));
+            Log($"snapshot saved: {Path.GetFileName(snapshot)}");
+        }
 
+        // Journal: if we die mid-write, the next start knows which slots may be half-written.
+        var jobList = jobs.ToList();
+        _store.BeginWriteJournal(jobList.Select(j => (j.Slot.Slot, j.Profile.Id, j.Profile.Name)), snapshot);
+        _writing = true;
+        try
+        {
+            await WriteSlotsCore(jobList);
+        }
+        finally
+        {
+            _writing = false;
+            _store.EndWriteJournal();
+            _busy = false; RaiseCaps();
+        }
+    }
+
+    private async Task WriteSlotsCore(List<(SlotVM Slot, Profile Profile)> jobs)
+    {
         var failures = new List<string>();
         foreach (var (s, p) in jobs)
         {
@@ -442,6 +470,36 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         {
             Log("write failures: " + string.Join(" | ", failures));
             Tell(Loc.F("M.WriteFailed", string.Join("\n", failures)), DialogKind.Warning);
+        }
+    }
+
+    /// <summary>
+    /// The previous run died while writing (crash, Alt+F4 kill, BSOD, power loss): offer to write
+    /// the affected slots again from the files. Asked once per run, after a healthy connect.
+    /// </summary>
+    private async Task CheckInterruptedWrite()
+    {
+        if (_journalChecked) return;
+        _journalChecked = true;
+        var journal = _store.ReadWriteJournal();
+        if (journal is not { } j) return;
+
+        var jobs = j.Slots
+            .Select(x => (slot: Slots.FirstOrDefault(s => s.Slot == x.Slot), profile: Library.FirstOrDefault(p => p.Id == x.ProfileId)))
+            .Where(x => x.slot != null && x.profile != null)
+            .Select(x => (x.slot!, x.profile!))
+            .ToList();
+        Log($"interrupted write found (started {j.StartedAt:yyyy-MM-dd HH:mm:ss}): {string.Join(", ", j.Slots.Select(x => $"slot {x.Slot} '{x.ProfileName}'"))}");
+        if (jobs.Count == 0) { _store.EndWriteJournal(); return; }
+
+        var list = string.Join("\n", jobs.Select(x => Loc.F("M.WriteAllLine", x.Item1.Slot, x.Item2.Name)));
+        if (Ask(Loc.F("M.InterruptedWrite", j.StartedAt.ToString("yyyy-MM-dd HH:mm"), list), kind: DialogKind.Warning,
+                primary: Loc.T("M.RewriteBtn")) == DialogAnswer.Ok)
+            await WriteSlots(jobs);
+        else
+        {
+            Log("interrupted write: user declined to rewrite");
+            _store.EndWriteJournal();
         }
     }
 
@@ -723,6 +781,13 @@ public partial class MainWindow : Window, INotifyPropertyChanged
 
     private void MainWindow_Closing(object? sender, CancelEventArgs e)
     {
+        if (_writing)
+        {
+            // don't let Alt+F4 / the close button cut a write in half
+            e.Cancel = true;
+            Tell(Loc.T("M.WriteInProgress"), DialogKind.Warning);
+            return;
+        }
         if (!ConfirmDiscardEdits()) e.Cancel = true;
     }
 

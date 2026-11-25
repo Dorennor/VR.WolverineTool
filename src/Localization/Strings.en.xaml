@@ -237,4 +237,7 @@
     <sys:String xml:space="preserve" x:Key="Set.DataExists">This folder already contains Wolverine Tool data:&#10;{0}&#10;&#10;Switch to it as is (nothing is copied)? The app will restart.</sys:String>
     <sys:String xml:space="preserve" x:Key="Set.UseBtn">Switch</sys:String>
     <sys:String xml:space="preserve" x:Key="Set.BackupFileType">Wolverine Tool backup</sys:String>
-    <sys:String xml:space="preserve" x:Key="Set.Version">Wolverine Tool {0}</sys:String></ResourceDictionary>
+    <sys:String xml:space="preserve" x:Key="Set.Version">Wolverine Tool {0}</sys:String>    <sys:String xml:space="preserve" x:Key="M.InterruptedWrite">The previous write to the controller was interrupted ({0}) — the app was closed or Windows crashed while writing:&#10;{1}&#10;&#10;These slots may contain a half-written profile. Write them from the files again?</sys:String>
+    <sys:String xml:space="preserve" x:Key="M.RewriteBtn">Write again</sys:String>
+    <sys:String xml:space="preserve" x:Key="M.WriteInProgress">Writing to the controller is in progress — wait a few seconds until it finishes.</sys:String>
+</ResourceDictionary>

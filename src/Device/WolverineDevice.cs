@@ -112,6 +112,9 @@ public sealed class WolverineDevice : IDisposable
     /// </summary>
     public Task<(bool Healthy, DeviceInfo Info, string Reason)> HealthCheckAsync() => Run(() =>
     {
+        // If the app (or Windows) died between SetTempProfile and ClearTempProfile, the controller
+        // may still be in "temporary slot" mode. Clearing it is harmless when nothing is set.
+        SafeCall(() => _c.ClearTempProfile(), false, "ClearTempProfile (startup)");
         var info = ReadInfoOnce();
         if (info.Firmware == "0.0.0.0") return (false, info, Loc.T("R.FwZero"));
         if (!IsSaneName(info.Name))

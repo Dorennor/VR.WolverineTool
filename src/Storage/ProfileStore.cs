@@ -64,9 +64,7 @@ public sealed class ProfileStore
         if (!string.Equals(existing, wanted, StringComparison.OrdinalIgnoreCase) && File.Exists(wanted))
             wanted = Path.Combine(LibraryDir, $"{SafeFileName(p.Name)} ({p.Id[..4]}).json");
 
-        var tmp = wanted + ".tmp";
-        File.WriteAllText(tmp, JsonSerializer.Serialize(p, Json.Options));
-        File.Move(tmp, wanted, overwrite: true);
+        SafeFile.WriteAllText(wanted, JsonSerializer.Serialize(p, Json.Options));
         if (existing != null && !string.Equals(existing, wanted, StringComparison.OrdinalIgnoreCase) && File.Exists(existing))
             File.Delete(existing);
         _fileById[p.Id] = wanted;
@@ -108,7 +106,46 @@ public sealed class ProfileStore
         try { o = File.Exists(SettingsFile) ? JsonNode.Parse(File.ReadAllText(SettingsFile))!.AsObject() : new JsonObject(); }
         catch { o = new JsonObject(); }
         o["customColors"] = new JsonArray(colors.Select(c => (JsonNode?)JsonValue.Create(c)).ToArray());
-        File.WriteAllText(SettingsFile, o.ToJsonString(Json.Options));
+        SafeFile.WriteAllText(SettingsFile, o.ToJsonString(Json.Options));
+    }
+
+    // ---------------------------------------------------------------- write journal
+
+    private string JournalFile => Path.Combine(Root, "pending-write.json");
+
+    /// <summary>Written right before writing to the controller, deleted when the write finished.
+    /// If it still exists on the next start, the previous write was interrupted (crash, Alt+F4, BSOD...).</summary>
+    public void BeginWriteJournal(IEnumerable<(int Slot, string ProfileId, string ProfileName)> jobs, string? snapshotFile)
+    {
+        var o = new JsonObject
+        {
+            ["startedAt"] = DateTime.Now.ToString("o"),
+            ["snapshot"] = snapshotFile,
+            ["slots"] = new JsonArray(jobs.Select(j => (JsonNode?)new JsonObject
+            {
+                ["slot"] = j.Slot, ["profileId"] = j.ProfileId, ["profileName"] = j.ProfileName,
+            }).ToArray()),
+        };
+        SafeFile.WriteAllText(JournalFile, o.ToJsonString(Json.Options));
+    }
+
+    public void EndWriteJournal()
+    {
+        try { if (File.Exists(JournalFile)) File.Delete(JournalFile); } catch { }
+    }
+
+    public (DateTime StartedAt, List<(int Slot, string ProfileId, string ProfileName)> Slots)? ReadWriteJournal()
+    {
+        try
+        {
+            if (!File.Exists(JournalFile)) return null;
+            var o = JsonNode.Parse(File.ReadAllText(JournalFile))!;
+            var list = new List<(int, string, string)>();
+            foreach (var s in o["slots"]!.AsArray())
+                list.Add((s!["slot"]!.GetValue<int>(), s["profileId"]!.GetValue<string>(), s["profileName"]?.GetValue<string>() ?? ""));
+            return (DateTime.Parse(o["startedAt"]!.GetValue<string>()), list);
+        }
+        catch { return (DateTime.MinValue, new()); }
     }
 
     // ---------------------------------------------------------------- slots
@@ -130,7 +167,7 @@ public sealed class ProfileStore
     {
         var o = new JsonObject();
         foreach (var (k, v) in slots.OrderBy(x => x.Key)) o[k.ToString()] = v;
-        File.WriteAllText(SlotsFile, o.ToJsonString(Json.Options));
+        SafeFile.WriteAllText(SlotsFile, o.ToJsonString(Json.Options));
     }
 
     public string SaveSnapshot(string label, IEnumerable<(int Slot, string? Name, Profile? Settings)> slots)
@@ -146,7 +183,7 @@ public sealed class ProfileStore
             });
         o["slots"] = arr;
         var f = Path.Combine(SnapshotsDir, $"{DateTime.Now:yyyy-MM-dd_HH-mm-ss}_{label}.json");
-        File.WriteAllText(f, o.ToJsonString(Json.Options));
+        SafeFile.WriteAllText(f, o.ToJsonString(Json.Options));
         return f;
     }
 
