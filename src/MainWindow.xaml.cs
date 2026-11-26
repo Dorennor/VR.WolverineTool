@@ -1202,6 +1202,50 @@ public partial class MainWindow : Window, INotifyPropertyChanged
 
     private void MarkDirty() => SetDirty(true);
 
+    // ---------------------------------------------------------------- controller picture (M1–M6)
+
+    private string? _hoverButton;   // row under the mouse
+    private string? _activeButton;  // combo that is open or has keyboard focus (wins over hover)
+
+    private static readonly Dictionary<string, System.Windows.Media.Imaging.BitmapImage> _pics = new();
+
+    private static System.Windows.Media.Imaging.BitmapImage Pic(string name)
+    {
+        if (!_pics.TryGetValue(name, out var b))
+        {
+            b = new System.Windows.Media.Imaging.BitmapImage(new Uri($"pack://application:,,,/Assets/controller/{name}.png"));
+            b.Freeze();
+            _pics[name] = b;
+        }
+        return b;
+    }
+
+    private void UpdateControllerImage()
+    {
+        var button = _activeButton ?? _hoverButton;
+        var key = button is { Length: 2 } && button[0] == 'M' && button[1] is >= '1' and <= '6' ? "m" + button[1] : "main";
+        ControllerImage.Source = Pic(key);
+        if (key == "main") ControllerImageCaption.SetResourceReference(TextBlock.TextProperty, "Ed.ImageHint");
+        else ControllerImageCaption.Text = Loc.F("Ed.ImageEditing", button!);
+    }
+
+    private static string? ButtonOf(object sender) => (sender as FrameworkElement)?.Tag as string;
+
+    private void MappingRow_MouseEnter(object sender, System.Windows.Input.MouseEventArgs e) { _hoverButton = ButtonOf(sender); UpdateControllerImage(); }
+    private void MappingRow_MouseLeave(object sender, System.Windows.Input.MouseEventArgs e) { _hoverButton = null; UpdateControllerImage(); }
+    private void MappingCombo_DropDownOpened(object? sender, EventArgs e) { _activeButton = ButtonOf(sender!); UpdateControllerImage(); }
+    private void MappingCombo_DropDownClosed(object? sender, EventArgs e)
+    {
+        if (sender is ComboBox { IsKeyboardFocusWithin: true }) return; // still focused → keep it highlighted
+        _activeButton = null; UpdateControllerImage();
+    }
+    private void MappingCombo_GotFocus(object sender, System.Windows.Input.KeyboardFocusChangedEventArgs e) { _activeButton = ButtonOf(sender); UpdateControllerImage(); }
+    private void MappingCombo_LostFocus(object sender, System.Windows.Input.KeyboardFocusChangedEventArgs e)
+    {
+        if (sender is ComboBox { IsKeyboardFocusWithin: true } or ComboBox { IsDropDownOpen: true }) return;
+        if (_activeButton == ButtonOf(sender)) { _activeButton = null; UpdateControllerImage(); }
+    }
+
     private void SetDirty(bool d)
     {
         _dirty = d;

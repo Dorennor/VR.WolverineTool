@@ -324,4 +324,6 @@
     <sys:String xml:space="preserve" x:Key="M.SaveBeforeReconnect">Щоб перепідключитися, Wolverine Tool перезапуститься. У «{0}» є незбережені зміни — спершу зберегти їх у файл?&#10;&#10;Якщо не зберігати, вони лишаться незбереженими змінами і повернуться після перезапуску.</sys:String>
     <sys:String xml:space="preserve" x:Key="M.SaveAndReconnect">Зберегти й перепідключити</sys:String>
     <sys:String xml:space="preserve" x:Key="M.ReconnectNoSave">Перепідключити без збереження</sys:String>
+    <sys:String xml:space="preserve" x:Key="Ed.ImageHint">Наведи на рядок кнопки, щоб побачити, де вона</sys:String>
+    <sys:String xml:space="preserve" x:Key="Ed.ImageEditing">Редагується {0}</sys:String>
 </ResourceDictionary>

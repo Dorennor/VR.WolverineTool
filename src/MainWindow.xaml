@@ -204,20 +204,34 @@
                         <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" MaxLength="24" Margin="0,4,0,0"/>
 
                         <TextBlock Text="{DynamicResource Ed.Buttons}" Style="{StaticResource SectionTitle}"/>
-                        <ItemsControl ItemsSource="{Binding Mapping}">
-                            <ItemsControl.ItemsPanel>
-                                <ItemsPanelTemplate><UniformGrid Columns="2"/></ItemsPanelTemplate>
-                            </ItemsControl.ItemsPanel>
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate>
-                                    <DockPanel Margin="0,0,12,6">
-                                        <TextBlock Text="{Binding Button}" Width="36" FontWeight="SemiBold" VerticalAlignment="Center"/>
-                                        <ComboBox ItemsSource="{x:Static local:Options.MappingTargets}" DisplayMemberPath="Label" SelectedValuePath="Key"
-                                                  SelectedValue="{Binding Target, Mode=TwoWay}"/>
-                                    </DockPanel>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="16"/>
+                                <ColumnDefinition Width="300"/>
+                            </Grid.ColumnDefinitions>
+                            <ItemsControl ItemsSource="{Binding Mapping}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <!-- hovering / focusing / opening a row highlights that button on the picture -->
+                                        <DockPanel Margin="0,0,0,6" Background="Transparent" Tag="{Binding Button}"
+                                                   MouseEnter="MappingRow_MouseEnter" MouseLeave="MappingRow_MouseLeave">
+                                            <TextBlock Text="{Binding Button}" Width="36" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                            <ComboBox ItemsSource="{x:Static local:Options.MappingTargets}" DisplayMemberPath="Label" SelectedValuePath="Key"
+                                                      SelectedValue="{Binding Target, Mode=TwoWay}" Tag="{Binding Button}"
+                                                      DropDownOpened="MappingCombo_DropDownOpened" DropDownClosed="MappingCombo_DropDownClosed"
+                                                      GotKeyboardFocus="MappingCombo_GotFocus" LostKeyboardFocus="MappingCombo_LostFocus"/>
+                                        </DockPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <StackPanel Grid.Column="2" VerticalAlignment="Top">
+                                <Image x:Name="ControllerImage" Source="pack://application:,,,/Assets/controller/main.png"
+                                       Width="300" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                <TextBlock x:Name="ControllerImageCaption" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap"
+                                           Style="{StaticResource Muted}" Margin="0,4,0,0" Text="{DynamicResource Ed.ImageHint}"/>
+                            </StackPanel>
+                        </Grid>
                         <Grid Margin="0,4,0,0">
                             <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="16"/><ColumnDefinition/></Grid.ColumnDefinitions>
                             <StackPanel>

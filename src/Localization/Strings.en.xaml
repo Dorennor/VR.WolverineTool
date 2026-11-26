@@ -324,4 +324,6 @@
     <sys:String xml:space="preserve" x:Key="M.SaveBeforeReconnect">To reconnect, Wolverine Tool restarts. «{0}» has unsaved changes — save them to the file first?&#10;&#10;If you don't save, they are kept as unsaved changes and come back after the restart.</sys:String>
     <sys:String xml:space="preserve" x:Key="M.SaveAndReconnect">Save and reconnect</sys:String>
     <sys:String xml:space="preserve" x:Key="M.ReconnectNoSave">Reconnect without saving</sys:String>
+    <sys:String xml:space="preserve" x:Key="Ed.ImageHint">Point at a button row to see where it is</sys:String>
+    <sys:String xml:space="preserve" x:Key="Ed.ImageEditing">Editing {0}</sys:String>
 </ResourceDictionary>
