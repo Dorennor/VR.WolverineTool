@@ -24,6 +24,9 @@ returns zeros. See `docs/razer-app-reference.md` §7a.
   detected and reported on the next start; warning banner for slots that look wrong.
 - **Foreground-aware:** the controller is touched only while a window of the app is active;
   in the background the app pauses ("Paused while in the background") and resumes on return.
+  Reads that fail within 30 s of the window losing focus are re-checked instead of marking the
+  session bad. (A "focus gate" that blocked every call until the app was in front was tried and dropped:
+  connects stalled far more often with it.)
 - **Reconnect = app restart** (Razer's library can't be re-created in-process), but the restart keeps
   your place: window placement, selected profile, editor scroll, log panel and **unsaved edits** (as a
   draft). With unsaved edits it asks first (save and reconnect / reconnect without saving / cancel).
@@ -34,8 +37,10 @@ returns zeros. See `docs/razer-app-reference.md` §7a.
   clutch sensitivity, triggers (mode, range, actuation, rapid trigger), sticks (deadzone,
   prevent double deadzone, circularity, ignore diagonals), vibration, lighting (static preset /
   custom colors, spectrum, brightness), sleep timer; reset to defaults.
-- **Presence:** red "Controller not connected" when Windows doesn't see the controller at all (PnP check for
-  `USB\VID_1532&PID_0A3F` — the same on cable and dongle), independent of Razer's library.
+- **Presence** (Plug and Play, independent of Razer's library): red "Controller not connected" when there is no
+  `USB\VID_1532&PID_0A3F` device (no cable / dongle); red "Controller is turned off" when the device exists but has no
+  Xbox game-controller child (`USB\VID_045E&PID_02FF&IG_00`) — the cable powers the controller, so the USB device is
+  there even while it sleeps; it is picked up automatically when it wakes. Verified on cable; dongle assumed the same.
 - **Controller sync:** active profile switched with the controller's hotkeys is picked up live
   (device notifications).
 - **Calibration & test window:** input tester, stick calibration wizard (factory calibration is saved
