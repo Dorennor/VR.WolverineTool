@@ -36,6 +36,16 @@
                     </Grid>
                 </Border>
 
+                <!-- connection -->
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="{DynamicResource Set.Connection}" FontWeight="SemiBold"/>
+                        <CheckBox x:Name="AutoReconnectCheck" Content="{DynamicResource Set.AutoReconnect}" Margin="0,8,0,0"
+                                  Checked="AutoReconnect_Changed" Unchecked="AutoReconnect_Changed"/>
+                        <TextBlock Text="{DynamicResource Set.AutoReconnectHint}" Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,6,0,0"/>
+                    </StackPanel>
+                </Border>
+
                 <!-- data folder -->
                 <Border Style="{StaticResource Card}">
                     <StackPanel>

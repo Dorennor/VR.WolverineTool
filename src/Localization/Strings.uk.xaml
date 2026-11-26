@@ -316,4 +316,12 @@
     <sys:String xml:space="preserve" x:Key="S.NeedFocus">Клацни по вікну, щоб продовжити</sys:String>
     <sys:String xml:space="preserve" x:Key="S.NeedFocusDetail">Windows дозволяє спілкуватися з геймпадом лише застосунку на передньому плані — у фоні Wolverine Tool геймпад не чіпає.</sys:String>
     <sys:String xml:space="preserve" x:Key="S.Paused">На паузі, поки вікно у фоні</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.Connection">З'єднання</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.AutoReconnect">Автоматично перепідключатися, коли з'єднання ламається (застосунок перезапускається)</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.AutoReconnectHint">За замовчуванням вимкнено: коли з'єднання ламається, застосунок лише повідомляє, а «Перепідключити» натискаєш ти, коли зручно. Для редагування профілів з'єднання не потрібне — лише для читання й запису слотів, калібрування і тестера.</sys:String>
+    <sys:String xml:space="preserve" x:Key="S.ConnProblem">Проблема з з'єднанням — натисни «Перепідключити», коли будеш готовий</sys:String>
+    <sys:String xml:space="preserve" x:Key="S.ConnProblemDetail">Причина: {0}. Запис у геймпад заблоковано до перепідключення; редагувати профілі можна далі.</sys:String>
+    <sys:String xml:space="preserve" x:Key="M.SaveBeforeReconnect">Щоб перепідключитися, Wolverine Tool перезапуститься. У «{0}» є незбережені зміни — спершу зберегти їх у файл?&#10;&#10;Якщо не зберігати, вони лишаться незбереженими змінами і повернуться після перезапуску.</sys:String>
+    <sys:String xml:space="preserve" x:Key="M.SaveAndReconnect">Зберегти й перепідключити</sys:String>
+    <sys:String xml:space="preserve" x:Key="M.ReconnectNoSave">Перепідключити без збереження</sys:String>
 </ResourceDictionary>

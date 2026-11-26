@@ -579,6 +579,14 @@ public partial class MainWindow : Window, INotifyPropertyChanged
             return;
         }
 
+        if (!AppSettings.Current.AutoReconnect)
+        {
+            // default: never restart on our own — tell the user and let them choose the moment
+            Log($"connection problem (auto-reconnect is off): {reason}");
+            SetStatus(Conn.Bad, () => Loc.T("S.ConnProblem"), () => Loc.F("S.ConnProblemDetail", reason));
+            return;
+        }
+
         int count = 0;
         try
         {
@@ -601,7 +609,29 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         SetStatus(Conn.Checking, () => Loc.F("S.AutoReconnecting", count, MaxAutoReconnects), () => Loc.F("S.AutoReconnectingDetail", reason));
         await Task.Delay(1500);
         if (!AppInForeground) { _pendingAutoReconnect = reason; ShowNeedFocus(); return; }
+        if (!ConfirmRestartWithEdits())
+        {
+            SetStatus(Conn.Bad, () => Loc.T("S.ConnProblem"), () => Loc.F("S.ConnProblemDetail", reason));
+            return;
+        }
         App.Restart();
+    }
+
+    /// <summary>
+    /// Reconnecting restarts the app. With unsaved edits ask first: save them to the file,
+    /// keep them as an unsaved draft (restored after the restart), or don't reconnect now.
+    /// </summary>
+    private bool ConfirmRestartWithEdits()
+    {
+        if (!_dirty || _editing == null) return true;
+        var answer = MessageDialog.Show(this, Loc.F("M.SaveBeforeReconnect", _editing.Name), DialogButtons.YesNoCancel,
+            DialogKind.Question, primaryText: Loc.T("M.SaveAndReconnect"), secondaryText: Loc.T("M.ReconnectNoSave"));
+        return answer switch
+        {
+            DialogAnswer.Yes => SaveEditing(),
+            DialogAnswer.No => true,      // SaveSession keeps them as a draft
+            _ => false,
+        };
     }
 
     private static void ResetAutoReconnect()
@@ -616,6 +646,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         // The Razer library can't be re-created in the same process and can't live in a helper
         // process (foreground rule), so a clean reconnect = restart the app. The window position,
         // selected profile and unsaved edits are carried over (SaveSession/RestoreSession).
+        if (!ConfirmRestartWithEdits()) return;
         ResetAutoReconnect(); // a manual reconnect starts a fresh series of auto attempts
         App.Restart();
     }

@@ -316,4 +316,12 @@
     <sys:String xml:space="preserve" x:Key="S.NeedFocus">Click this window to continue</sys:String>
     <sys:String xml:space="preserve" x:Key="S.NeedFocusDetail">Windows lets only the app in front talk to the controller — Wolverine Tool doesn't touch it while it's in the background.</sys:String>
     <sys:String xml:space="preserve" x:Key="S.Paused">Paused while in the background</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.Connection">Connection</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.AutoReconnect">Reconnect automatically when the connection breaks (the app restarts)</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.AutoReconnectHint">Off by default: when the connection breaks, the app just tells you and you press «Reconnect» when it suits you. Editing profiles never needs a connection — only reading and writing slots, calibration and the tester do.</sys:String>
+    <sys:String xml:space="preserve" x:Key="S.ConnProblem">Connection problem — press «Reconnect» when ready</sys:String>
+    <sys:String xml:space="preserve" x:Key="S.ConnProblemDetail">Reason: {0}. Writing to the controller is blocked until you reconnect; editing profiles keeps working.</sys:String>
+    <sys:String xml:space="preserve" x:Key="M.SaveBeforeReconnect">To reconnect, Wolverine Tool restarts. «{0}» has unsaved changes — save them to the file first?&#10;&#10;If you don't save, they are kept as unsaved changes and come back after the restart.</sys:String>
+    <sys:String xml:space="preserve" x:Key="M.SaveAndReconnect">Save and reconnect</sys:String>
+    <sys:String xml:space="preserve" x:Key="M.ReconnectNoSave">Reconnect without saving</sys:String>
 </ResourceDictionary>

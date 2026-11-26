@@ -33,6 +33,7 @@ public partial class SettingsWindow : Window
         ThemeCombo.SelectedValue = s.Theme;
 
         VerboseCheck.IsChecked = s.VerboseLogging;
+        AutoReconnectCheck.IsChecked = s.AutoReconnect;
 
         KeepCombo.ItemsSource = new[] { 1, 3, 5, 10, 20, 50 }
             .Select(n => new IntOption(n, () => n.ToString()))
@@ -125,6 +126,14 @@ public partial class SettingsWindow : Window
         AppSettings.Save();
         App.ApplyTheme(theme);
         AppLog.Write($"settings: theme = {theme}");
+    }
+
+    private void AutoReconnect_Changed(object sender, RoutedEventArgs e)
+    {
+        if (_loading) return;
+        AppSettings.Current.AutoReconnect = AutoReconnectCheck.IsChecked == true;
+        AppSettings.Save();
+        AppLog.Write($"settings: auto-reconnect = {AppSettings.Current.AutoReconnect}");
     }
 
     private void Verbose_Changed(object sender, RoutedEventArgs e)

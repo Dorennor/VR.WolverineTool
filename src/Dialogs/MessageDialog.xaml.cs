@@ -18,8 +18,10 @@ public partial class MessageDialog : Window
     private MessageDialog() => InitializeComponent();
 
     /// <param name="primaryText">Custom text for the main button (e.g. "Write"), instead of OK/Yes.</param>
+    /// <param name="secondaryText">Custom text for the "No" button of YesNoCancel.</param>
     public static DialogAnswer Show(Window? owner, string message, DialogButtons buttons = DialogButtons.Ok,
-                                    DialogKind kind = DialogKind.Info, string? heading = null, string? primaryText = null)
+                                    DialogKind kind = DialogKind.Info, string? heading = null, string? primaryText = null,
+                                    string? secondaryText = null)
     {
         var d = new MessageDialog();
         if (owner is { IsLoaded: true }) d.Owner = owner;
@@ -49,7 +51,7 @@ public partial class MessageDialog : Window
                 break;
             case DialogButtons.YesNoCancel:
                 d.AddButton(primaryText ?? Loc.T("Dlg.Yes"), DialogAnswer.Yes, primary: true);
-                d.AddButton(Loc.T("Dlg.No"), DialogAnswer.No);
+                d.AddButton(secondaryText ?? Loc.T("Dlg.No"), DialogAnswer.No);
                 d.AddButton(Loc.T("Dlg.Cancel"), DialogAnswer.Cancel, cancel: true);
                 break;
         }

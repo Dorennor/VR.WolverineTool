@@ -13,7 +13,7 @@
     <SelfContained>false</SelfContained>
     <NoWarn>$(NoWarn);WPF0001;CS0108</NoWarn>
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
-    <Version>0.5.0</Version>
+    <Version>0.5.1</Version>
 
     <!-- C# projection for Razer's WinRT components -->
     <CsWinRTIncludes>ControllerAPIs;CustomGameController</CsWinRTIncludes>
