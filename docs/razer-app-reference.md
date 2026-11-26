@@ -223,7 +223,7 @@ Manifests: `https://synapse-x-assets.razerzone.com/A3F/{fw|rf|dock}/manifest-<ap
 the package: `devices/2623/firmware/{fw/v2.0.8.0.hex, rf/v2.0.2.0.hex, dock/v2.0.3.0.hex}` + `firmware-manifest.json`
 (copied to `reference/`). Flash: `updateFirmware(file, shouldSkipVerify)` (dock uses `true`, controller `false`),
 `updateRfFirmware(file)`; progress via `fwupdate_progress` callbacks; dongle reconnection timeout 3 min.
-Official standalone updater (support page a_id 14587, bot-protected): `https://dl.razerzone.com/drivers/WolverineV3Pro/win/<MD5 of the file>/WolverineV3Pro_0A3F_FirmwareUpdater_v2.04.00_r1.exe`,
+Official standalone updater (download on support page a_id 14630, linked from a_id 14587; both bot-protected): `https://dl.razerzone.com/drivers/WolverineV3Pro/win/<MD5 of the file>/WolverineV3Pro_0A3F_FirmwareUpdater_v2.04.00_r1.exe`,
 signed by Razer USA Ltd. — the MD5 in the path makes future URLs unpredictable.
 `isDongle`: `getDockFWVer(true)` retried up to 10× while 0; dongle present if ≠ 0xFFFFFFFF.
 

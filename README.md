@@ -49,7 +49,7 @@ returns zeros. See `docs/razer-app-reference.md` §7a.
   official updater page. The updater's download URL contains the file's MD5
   (`dl.razerzone.com/drivers/WolverineV3Pro/win/<MD5>/WolverineV3Pro_0A3F_FirmwareUpdater_vX.exe`), so a new
   version can't be downloaded automatically. The app never flashes firmware itself — use Razer's official updater:
-  <https://mysupport.razer.com/app/answers/detail/a_id/14587>.
+  <https://mysupport.razer.com/app/answers/detail/a_id/14630> (general page: a_id 14587).
 
 ## Install (no build needed)
 

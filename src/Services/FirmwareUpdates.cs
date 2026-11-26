@@ -9,8 +9,11 @@ namespace WolverineTool.Services;
 /// </summary>
 public static class FirmwareUpdates
 {
-    /// <summary>Razer's support page with the official V3 Pro firmware updater.</summary>
-    public const string UpdaterPage = "https://mysupport.razer.com/app/answers/detail/a_id/14587";
+    /// <summary>
+    /// Razer's support page with the official V3 Pro firmware updater download (the general
+    /// firmware page is a_id 14587). The file URL itself contains its MD5, so it can't be predicted.
+    /// </summary>
+    public const string UpdaterPage = "https://mysupport.razer.com/app/answers/detail/a_id/14630";
 
     private static readonly string[] BaseUrls =
     [
