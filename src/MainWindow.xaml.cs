@@ -276,8 +276,8 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         _watchdog.Tick += (_, _) =>
         {
             if (_device != null) { _watchdog.Stop(); return; }
-            // Windows doesn't see the controller at all: nothing to wait for (red status is shown by PresenceTick)
-            if (_present == false) { _watchStarted = DateTime.Now; return; }
+            // no cable/dongle, or the controller is off: nothing to wait for (status is shown by PresenceTick)
+            if (ControllerUnavailable) { _watchStarted = DateTime.Now; return; }
             var started = _watchStarted;
             try
             {
@@ -326,13 +326,14 @@ public partial class MainWindow : Window, INotifyPropertyChanged
 
     private void ShowNeedFocus()
     {
-        if (_present == false) return; // "not connected" is more important than "click the window"
+        if (ControllerUnavailable) return; // "not connected / off" is more important than "click the window"
         SetStatus(Conn.Waiting, () => Loc.T("S.NeedFocus"), () => Loc.T("S.NeedFocusDetail"));
     }
 
     // ---------------------------------------------------------------- presence (Windows sees the controller?)
 
-    private bool? _present;
+    private Services.Presence? _presence;
+    private bool ControllerUnavailable => _presence is Services.Presence.Absent or Services.Presence.Off && _device == null;
     private DateTime _watchStarted;
     private DispatcherTimer? _presenceTimer;
 
@@ -356,31 +357,35 @@ public partial class MainWindow : Window, INotifyPropertyChanged
 
     private void PresenceTick()
     {
-        var ids = Services.DevicePresence.Find();
-        if (ids == null) return; // query failed: don't guess
-        var now = ids.Count > 0;
-        if (now == _present) return;
-        var first = _present == null;
-        _present = now;
-        if (now)
+        if (Services.DevicePresence.Check() is not { } r) return; // query failed: don't guess
+        if (r.State == _presence) return;
+        var first = _presence == null;
+        var was = _presence;
+        _presence = r.State;
+        switch (r.State)
         {
-            Log($"Windows sees the controller: {string.Join(", ", ids)}");
-            if (first) return;
-            // came back: the Razer library picks it up (while the app is in front) — restart the watchdog
-            _sawAdding = false;
-            _watchStarted = DateTime.Now;
-            if (_device == null)
-            {
+            case Services.Presence.Absent:
+                Log("Windows doesn't see the controller (no cable / dongle)");
+                if (_device != null) OnControllerRemoved(_device.Id);
+                SetStatus(Conn.Absent, () => Loc.T("S.Absent"), () => Loc.T("S.AbsentDetail"));
+                break;
+
+            case Services.Presence.Off:
+                Log($"cable / dongle connected, controller not answering (off): {string.Join(", ", r.Ids)}");
+                // the library tells us itself if a connected controller goes away; only update the status
+                if (_device == null) SetStatus(Conn.Absent, () => Loc.T("S.Off"), () => Loc.T("S.OffDetail"));
+                break;
+
+            case Services.Presence.On:
+                Log($"controller is on: {string.Join(", ", r.Ids)}");
+                if (first || _device != null) break;
+                // turned on / plugged in: the Razer library picks it up (while the app is in front)
+                _sawAdding = false;
+                _watchStarted = DateTime.Now;
                 if (AppInForeground) SetStatus(Conn.Waiting, () => Loc.T("S.Searching"), () => Loc.T("S.SearchingDetail"));
                 else ShowNeedFocus();
                 _watchdog?.Start();
-            }
-        }
-        else
-        {
-            Log("Windows doesn't see the controller (turned off or unplugged)");
-            if (_device != null) OnControllerRemoved(_device.Id);
-            SetStatus(Conn.Absent, () => Loc.T("S.Absent"), () => Loc.T("S.AbsentDetail"));
+                break;
         }
     }
 
@@ -448,8 +453,11 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         }
     }
 
+    private DateTime _lastDeactivated = DateTime.MinValue;
+
     private void OnAppDeactivated()
     {
+        _lastDeactivated = DateTime.Now;
         if (_healthy && !_busy)
             SetStatus(Conn.Waiting, () => Loc.T("S.Paused"), () => Loc.T("S.NeedFocusDetail"));
     }
@@ -828,13 +836,15 @@ public partial class MainWindow : Window, INotifyPropertyChanged
     private void MarkSessionBad(string reason)
     {
         _healthy = false;
-        if (!AppInForeground)
+        // Reads that ran while the app was (even briefly) in the background return garbage — that is
+        // the foreground rule, not a broken session: check again once the app is in front.
+        if (!AppInForeground || DateTime.Now - _lastDeactivated < TimeSpan.FromSeconds(30))
         {
-            // garbage because we lost the foreground, not because the session broke: re-check on return
-            Log($"reads failed while in the background ({reason}) — will re-check when the app is active");
-            _pendingHealthCheck = true;
-            ShowNeedFocus();
+            Log($"reads failed while the app was in the background ({reason}) — re-checking when it is active");
             RaiseCaps();
+            if (!AppInForeground) { _pendingHealthCheck = true; ShowNeedFocus(); return; }
+            _lastDeactivated = DateTime.MinValue; // don't loop: a second failure in front is a real one
+            Dispatcher.BeginInvoke(async () => { await Task.Delay(1000); if (_device != null && !_busy) await RunHealthCheck(initial: false); });
             return;
         }
         Log($"session marked BAD: {reason}");

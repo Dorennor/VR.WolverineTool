@@ -107,6 +107,7 @@ public partial class SettingsWindow : Window
                 if (string.IsNullOrEmpty(v)) return "—";
                 var s = v == tested ? v + "  ✓" : v + "  " + Loc.T("Set.Untested");
                 if (newest != null && Services.FirmwareUpdates.IsNewer(newest, v)) s += "  " + Loc.F("Set.NewerAvailable", newest);
+                else if (!string.IsNullOrEmpty(newest) && newest == v) s += "  · " + Loc.T("Set.IsLatest");
                 return s;
             }
             Row(Loc.T("Set.ControllerLabel"), $"{rec.Name}  ·  {Loc.F("Set.LastSeen", rec.SeenAt.ToString("yyyy-MM-dd HH:mm"))}");
@@ -115,7 +116,7 @@ public partial class SettingsWindow : Window
             Row(Loc.T("Set.FwDongle"), Mark(rec.Dongle, TestedFirmware.Dongle, latest?.Dongle));
         }
         if (latest != null)
-            Row(Loc.T("Set.LatestFromRazer"), Loc.F("Set.LatestFromRazerValue", latest.Controller, latest.Radio, latest.Dongle, latest.SeenAt.ToString("yyyy-MM-dd")));
+            Row(Loc.T("Set.LatestFromRazer"), Loc.F("Set.LatestFromRazerValue", latest.SeenAt.ToString("yyyy-MM-dd HH:mm")));
         TestedWithText.Text = Loc.F("Set.TestedWith", TestedFirmware.Controller, TestedFirmware.Radio, TestedFirmware.Dongle);
     }
 

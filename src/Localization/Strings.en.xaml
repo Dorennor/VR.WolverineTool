@@ -19,8 +19,8 @@
     <sys:String xml:space="preserve" x:Key="S.Searching">Looking for the controller…</sys:String>
     <sys:String xml:space="preserve" x:Key="S.SearchingDetail">If it takes long, move a stick or press «Reconnect».</sys:String>
     <sys:String xml:space="preserve" x:Key="S.LibFailed">Failed to load the Razer library</sys:String>
-    <sys:String xml:space="preserve" x:Key="S.NotFound">Controller not found</sys:String>
-    <sys:String xml:space="preserve" x:Key="S.NotFoundDetail">Turn the controller on (Xbox button) or connect the dongle/cable. The app will pick it up automatically.</sys:String>
+    <sys:String xml:space="preserve" x:Key="S.NotFound">Controller not picked up</sys:String>
+    <sys:String xml:space="preserve" x:Key="S.NotFoundDetail">The controller seems to be on, but Razer's library didn't pick it up. Press «Reconnect».</sys:String>
     <sys:String xml:space="preserve" x:Key="S.Stalled">connecting stalled half-way</sys:String>
     <sys:String xml:space="preserve" x:Key="S.Disconnected">Controller disconnected</sys:String>
     <sys:String xml:space="preserve" x:Key="S.DisconnectedDetail">Connect it again (dongle or cable).</sys:String>
@@ -365,12 +365,15 @@
     <sys:String xml:space="preserve" x:Key="Set.CreateFolderBtn">Create</sys:String>
     <sys:String xml:space="preserve" x:Key="Set.CreateFolderFailed">Can't create the folder: {0}</sys:String>
     <sys:String xml:space="preserve" x:Key="Set.NewerAvailable">(Razer has {0})</sys:String>
-    <sys:String xml:space="preserve" x:Key="Set.LatestFromRazer">Latest from Razer</sys:String>
-    <sys:String xml:space="preserve" x:Key="Set.LatestFromRazerValue">controller {0}, radio {1}, dongle {2}  ·  checked {3}</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.LatestFromRazer">Razer update check</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.LatestFromRazerValue">{0}</sys:String>
     <sys:String xml:space="preserve" x:Key="S.Absent">Controller not connected</sys:String>
     <sys:String xml:space="preserve" x:Key="S.AbsentDetail">Windows doesn't see the controller. Turn it on (Xbox button) or connect the cable / dongle — the app picks it up automatically.</sys:String>
     <sys:String xml:space="preserve" x:Key="L.AutoBackupDone">Automatic backup saved: {0}</sys:String>
     <sys:String xml:space="preserve" x:Key="H.FwUpdate">● Firmware update available</sys:String>
     <sys:String xml:space="preserve" x:Key="H.GetUpdater">Open download page</sys:String>
     <sys:String xml:space="preserve" x:Key="H.GetUpdaterTip">Opens Razer's support page with the official firmware updater for the Wolverine V3 Pro. Close Wolverine Tool before updating.</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.IsLatest">latest</sys:String>
+    <sys:String xml:space="preserve" x:Key="S.Off">Controller is turned off</sys:String>
+    <sys:String xml:space="preserve" x:Key="S.OffDetail">The cable / dongle is connected, but the controller doesn't answer. Press the Xbox button (hold it until the controller fully wakes up) — the app picks it up automatically.</sys:String>
 </ResourceDictionary>

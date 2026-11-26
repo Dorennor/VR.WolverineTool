@@ -188,6 +188,14 @@ controller — branch `experiment/inprocess-reconnect`). Reconnect = restart the
 only talk to the controller while its window is active. This rule most likely also explains why
 Razer's own app wrote garbage into profiles (it reads/writes when it is not in front).
 
+## 7b. Presence in Windows (PnP), verified on cable 2026-11-26
+
+- `USB\VID_1532&PID_0A3F\<serial>` (class XboxComposite, service `dc1-controller`) exists whenever the cable is
+  plugged in — the cable powers the controller, so it is there even when the controller is off.
+- Only when the controller fully wakes up does Windows add a child `USB\VID_045E&PID_02FF&IG_00\…` (Xbox game
+  controller). Off, or lit but not fully on → no child. Wolverine Tool uses this for Absent / Off / On.
+- Dongle: not verified yet (assumed the same: dongle node present, child only while the controller answers).
+
 ## 8. Calibration (implemented in Wolverine Tool 0.4: sticks only)
 
 Sticks (`devices/2623/recalibration/recalibration.js`): poll `getADCInfo()` every ~4 ms. Steps 1–4: move the stick

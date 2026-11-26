@@ -19,8 +19,8 @@
     <sys:String xml:space="preserve" x:Key="S.Searching">Шукаю геймпад…</sys:String>
     <sys:String xml:space="preserve" x:Key="S.SearchingDetail">Якщо довго не з'являється — поворуши стік або натисни «Перепідключити».</sys:String>
     <sys:String xml:space="preserve" x:Key="S.LibFailed">Не вдалося завантажити бібліотеку Razer</sys:String>
-    <sys:String xml:space="preserve" x:Key="S.NotFound">Геймпад не знайдено</sys:String>
-    <sys:String xml:space="preserve" x:Key="S.NotFoundDetail">Увімкни геймпад (кнопка Xbox) або підключи донгл/кабель. Застосунок підхопить його сам.</sys:String>
+    <sys:String xml:space="preserve" x:Key="S.NotFound">Геймпад не підхопився</sys:String>
+    <sys:String xml:space="preserve" x:Key="S.NotFoundDetail">Геймпад наче увімкнений, але бібліотека Razer його не підхопила. Натисни «Перепідключити».</sys:String>
     <sys:String xml:space="preserve" x:Key="S.Stalled">підключення зависло на півдорозі</sys:String>
     <sys:String xml:space="preserve" x:Key="S.Disconnected">Геймпад відключено</sys:String>
     <sys:String xml:space="preserve" x:Key="S.DisconnectedDetail">Підключи його знову (донгл або кабель).</sys:String>
@@ -365,12 +365,15 @@
     <sys:String xml:space="preserve" x:Key="Set.CreateFolderBtn">Створити</sys:String>
     <sys:String xml:space="preserve" x:Key="Set.CreateFolderFailed">Не вдалося створити папку: {0}</sys:String>
     <sys:String xml:space="preserve" x:Key="Set.NewerAvailable">(у Razer є {0})</sys:String>
-    <sys:String xml:space="preserve" x:Key="Set.LatestFromRazer">Найновіша від Razer</sys:String>
-    <sys:String xml:space="preserve" x:Key="Set.LatestFromRazerValue">геймпад {0}, радіо {1}, донгл {2}  ·  перевірено {3}</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.LatestFromRazer">Перевірка оновлень Razer</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.LatestFromRazerValue">{0}</sys:String>
     <sys:String xml:space="preserve" x:Key="S.Absent">Геймпад не підключено</sys:String>
     <sys:String xml:space="preserve" x:Key="S.AbsentDetail">Windows не бачить геймпад. Увімкни його (кнопка Xbox) або підключи кабель / донгл — застосунок підхопить його сам.</sys:String>
     <sys:String xml:space="preserve" x:Key="L.AutoBackupDone">Автоматичний бекап збережено: {0}</sys:String>
     <sys:String xml:space="preserve" x:Key="H.FwUpdate">● Доступне оновлення прошивки</sys:String>
     <sys:String xml:space="preserve" x:Key="H.GetUpdater">Сторінка завантаження</sys:String>
     <sys:String xml:space="preserve" x:Key="H.GetUpdaterTip">Відкриває сторінку підтримки Razer з офіційним оновлювачем прошивки для Wolverine V3 Pro. Перед оновленням закрий Wolverine Tool.</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.IsLatest">найновіша</sys:String>
+    <sys:String xml:space="preserve" x:Key="S.Off">Геймпад вимкнений</sys:String>
+    <sys:String xml:space="preserve" x:Key="S.OffDetail">Кабель / донгл підключено, але геймпад не відповідає. Натисни кнопку Xbox (потримай, доки геймпад повністю прокинеться) — застосунок підхопить його сам.</sys:String>
 </ResourceDictionary>
