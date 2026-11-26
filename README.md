@@ -28,7 +28,9 @@ returns zeros. See `docs/razer-app-reference.md` §7a.
   your place: window placement, selected profile, editor scroll, log panel and **unsaved edits** (as a
   draft). With unsaved edits it asks first (save and reconnect / reconnect without saving / cancel).
   Automatic reconnect is an option (⚙ → Connection), **off by default**.
-- **Editor:** M1–M6 mapping with a controller picture that highlights the button being edited,
+- **Editor:** M1–M6 mapping with a controller picture that highlights the button being edited
+  (it scales with the window); every target has an Xbox-style vector icon (colored A/B/X/Y,
+  bumpers, triggers, sticks, D-pad, View/Menu, clutch, volume) and a hover tooltip explaining it;
   clutch sensitivity, triggers (mode, range, actuation, rapid trigger), sticks (deadzone,
   prevent double deadzone, circularity, ignore diagonals), vibration, lighting (static preset /
   custom colors, spectrum, brightness), sleep timer; reset to defaults.
@@ -102,4 +104,6 @@ reference/           local copy of Razer's app (git-ignored, never published)
 - `SetStaticEx` needs `mode = 1` with a continuous index (0–7 preset, 8–15 custom); palette is BGR.
 - `GetEffect()` returns the **active** slot's color for every slot → color is verified only for the active slot.
 - Wireless sessions are flakier than cable — prefer cable when writing settings.
+- UI icons are vector paths (`Options.MappingTargets` in `src/ViewModels.cs`), not font glyphs — symbol glyphs
+  rendered as empty squares on some systems.
 - Tested with controller FW 2.4.0.0, radio 2.0.2.0, dongle 2.0.3.0.
