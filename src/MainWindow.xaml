@@ -206,9 +206,10 @@
                         <TextBlock Text="{DynamicResource Ed.Buttons}" Style="{StaticResource SectionTitle}"/>
                         <Grid>
                             <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="16"/>
-                                <ColumnDefinition Width="300"/>
+                                <!-- combos stop growing at ~380 px; all extra width goes to the picture -->
+                                <ColumnDefinition Width="*" MinWidth="220" MaxWidth="380"/>
+                                <ColumnDefinition Width="20"/>
+                                <ColumnDefinition Width="*" MinWidth="260"/>
                             </Grid.ColumnDefinitions>
                             <ItemsControl ItemsSource="{Binding Mapping}">
                                 <ItemsControl.ItemTemplate>
@@ -227,7 +228,7 @@
                             </ItemsControl>
                             <StackPanel Grid.Column="2" VerticalAlignment="Top">
                                 <Image x:Name="ControllerImage" Source="pack://application:,,,/Assets/controller/main.png"
-                                       Width="300" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                       MaxWidth="900" Stretch="Uniform" HorizontalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality"/>
                                 <TextBlock x:Name="ControllerImageCaption" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap"
                                            Style="{StaticResource Muted}" Margin="0,4,0,0" Text="{DynamicResource Ed.ImageHint}"/>
                             </StackPanel>
