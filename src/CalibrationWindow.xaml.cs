@@ -146,7 +146,9 @@ public partial class CalibrationWindow : Window
     {
         const double r = 85, d = 8;
         Canvas.SetLeft(dot, r + Math.Clamp(x, -1, 1) * (r - d) - d);
-        Canvas.SetTop(dot, r - Math.Clamp(y, -1, 1) * (r - d) - d);
+        // Razer's GetCurrentReading reports Y with the opposite sign to standard Windows.Gaming.Input
+        // (pushing the stick up gives a negative value), so up on screen = negative Y here.
+        Canvas.SetTop(dot, r + Math.Clamp(y, -1, 1) * (r - d) - d);
     }
 
     // ------------------------------------------------------------------ wizard
