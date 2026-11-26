@@ -23,8 +23,9 @@ public class OptionBase<TKey> : System.ComponentModel.INotifyPropertyChanged
     }
     public TKey Key { get; }
     public string Label => _label();
-    /// <summary>Optional glyph shown before the label (Segoe Fluent Icons / Segoe UI Symbol).</summary>
-    public string? Icon { get; init; }
+    /// <summary>Optional 16×16 vector icon before the label: outline (stroked) and filled parts.</summary>
+    public Geometry? IconStroke { get; init; }
+    public Geometry? IconFill { get; init; }
     /// <summary>Optional explanation shown as a tooltip.</summary>
     public Func<string>? TipText { get; init; }
     public string? Tip => TipText?.Invoke();
@@ -54,13 +55,24 @@ public static class Options
         _ => k,
     })
     {
-        Icon = k switch
+        IconStroke = Geo(k switch
         {
-            "VIEW" => "⧉", "MENU" => "≡",
-            "SENSITIVITYCLUTCHLEFT" => "◐", "SENSITIVITYCLUTCHRIGHT" => "◑", "SENSITIVITYCLUTCHDUAL" => "◉",
-            "VOLUMEMINUS" => "\uE993", "VOLUMEPLUS" => "\uE995",
+            "VIEW" => "M1.5,6.5 H9.5 V13.5 H1.5 Z M5.5,6.5 V2.5 H14.5 V9.5 H9.5",       // two overlapping squares
+            "MENU" => "M2,4 H14 M2,8 H14 M2,12 H14",                                     // three lines
+            "SENSITIVITYCLUTCHLEFT" or "SENSITIVITYCLUTCHRIGHT" or "SENSITIVITYCLUTCHDUAL"
+                => "M8,1.5 A6.5,6.5 0 1 1 7.99,1.5 Z",                                     // stick outline
+            "VOLUMEMINUS" => "M11,8 H15",
+            "VOLUMEPLUS" => "M11,8 H15 M13,6 V10",
             _ => null,
-        },
+        }),
+        IconFill = Geo(k switch
+        {
+            "SENSITIVITYCLUTCHLEFT" => "M8,1.5 A6.5,6.5 0 0 0 8,14.5 Z",                  // left half
+            "SENSITIVITYCLUTCHRIGHT" => "M8,1.5 A6.5,6.5 0 0 1 8,14.5 Z",                 // right half
+            "SENSITIVITYCLUTCHDUAL" => "M8,4.5 A3.5,3.5 0 1 1 7.99,4.5 Z",                // dot in the middle
+            "VOLUMEMINUS" or "VOLUMEPLUS" => "M1,6 H4 L8,2.5 V13.5 L4,10 H1 Z",           // speaker
+            _ => null,
+        }),
         TipText = k switch
         {
             "NONE" => () => Loc.T("Tip.None"),
@@ -79,6 +91,14 @@ public static class Options
     public static readonly Option[] TriggerModes = [new("analog", () => Loc.T("Opt.Analog")), new("digital", () => Loc.T("Opt.Digital"))];
     public static readonly Option[] Circularity = [new("standard", () => Loc.T("Opt.CircStandard")), new("circular", () => Loc.T("Opt.CircCircular"))];
     public static readonly Option[] LightingEffects = [new("static", () => Loc.T("Opt.FxStatic")), new("spectrum", () => Loc.T("Opt.FxSpectrum")), new("none", () => Loc.T("Opt.FxNone"))];
+    private static Geometry? Geo(string? path)
+    {
+        if (path == null) return null;
+        var g = Geometry.Parse(path);
+        g.Freeze();
+        return g;
+    }
+
     public static readonly IntOption[] SpectrumSpeeds = [new(1, () => Loc.T("Opt.Slow")), new(0, () => Loc.T("Opt.Medium")), new(2, () => Loc.T("Opt.Fast"))];
 
     /// <summary>Preset colors (mode 0). Firmware colors are 0x00BBGGRR (BGR): idx 4 = red, idx 2 = blue.</summary>

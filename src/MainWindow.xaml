@@ -11,8 +11,12 @@
         <DataTemplate x:Key="MappingTargetTemplate">
             <StackPanel Orientation="Horizontal" Background="Transparent"
                         ToolTip="{Binding Tip}" ToolTipService.InitialShowDelay="600" ToolTipService.ShowDuration="20000">
-                <TextBlock Text="{Binding Icon}" Width="22" FontSize="15" VerticalAlignment="Center" TextAlignment="Center"
-                           FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets, Segoe UI Symbol" Margin="0,0,6,0" Opacity="0.85"/>
+                <!-- vector icon drawn in the text color (fonts can't be trusted to have these glyphs) -->
+                <Grid Width="16" Height="16" Margin="1,0,9,0" VerticalAlignment="Center" Opacity="0.9">
+                    <Path Data="{Binding IconFill}" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Control}}"/>
+                    <Path Data="{Binding IconStroke}" StrokeThickness="1.4" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                          Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Control}}"/>
+                </Grid>
                 <TextBlock Text="{Binding Label}" VerticalAlignment="Center"/>
             </StackPanel>
         </DataTemplate>
