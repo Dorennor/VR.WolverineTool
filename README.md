@@ -46,7 +46,9 @@ returns zeros. See `docs/razer-app-reference.md` §7a.
 - **Calibration & test window:** input tester, stick calibration wizard (factory calibration is saved
   first and can be restored), vibration test. The V3 Pro has no trigger calibration.
 - **Settings:** language (English / Українська / system), theme (system / light / dark), verbose logging,
-  data folder and backup folder (typed, pasted or picked; applied with Save), backup / restore,
+  data folder and backup folder (typed, pasted or picked; applied with Save); changing the data folder can
+  **move** the data (copy → SHA-256 check of every file → the old copy is deleted after the restart, only files with
+  an identical new copy; only the app's own folders, config.json stays) or copy it, backup / restore,
   "keep N backups" (0 = all), automatic backup on start every N days only when the data changed,
   About with firmware versions and a warning when the firmware changes.
 - **Firmware update check:** on start the controller's firmware is compared with Razer's public manifests

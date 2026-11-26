@@ -246,6 +246,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
     {
         var v = global::Windows.ApplicationModel.Package.Current.Id.Version;
         Log($"Wolverine Tool {v.Major}.{v.Minor}.{v.Build} started. Data: {AppPaths.DataDir}  Language: {Loc.Current}  Theme: {AppSettings.Current.Theme}  Verbose: {AppSettings.Current.VerboseLogging}");
+        Storage.DataMove.RunPendingCleanup(Log); // finish a data-folder move (delete the verified old copy)
         LoadLibrary();
         AutoImportIfEmpty();
         ApplySessionEditor();

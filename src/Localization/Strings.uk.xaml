@@ -218,7 +218,7 @@
     <sys:String xml:space="preserve" x:Key="Set.RestartNow">Перезапустити</sys:String>
     <sys:String xml:space="preserve" x:Key="Set.Later">Пізніше</sys:String>
     <sys:String xml:space="preserve" x:Key="Set.DataFolder">Папка даних</sys:String>
-    <sys:String xml:space="preserve" x:Key="Set.DataFolderHint">Профілі, призначення слотів, знімки, власні кольори та логи. За замовчуванням: Документи\Wolverine Tool.</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.DataFolderHint">Профілі, призначення слотів, знімки, власні кольори та логи. За замовчуванням: Документи\Wolverine Tool. При зміні дані можна перемістити (з перевіркою, потім стара копія видаляється) або скопіювати.</sys:String>
     <sys:String xml:space="preserve" x:Key="Set.Browse">Вибрати…</sys:String>
     <sys:String xml:space="preserve" x:Key="Set.Open">Відкрити</sys:String>
     <sys:String xml:space="preserve" x:Key="Set.Default">За замовчуванням</sys:String>
@@ -232,8 +232,8 @@
     <sys:String xml:space="preserve" x:Key="Set.RestoreBtn">Відновити</sys:String>
     <sys:String xml:space="preserve" x:Key="Set.RestoreFailed">Не вдалося відновити: {0}</sys:String>
     <sys:String xml:space="preserve" x:Key="Set.RestoreDone">Відновлено. Попередні дані збережено в:&#10;{0}&#10;&#10;Застосунок зараз перезапуститься.</sys:String>
-    <sys:String xml:space="preserve" x:Key="Set.MoveData">Зберігати дані в цій папці?&#10;{0}&#10;&#10;Поточні файли буде скопійовано туди. Застосунок перезапуститься.</sys:String>
-    <sys:String xml:space="preserve" x:Key="Set.MoveDataBtn">Перенести</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.MoveData">Зберігати дані в цій папці?&#10;{0}&#10;&#10;«Перемістити» — усе (профілі, слоти, знімки, калібрування, логи, бекапи з папки даних) копіюється, кожен файл перевіряється, і лише тоді стара копія видаляється — після перезапуску. Якщо щось не збіглося, нічого не змінюється.&#10;«Скопіювати» — дані копіюються, стара папка лишається як є.&#10;&#10;config.json завжди лишається в Документи\Wolverine Tool. Застосунок перезапуститься.</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.MoveDataBtn">Перемістити</sys:String>
     <sys:String xml:space="preserve" x:Key="Set.DataExists">У цій папці вже є дані Wolverine Tool:&#10;{0}&#10;&#10;Перейти на неї як є (нічого не копіюючи)? Застосунок перезапуститься.</sys:String>
     <sys:String xml:space="preserve" x:Key="Set.UseBtn">Перейти</sys:String>
     <sys:String xml:space="preserve" x:Key="Set.BackupFileType">Бекап Wolverine Tool</sys:String>
@@ -376,4 +376,7 @@
     <sys:String xml:space="preserve" x:Key="Set.IsLatest">найновіша</sys:String>
     <sys:String xml:space="preserve" x:Key="S.Off">Геймпад вимкнений</sys:String>
     <sys:String xml:space="preserve" x:Key="S.OffDetail">Кабель / донгл підключено, але геймпад не відповідає. Натисни кнопку Xbox (потримай, доки геймпад повністю прокинеться) — застосунок підхопить його сам.</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.CopyDataBtn">Скопіювати</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.MoveInside">Нова папка не може бути всередині поточної папки даних (або тією самою).</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.MoveFailed">Переміщення скасовано — копію не вдалося перевірити, нічого не змінено:&#10;{0}</sys:String>
 </ResourceDictionary>

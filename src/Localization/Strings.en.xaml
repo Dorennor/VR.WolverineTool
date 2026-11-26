@@ -218,7 +218,7 @@
     <sys:String xml:space="preserve" x:Key="Set.RestartNow">Restart</sys:String>
     <sys:String xml:space="preserve" x:Key="Set.Later">Later</sys:String>
     <sys:String xml:space="preserve" x:Key="Set.DataFolder">Data folder</sys:String>
-    <sys:String xml:space="preserve" x:Key="Set.DataFolderHint">Profiles, slot assignments, snapshots, custom colors and logs. Default: Documents\Wolverine Tool.</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.DataFolderHint">Profiles, slot assignments, snapshots, custom colors and logs. Default: Documents\Wolverine Tool. When you change it, you can move the data (verified, then the old copy is removed) or copy it.</sys:String>
     <sys:String xml:space="preserve" x:Key="Set.Browse">Browse…</sys:String>
     <sys:String xml:space="preserve" x:Key="Set.Open">Open</sys:String>
     <sys:String xml:space="preserve" x:Key="Set.Default">Default</sys:String>
@@ -232,7 +232,7 @@
     <sys:String xml:space="preserve" x:Key="Set.RestoreBtn">Restore</sys:String>
     <sys:String xml:space="preserve" x:Key="Set.RestoreFailed">Restore failed: {0}</sys:String>
     <sys:String xml:space="preserve" x:Key="Set.RestoreDone">Restored. Previous data was saved to:&#10;{0}&#10;&#10;The app will restart now.</sys:String>
-    <sys:String xml:space="preserve" x:Key="Set.MoveData">Use this folder for data?&#10;{0}&#10;&#10;Current files will be copied there. The app will restart.</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.MoveData">Use this folder for data?&#10;{0}&#10;&#10;«Move» — everything (profiles, slots, snapshots, calibration, logs, backups kept in the data folder) is copied, every file is checked, and only then is the old copy deleted — after the restart. If anything doesn't match, nothing changes.&#10;«Copy» — the data is copied, the old folder stays as it is.&#10;&#10;config.json always stays in Documents\Wolverine Tool. The app will restart.</sys:String>
     <sys:String xml:space="preserve" x:Key="Set.MoveDataBtn">Move</sys:String>
     <sys:String xml:space="preserve" x:Key="Set.DataExists">This folder already contains Wolverine Tool data:&#10;{0}&#10;&#10;Switch to it as is (nothing is copied)? The app will restart.</sys:String>
     <sys:String xml:space="preserve" x:Key="Set.UseBtn">Switch</sys:String>
@@ -376,4 +376,7 @@
     <sys:String xml:space="preserve" x:Key="Set.IsLatest">latest</sys:String>
     <sys:String xml:space="preserve" x:Key="S.Off">Controller is turned off</sys:String>
     <sys:String xml:space="preserve" x:Key="S.OffDetail">The cable / dongle is connected, but the controller doesn't answer. Press the Xbox button (hold it until the controller fully wakes up) — the app picks it up automatically.</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.CopyDataBtn">Copy</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.MoveInside">The new folder can't be inside the current data folder (or be the same folder).</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.MoveFailed">Moving was cancelled — the copy couldn't be verified, nothing was changed:&#10;{0}</sys:String>
 </ResourceDictionary>

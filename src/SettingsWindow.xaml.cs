@@ -275,18 +275,47 @@ public partial class SettingsWindow : Window
         if (string.Equals(newDir.TrimEnd('\\'), AppPaths.DataDir.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase)) return;
         if (App.CanRestart?.Invoke() == false) return;
 
+        if (Storage.DataMove.IsInside(newDir, AppPaths.DataDir))
+        {
+            Error(Loc.T("Set.MoveInside"));
+            return;
+        }
+
         var newProfiles = Path.Combine(newDir, "profiles");
         bool hasData = Directory.Exists(Path.Combine(newProfiles, "library"));
-        var answer = hasData
-            ? MessageDialog.Show(this, Loc.F("Set.DataExists", newDir), DialogButtons.OkCancel, DialogKind.Question, primaryText: Loc.T("Set.UseBtn"))
-            : MessageDialog.Show(this, Loc.F("Set.MoveData", newDir), DialogButtons.OkCancel, DialogKind.Question, primaryText: Loc.T("Set.MoveDataBtn"));
-        if (answer != DialogAnswer.Ok) return;
+        bool move = false;
+        if (hasData)
+        {
+            if (MessageDialog.Show(this, Loc.F("Set.DataExists", newDir), DialogButtons.OkCancel, DialogKind.Question,
+                    primaryText: Loc.T("Set.UseBtn")) != DialogAnswer.Ok) return;
+        }
+        else
+        {
+            var a = MessageDialog.Show(this, Loc.F("Set.MoveData", newDir), DialogButtons.YesNoCancel, DialogKind.Question,
+                primaryText: Loc.T("Set.MoveDataBtn"), secondaryText: Loc.T("Set.CopyDataBtn"));
+            if (a == DialogAnswer.Cancel) return;
+            move = a == DialogAnswer.Yes;
+        }
 
         try
         {
-            if (!hasData && Directory.Exists(AppPaths.ProfilesDir))
+            if (move)
+            {
+                Directory.CreateDirectory(newDir);
+                Mouse.OverrideCursor = Cursors.Wait;
+                string? error;
+                try { error = Storage.DataMove.CopyAndVerify(AppPaths.DataDir, newDir, AppLog.Write); }
+                finally { Mouse.OverrideCursor = null; }
+                if (error != null)
+                {
+                    AppLog.Write("data move aborted: " + error);
+                    Error(Loc.F("Set.MoveFailed", error));
+                    return;
+                }
+            }
+            else if (!hasData && Directory.Exists(AppPaths.ProfilesDir))
                 DataTools.CopyDirectory(AppPaths.ProfilesDir, newProfiles);
-            AppLog.Write($"settings: data folder {AppPaths.DataDir} -> {newDir} (copied: {!hasData})");
+            AppLog.Write($"settings: data folder {AppPaths.DataDir} -> {newDir} ({(hasData ? "existing data" : move ? "moved" : "copied")})");
             AppSettings.Current.DataDir = string.Equals(newDir, AppPaths.DefaultDataDir, StringComparison.OrdinalIgnoreCase) ? null : newDir;
             AppSettings.Save();
             App.Restart();
