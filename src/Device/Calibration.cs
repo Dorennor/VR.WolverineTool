@@ -39,11 +39,15 @@ public sealed record TriggerCal(int Min, int Max)
     internal sCalDataTR ToNative() => new() { MinH = StickCal.H(Min), MinL = StickCal.L(Min), MaxH = StickCal.H(Max), MaxL = StickCal.L(Max) };
 }
 
+/// <remarks>
+/// Trigger calibration is NOT readable on the Wolverine V3 Pro: GetTriggerCalibrationData(1|2)
+/// returns the first 4 bytes of the matching STICK's data (LT = left stick xMid/xMin, RT = right
+/// stick xMid/xMin). Razer's app only calibrates triggers on the Silver family; for the V3 Pro it
+/// calibrates sticks only. So Wolverine Tool never writes or restores trigger calibration.
+/// </remarks>
 public sealed record CalibrationSet(StickCal? LeftStick, StickCal? RightStick, TriggerCal? LeftTrigger, TriggerCal? RightTrigger)
 {
-    public bool AllPlausible =>
-        LeftStick?.IsPlausible == true && RightStick?.IsPlausible == true &&
-        LeftTrigger?.IsPlausible == true && RightTrigger?.IsPlausible == true;
+    public bool SticksPlausible => LeftStick?.IsPlausible == true && RightStick?.IsPlausible == true;
 }
 
 /// <summary>One raw sample of all analog inputs.</summary>

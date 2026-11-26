@@ -33,18 +33,47 @@ public sealed class StickCalibrator
     private int _minX, _maxX, _minY, _maxY;
     private readonly HashSet<int> _sectors = new();
 
+    /// <summary>
+    /// The stick's real travel is much smaller than the 0..4096 ADC span (≈ ±1300 counts around
+    /// ≈2000-2200 on a V3 Pro), so movement is judged against the stick's CURRENT calibration
+    /// (mid/min/max read from the controller); without one a symmetric ±1200 around 2048 is used.
+    /// </summary>
+    private readonly double _refX, _refY, _refXNeg, _refXPos, _refYNeg, _refYPos;
+
+    public StickCalibrator(StickCal? reference)
+    {
+        if (reference is { IsPlausible: true } r)
+        {
+            _refX = r.XMid; _refY = r.YMid;
+            _refXNeg = r.XMid - r.XMin; _refXPos = r.XMax - r.XMid;
+            _refYNeg = r.YMid - r.YMin; _refYPos = r.YMax - r.YMid;
+        }
+        else
+        {
+            _refX = _refY = WolverineDevice.AdcCenter;
+            _refXNeg = _refXPos = _refYNeg = _refYPos = 1200;
+        }
+    }
+
+    /// <summary>Position normalized to the reference calibration: 0 = center, ±1 ≈ edge.</summary>
+    private (double X, double Y) Norm(int x, int y)
+    {
+        double nx = x >= _refX ? (x - _refX) / _refXPos : (x - _refX) / _refXNeg;
+        double ny = y >= _refY ? (y - _refY) / _refYPos : (y - _refY) / _refYNeg;
+        return (nx, ny);
+    }
+
     public void Feed(int x, int y, DateTime now)
     {
-        double dx = x - WolverineDevice.AdcCenter, dy = y - WolverineDevice.AdcCenter;
-        double half = WolverineDevice.AdcCenter;
+        var (nx, ny) = Norm(x, y);
         switch (State)
         {
             case Phase.PushToEdge:
-                if (Math.Sqrt(dx * dx + dy * dy) >= EdgeRatio * half) State = Phase.ReturnToCenter;
+                if (Math.Sqrt(nx * nx + ny * ny) >= EdgeRatio) State = Phase.ReturnToCenter;
                 break;
 
             case Phase.ReturnToCenter:
-                if (Math.Abs(dx) < CenterRatio * half && Math.Abs(dy) < CenterRatio * half)
+                if (Math.Abs(nx) < CenterRatio && Math.Abs(ny) < CenterRatio)
                 {
                     State = Phase.Settling;
                     _settle.Clear();
@@ -54,7 +83,7 @@ public sealed class StickCalibrator
                 break;
 
             case Phase.Settling:
-                if (Math.Abs(dx) >= CenterRatio * half || Math.Abs(dy) >= CenterRatio * half) { State = Phase.ReturnToCenter; break; }
+                if (Math.Abs(nx) >= CenterRatio || Math.Abs(ny) >= CenterRatio) { State = Phase.ReturnToCenter; break; }
                 if (_settle.Count > 0 && (Math.Abs(x - _settle[0].X) > StillJitter || Math.Abs(y - _settle[0].Y) > StillJitter))
                 {
                     _settle.Clear(); _settleStart = now; // still moving: restart the stillness window
@@ -78,10 +107,9 @@ public sealed class StickCalibrator
             case Phase.Rotate:
                 _minX = Math.Min(_minX, x); _maxX = Math.Max(_maxX, x);
                 _minY = Math.Min(_minY, y); _maxY = Math.Max(_maxY, y);
-                double rx = x - _cx, ry = y - _cy;
-                if (Math.Sqrt(rx * rx + ry * ry) >= RotationRadiusRatio * half)
+                if (Math.Sqrt(nx * nx + ny * ny) >= RotationRadiusRatio)
                 {
-                    var angle = Math.Atan2(ry, rx) * 180 / Math.PI + 180;   // 0..360
+                    var angle = Math.Atan2(ny, nx) * 180 / Math.PI + 180;   // 0..360
                     _sectors.Add((int)(angle / 45) % 8);
                     if (_sectors.Count == 8)
                     {
@@ -102,7 +130,8 @@ public sealed class StickCalibrator
             (int)Math.Floor(cx - (cx - _minX) * keep), cx, (int)Math.Floor(cx + (_maxX - cx) * keep),
             (int)Math.Floor(cy - (cy - _minY) * keep), cy, (int)Math.Floor(cy + (_maxY - cy) * keep));
         // sanity: the stick must have travelled a believable distance in every direction
-        var minTravel = 0.35 * WolverineDevice.AdcCenter;
+        // (real travel is ≈1300 counts from center; require at least ~half of that)
+        const double minTravel = 600;
         if (!cal.IsPlausible || cx - _minX < minTravel || _maxX - cx < minTravel || cy - _minY < minTravel || _maxY - cy < minTravel)
         { Fail("Cal.ErrRange"); return; }
         Result = cal;

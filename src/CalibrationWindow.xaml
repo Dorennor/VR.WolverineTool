@@ -102,9 +102,8 @@
                             <WrapPanel x:Name="StartButtons">
                                 <Button Content="{DynamicResource Cal.LeftStick}" Tag="LS" Click="Start_Click" Margin="0,0,8,6"/>
                                 <Button Content="{DynamicResource Cal.RightStick}" Tag="RS" Click="Start_Click" Margin="0,0,8,6"/>
-                                <Button Content="{DynamicResource Cal.LeftTrigger}" Tag="LT" Click="Start_Click" Margin="0,0,8,6"/>
-                                <Button Content="{DynamicResource Cal.RightTrigger}" Tag="RT" Click="Start_Click" Margin="0,0,8,6"/>
                             </WrapPanel>
+                            <TextBlock Text="{DynamicResource Cal.TriggersNote}" Style="{StaticResource Muted}" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,0"/>
                         </StackPanel>
                     </Border>
 

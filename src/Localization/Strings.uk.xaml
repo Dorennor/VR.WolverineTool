@@ -311,4 +311,6 @@
     <sys:String xml:space="preserve" x:Key="Cal.PreviousName">попереднє</sys:String>
     <sys:String xml:space="preserve" x:Key="Cal.NoBackup">Такої резервної копії ще немає.</sys:String>
     <sys:String xml:space="preserve" x:Key="Cal.Restored">Калібрування відновлено і перевірено.</sys:String>
+    <sys:String xml:space="preserve" x:Key="Cal.TriggerNA">на цьому геймпаді не налаштовується</sys:String>
+    <sys:String xml:space="preserve" x:Key="Cal.TriggersNote">Тригери: Wolverine V3 Pro не дає калібрувати тригери (програма Razer для нього теж калібрує лише стіки). Хід тригера налаштовується в профілі через «Діапазон від/до» в редакторі.</sys:String>
 </ResourceDictionary>

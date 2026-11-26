@@ -189,6 +189,16 @@ release and settle → `max` (direction of travel is measured, not assumed); wri
 
 Safe plan: read current `CalDataJS/CalDataTR` for both sticks/triggers and save to JSON **before** anything; offer restore.
 
+**Verified on the user's V3 Pro (Wolverine Tool 0.4.x):**
+- Factory stick calibration (raw counts): LS X 825/2205/3441, Y 765/2027/3227; RS X 815/2011/3252, Y 896/2045/3385.
+  Real travel is only ≈ ±1300 counts around ≈2000–2200 — thresholds must be relative to the stick's own
+  calibration, not to the 4096/2048 ADC span (an "edge = 0.75 × 2048" threshold is unreachable).
+- **`GetTriggerCalibrationData(1|2)` returns the matching STICK's first 4 bytes** (LT = LS xMid/xMin, RT = RS xMid/xMin)
+  → trigger calibration is not readable on the V3 Pro. Razer's app only offers trigger calibration on the Silver
+  family; for the V3 Pro it calibrates sticks only (from the deadzone page). Wolverine Tool does sticks only.
+- Triggers rest at ≈1555 / 1625 raw.
+- `GetCurrentReading()` (Razer's) reports stick **Y inverted** compared to Windows.Gaming.Input (up = negative).
+
 ## 9. Firmware updates
 
 Components: **fw** (controller MCU, NXP), **rf** (radio), **dock** (HyperSpeed dongle). Current device: FW 2.4.0.0,

@@ -94,8 +94,9 @@ public partial class CalibrationWindow : Window
         }
         Row(Loc.T("Cal.LeftStick"), _current?.LeftStick);
         Row(Loc.T("Cal.RightStick"), _current?.RightStick);
-        Row(Loc.T("Cal.LeftTrigger"), _current?.LeftTrigger);
-        Row(Loc.T("Cal.RightTrigger"), _current?.RightTrigger);
+        // trigger calibration can't be read on the V3 Pro (the API returns stick data) — see CalibrationSet
+        Row(Loc.T("Cal.LeftTrigger"), Loc.T("Cal.TriggerNA"));
+        Row(Loc.T("Cal.RightTrigger"), Loc.T("Cal.TriggerNA"));
         FactoryNote.Text = Loc.T("Cal.FactoryNote");
     }
 
@@ -161,9 +162,11 @@ public partial class CalibrationWindow : Window
 
     private void StartWizard(Target t)
     {
+        if (t is Target.LT or Target.RT) return; // not supported on this controller
         _target = t;
-        _stick = t is Target.LS or Target.RS ? new StickCalibrator() : null;
-        _trigger = t is Target.LT or Target.RT ? new TriggerCalibrator() : null;
+        // judge movement against this stick's current calibration (its real travel)
+        _stick = new StickCalibrator(t == Target.LS ? _current?.LeftStick : _current?.RightStick);
+        _trigger = null;
         WizardCard.Visibility = Visibility.Visible;
         StartButtons.IsEnabled = false;
         AppLog.Write($"calibration wizard started: {t}");
@@ -289,8 +292,7 @@ public partial class CalibrationWindow : Window
     private async Task Restore(CalibrationSet? set, string name)
     {
         if (set == null) { MessageDialog.Show(this, Loc.T("Cal.NoBackup")); return; }
-        var details = $"{Loc.T("Cal.LeftStick")}: {set.LeftStick}\n{Loc.T("Cal.RightStick")}: {set.RightStick}\n" +
-                      $"{Loc.T("Cal.LeftTrigger")}: {set.LeftTrigger}\n{Loc.T("Cal.RightTrigger")}: {set.RightTrigger}";
+        var details = $"{Loc.T("Cal.LeftStick")}: {set.LeftStick}\n{Loc.T("Cal.RightStick")}: {set.RightStick}";
         if (MessageDialog.Show(this, Loc.F("Cal.RestoreConfirm", name, details), DialogButtons.OkCancel, DialogKind.Question,
                 primaryText: Loc.T("Cal.RestoreBtn")) != DialogAnswer.Ok) return;
 
@@ -300,10 +302,9 @@ public partial class CalibrationWindow : Window
             var before = await _device.ReadCalibrationAsync();
             _store.SaveHistory(_controllerId, "before-restore", before);
             bool ok = true;
+            // sticks only: trigger calibration isn't readable on this controller, so backups don't contain it
             if (set.LeftStick is { IsPlausible: true } ls) ok &= await _device.WriteStickCalibrationAsync(1, ls);
             if (set.RightStick is { IsPlausible: true } rs) ok &= await _device.WriteStickCalibrationAsync(2, rs);
-            if (set.LeftTrigger is { IsPlausible: true } lt) ok &= await _device.WriteTriggerCalibrationAsync(1, lt);
-            if (set.RightTrigger is { IsPlausible: true } rt) ok &= await _device.WriteTriggerCalibrationAsync(2, rt);
             AppLog.Write($"calibration restored ({name}): {ok}");
             await LoadCurrent(firstTime: false);
             MessageDialog.Show(this, Loc.T(ok ? "Cal.Restored" : "Cal.SaveFailed"), kind: ok ? DialogKind.Success : DialogKind.Warning);

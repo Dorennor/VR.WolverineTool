@@ -23,7 +23,7 @@ public sealed class CalibrationStore(string profilesRoot)
     /// <summary>Remember the very first (= factory or last-known-good) calibration. Only plausible reads are stored.</summary>
     public bool SaveFactoryIfMissing(string id, CalibrationSet set)
     {
-        if (!set.AllPlausible || File.Exists(FactoryFile(id))) return false;
+        if (!set.SticksPlausible || File.Exists(FactoryFile(id))) return false;
         SafeFile.WriteAllText(FactoryFile(id), JsonSerializer.Serialize(set, Json.Options));
         return true;
     }
