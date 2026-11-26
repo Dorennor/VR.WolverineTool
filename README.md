@@ -34,14 +34,21 @@ returns zeros. See `docs/razer-app-reference.md` §7a.
   clutch sensitivity, triggers (mode, range, actuation, rapid trigger), sticks (deadzone,
   prevent double deadzone, circularity, ignore diagonals), vibration, lighting (static preset /
   custom colors, spectrum, brightness), sleep timer; reset to defaults.
+- **Presence:** red "Controller not connected" when Windows doesn't see the controller at all (PnP check for
+  `USB\VID_1532&PID_0A3F` — the same on cable and dongle), independent of Razer's library.
 - **Controller sync:** active profile switched with the controller's hotkeys is picked up live
   (device notifications).
 - **Calibration & test window:** input tester, stick calibration wizard (factory calibration is saved
   first and can be restored), vibration test. The V3 Pro has no trigger calibration.
 - **Settings:** language (English / Українська / system), theme (system / light / dark), verbose logging,
-  data folder, backup folder (e.g. Google Drive) with backup / restore and "keep N backups",
+  data folder and backup folder (typed, pasted or picked; applied with Save), backup / restore,
+  "keep N backups" (0 = all), automatic backup on start every N days only when the data changed,
   About with firmware versions and a warning when the firmware changes.
-- No firmware updates — use Razer's official updater:
+- **Firmware update check:** on start the controller's firmware is compared with Razer's public manifests
+  (`synapse-x-assets.razerzone.com/A3F/{fw,rf,dock}/manifest.json`); if newer, a notice with a button to the
+  official updater page. The updater's download URL contains the file's MD5
+  (`dl.razerzone.com/drivers/WolverineV3Pro/win/<MD5>/WolverineV3Pro_0A3F_FirmwareUpdater_vX.exe`), so a new
+  version can't be downloaded automatically. The app never flashes firmware itself — use Razer's official updater:
   <https://mysupport.razer.com/app/answers/detail/a_id/14587>.
 
 ## Install (no build needed)
