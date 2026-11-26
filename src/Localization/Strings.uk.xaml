@@ -313,4 +313,7 @@
     <sys:String xml:space="preserve" x:Key="Cal.Restored">Калібрування відновлено і перевірено.</sys:String>
     <sys:String xml:space="preserve" x:Key="Cal.TriggerNA">на цьому геймпаді не налаштовується</sys:String>
     <sys:String xml:space="preserve" x:Key="Cal.TriggersNote">Тригери: Wolverine V3 Pro не дає калібрувати тригери (програма Razer для нього теж калібрує лише стіки). Хід тригера налаштовується в профілі через «Діапазон від/до» в редакторі.</sys:String>
+    <sys:String xml:space="preserve" x:Key="S.NeedFocus">Клацни по вікну, щоб продовжити</sys:String>
+    <sys:String xml:space="preserve" x:Key="S.NeedFocusDetail">Windows дозволяє спілкуватися з геймпадом лише застосунку на передньому плані — у фоні Wolverine Tool геймпад не чіпає.</sys:String>
+    <sys:String xml:space="preserve" x:Key="S.Paused">На паузі, поки вікно у фоні</sys:String>
 </ResourceDictionary>

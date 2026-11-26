@@ -313,4 +313,7 @@
     <sys:String xml:space="preserve" x:Key="Cal.Restored">Calibration restored and verified.</sys:String>
     <sys:String xml:space="preserve" x:Key="Cal.TriggerNA">not adjustable on this controller</sys:String>
     <sys:String xml:space="preserve" x:Key="Cal.TriggersNote">Triggers: the Wolverine V3 Pro doesn't expose trigger calibration (Razer's app only calibrates its sticks too). Trigger travel is set per profile with «Range from/to» in the editor.</sys:String>
+    <sys:String xml:space="preserve" x:Key="S.NeedFocus">Click this window to continue</sys:String>
+    <sys:String xml:space="preserve" x:Key="S.NeedFocusDetail">Windows lets only the app in front talk to the controller — Wolverine Tool doesn't touch it while it's in the background.</sys:String>
+    <sys:String xml:space="preserve" x:Key="S.Paused">Paused while in the background</sys:String>
 </ResourceDictionary>

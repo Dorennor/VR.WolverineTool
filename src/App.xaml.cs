@@ -1,4 +1,4 @@
-﻿using System.IO;
+using System.IO;
 using System.Windows;
 using System.Windows.Threading;
 using WolverineTool.Localization;
@@ -42,9 +42,13 @@ public partial class App : Application
     /// <summary>Set by MainWindow: returns false if the user cancelled (unsaved edits).</summary>
     public static Func<bool>? CanRestart;
 
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern bool AllowSetForegroundWindow(int processId);
+
     /// <summary>
     /// Restart the app. The new instance starts ~3 s after this one has exited: launching it
     /// while the old process still holds the controller makes the new connection stall.
+    /// The main window saves its session (placement, selection, unsaved draft) first.
     /// </summary>
     public static void Restart()
     {
@@ -52,6 +56,9 @@ public partial class App : Application
         {
             var pfn = global::Windows.ApplicationModel.Package.Current.Id.FamilyName;
             AppLog.Write("restarting app");
+            (Current.MainWindow as MainWindow)?.SaveSession();
+            // the new instance must come to the front: the controller only talks to the foreground app
+            AllowSetForegroundWindow(-1);
             System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("cmd.exe",
                 $"/c ping -n 4 127.0.0.1 >nul & start \"\" explorer.exe shell:AppsFolder\\{pfn}!App")
             { CreateNoWindow = true, UseShellExecute = false, WindowStyle = System.Diagnostics.ProcessWindowStyle.Hidden });

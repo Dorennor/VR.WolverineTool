@@ -173,6 +173,21 @@ controller itself (shortcut combos) or by the firmware:
 5. Connecting sometimes stalls after `haileyAdding` (no `haileyAdded`).
 Razer added `PROFILE_NAME_DIAG` logging in 1.7.x but never stopped writing.
 
+## 7a. THE FOREGROUND RULE (most important finding)
+
+**Razer's library only talks to the controller while its process owns the foreground window.**
+Verified 2026-11-26 with a separate "device host" process (branch `feature/device-host`):
+- without the foreground, `haileyAdding` arrives but `haileyAdded` never does (the "stall");
+- with the foreground (host showed a 1x1 window and activated it) the controller was added in 0.6 s;
+- the moment the foreground went back to another process, every read returned zeros
+  (FW `0.0.0.0`, empty names, brightness −1) — exactly the "bad session" symptoms;
+- keeping the foreground in the host → all reads healthy.
+Consequences: a background helper process can never work; Hailey can't be re-created in-process
+either (the custom GIP factory registers once per process; a second Hailey never receives the
+controller — branch `experiment/inprocess-reconnect`). Reconnect = restart the app, and the app must
+only talk to the controller while its window is active. This rule most likely also explains why
+Razer's own app wrote garbage into profiles (it reads/writes when it is not in front).
+
 ## 8. Calibration (for a future Wolverine Tool feature)
 
 Sticks (`devices/2623/recalibration/recalibration.js`): poll `getADCInfo()` every ~4 ms. Steps 1–4: move the stick

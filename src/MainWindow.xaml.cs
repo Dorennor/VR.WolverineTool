@@ -84,8 +84,101 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         });
         App.CanRestart = () => ConfirmDiscardEdits();
         Loc.Changed += OnLanguageChanged;
-        Loaded += (_, _) => Startup();
+        _session = LoadSession();
+        ApplySessionBounds();
+        Application.Current.Activated += (_, _) => OnAppActivated();
+        Application.Current.Deactivated += (_, _) => OnAppDeactivated();
+        Loaded += (_, _) =>
+        {
+            Activate(); // the controller only talks to the app in front — make sure that's us
+            Startup();
+        };
         Closing += MainWindow_Closing;
+    }
+
+    // ---------------------------------------------------------------- session (survives a restart)
+
+    private static string SessionFile => Path.Combine(AppPaths.DataDir, "session.json");
+    private System.Text.Json.Nodes.JsonNode? _session;
+    private bool _restarting;
+
+    /// <summary>
+    /// Called right before the app restarts itself (reconnect): remember where the user was —
+    /// window placement, selected profile, editor scroll, log panel and any UNSAVED edits (as a draft).
+    /// </summary>
+    public void SaveSession()
+    {
+        try
+        {
+            var b = WindowState == WindowState.Normal ? new Rect(Left, Top, Width, Height) : RestoreBounds;
+            var o = new System.Text.Json.Nodes.JsonObject
+            {
+                ["savedAt"] = DateTime.Now.ToString("o"),
+                ["left"] = b.Left, ["top"] = b.Top, ["width"] = b.Width, ["height"] = b.Height,
+                ["maximized"] = WindowState == WindowState.Maximized,
+                ["selected"] = _original?.Id,
+                ["scroll"] = EditorScroll.VerticalOffset,
+                ["logOpen"] = LogExpander.IsExpanded,
+                ["draft"] = _dirty && _editing != null ? System.Text.Json.JsonSerializer.SerializeToNode(_editing, Json.Options) : null,
+            };
+            SafeFile.WriteAllText(SessionFile, o.ToJsonString(Json.Options));
+            _restarting = true;   // no "save changes?" prompt on the way out: the draft is kept
+            Log($"session saved for restart (draft: {o["draft"] != null})");
+        }
+        catch (Exception ex) { Log("session save failed: " + ex.Message); }
+    }
+
+    private static System.Text.Json.Nodes.JsonNode? LoadSession()
+    {
+        try
+        {
+            if (!File.Exists(SessionFile)) return null;
+            var s = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(SessionFile));
+            File.Delete(SessionFile); // one-shot
+            var at = DateTime.Parse(s?["savedAt"]?.GetValue<string>() ?? "");
+            return DateTime.Now - at < TimeSpan.FromMinutes(5) ? s : null;
+        }
+        catch { return null; }
+    }
+
+    private void ApplySessionBounds()
+    {
+        if (_session is not { } s) return;
+        try
+        {
+            double l = s["left"]!.GetValue<double>(), t = s["top"]!.GetValue<double>();
+            double w = s["width"]!.GetValue<double>(), h = s["height"]!.GetValue<double>();
+            if (w > 200 && h > 200)
+            {
+                WindowStartupLocation = WindowStartupLocation.Manual;
+                Left = l; Top = t; Width = w; Height = h;
+            }
+            if (s["maximized"]?.GetValue<bool>() == true) WindowState = WindowState.Maximized;
+            if (s["logOpen"]?.GetValue<bool>() == true) LogExpander.IsExpanded = true;
+        }
+        catch { }
+    }
+
+    /// <summary>After the library is loaded: reopen the profile, its unsaved draft and the scroll position.</summary>
+    private void ApplySessionEditor()
+    {
+        if (_session is not { } s) return;
+        _session = null;
+        try
+        {
+            if (s["selected"]?.GetValue<string>() is not { } id || Library.FirstOrDefault(p => p.Id == id) is not { } p) return;
+            LibraryList.SelectedItem = p;
+            LibraryList.ScrollIntoView(p);
+            if (s["draft"] is { } d && System.Text.Json.JsonSerializer.Deserialize<Profile>(d.ToJsonString(), Json.Options) is { } draft)
+            {
+                draft.Id = p.Id;
+                ShowInEditor(p, draft);
+                Log($"unsaved edits of '{p.Name}' restored after restart");
+            }
+            var scroll = s["scroll"]?.GetValue<double>() ?? 0;
+            Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () => EditorScroll.ScrollToVerticalOffset(scroll));
+        }
+        catch (Exception ex) { Log("session restore failed: " + ex.Message); }
     }
 
     private static void Log(string s) => AppLog.Write(s);
@@ -154,6 +247,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         Log($"Wolverine Tool {v.Major}.{v.Minor}.{v.Build} started. Data: {AppPaths.DataDir}  Language: {Loc.Current}  Theme: {AppSettings.Current.Theme}  Verbose: {AppSettings.Current.VerboseLogging}");
         LoadLibrary();
         AutoImportIfEmpty();
+        ApplySessionEditor();
 
         SetStatus(Conn.Waiting, () => Loc.T("S.Searching"), () => Loc.T("S.SearchingDetail"));
         try
@@ -186,6 +280,9 @@ public partial class MainWindow : Window, INotifyPropertyChanged
                 if (list != null && list.Count > 0) { OnControllerAdded(list[0]); return; }
             }
             catch { }
+            // The controller only connects while the app is in front (foreground rule) — don't
+            // count background time as a stall.
+            if (!AppInForeground) { started = DateTime.Now; ShowNeedFocus(); return; }
             var waited = (DateTime.Now - started).TotalSeconds;
             if (_sawAdding && waited > 8)
             {
@@ -204,7 +301,54 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         _device = new WolverineDevice(c, Log);
         Log($"controller added: {_device.Id}");
         RaiseCaps();
+        if (!AppInForeground) { _pendingHealthCheck = true; ShowNeedFocus(); return; }
         await RunHealthCheck(initial: true);
+    }
+
+    // ---------------------------------------------------------------- foreground rule
+
+    /// <summary>
+    /// Razer's library talks to the controller ONLY while this process owns the foreground window
+    /// (verified: in the background reads return zeros and connecting stalls). So the controller is
+    /// touched only while a window of the app is active; anything that comes up in the background
+    /// waits until the user comes back.
+    /// </summary>
+    private static bool AppInForeground => Application.Current.Windows.OfType<Window>().Any(w => w.IsActive);
+
+    private bool _pendingHealthCheck;
+    private string? _pendingAutoReconnect;
+    private bool _refreshWaitingForFocus;
+
+    private void ShowNeedFocus() =>
+        SetStatus(Conn.Waiting, () => Loc.T("S.NeedFocus"), () => Loc.T("S.NeedFocusDetail"));
+
+    private async void OnAppActivated()
+    {
+        if (_pendingAutoReconnect is { } reason)
+        {
+            _pendingAutoReconnect = null;
+            AutoReconnect(reason);
+            return;
+        }
+        if (_pendingHealthCheck && _device != null && !_busy)
+        {
+            _pendingHealthCheck = false;
+            await RunHealthCheck(initial: true);
+            return;
+        }
+        if (_healthy && _statusConn == Conn.Waiting)
+            SetStatus(Conn.Healthy, () => Loc.T("S.Healthy"), () => Loc.T("S.HealthyDetail"));
+        if (_refreshWaitingForFocus)
+        {
+            _refreshWaitingForFocus = false;
+            _refreshTimer?.Start();
+        }
+    }
+
+    private void OnAppDeactivated()
+    {
+        if (_healthy && !_busy)
+            SetStatus(Conn.Waiting, () => Loc.T("S.Paused"), () => Loc.T("S.NeedFocusDetail"));
     }
 
     private void OnControllerRemoved(string id)
@@ -385,6 +529,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
             {
                 _refreshTimer.Stop();
                 if (_device == null) { _pendingSlotRefresh.Clear(); _pendingInfoRefresh = false; return; }
+                if (!AppInForeground) { _refreshWaitingForFocus = true; return; } // resumes on activation
                 if (_busy || !_healthy)
                 {
                     if (++_refreshRetries < 20) _refreshTimer.Start(); // try again a bit later
@@ -419,13 +564,18 @@ public partial class MainWindow : Window, INotifyPropertyChanged
 
     /// <summary>
     /// Restart the app to get a fresh connection, at most MaxAutoReconnects times in a row
-    /// (counter survives the restart via a small file). Never while edits are unsaved.
+    /// (counter survives the restart via a small file). Unsaved edits survive as a draft
+    /// (see SaveSession). Never while the app is in the background: there the "failure" is just
+    /// the foreground rule — re-check when the user comes back instead.
     /// </summary>
     private async void AutoReconnect(string reason)
     {
-        if (_dirty)
+        if (!AppInForeground)
         {
-            Log($"auto-reconnect skipped (unsaved edits): {reason}");
+            Log($"auto-reconnect deferred (app in background): {reason}");
+            if (_device != null) _pendingHealthCheck = true;
+            else _pendingAutoReconnect = reason;
+            ShowNeedFocus();
             return;
         }
 
@@ -450,7 +600,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         Log($"auto-reconnect {count}/{MaxAutoReconnects}: {reason}");
         SetStatus(Conn.Checking, () => Loc.F("S.AutoReconnecting", count, MaxAutoReconnects), () => Loc.F("S.AutoReconnectingDetail", reason));
         await Task.Delay(1500);
-        if (_dirty) return;
+        if (!AppInForeground) { _pendingAutoReconnect = reason; ShowNeedFocus(); return; }
         App.Restart();
     }
 
@@ -463,9 +613,9 @@ public partial class MainWindow : Window, INotifyPropertyChanged
 
     private void Reconnect_Click(object sender, RoutedEventArgs e)
     {
-        if (!ConfirmDiscardEdits()) return;
-        // The Razer library registers itself with Windows when created and can't be
-        // re-created in the same process, so a clean reconnect = restart the app.
+        // The Razer library can't be re-created in the same process and can't live in a helper
+        // process (foreground rule), so a clean reconnect = restart the app. The window position,
+        // selected profile and unsaved edits are carried over (SaveSession/RestoreSession).
         ResetAutoReconnect(); // a manual reconnect starts a fresh series of auto attempts
         App.Restart();
     }
@@ -543,6 +693,15 @@ public partial class MainWindow : Window, INotifyPropertyChanged
     private void MarkSessionBad(string reason)
     {
         _healthy = false;
+        if (!AppInForeground)
+        {
+            // garbage because we lost the foreground, not because the session broke: re-check on return
+            Log($"reads failed while in the background ({reason}) — will re-check when the app is active");
+            _pendingHealthCheck = true;
+            ShowNeedFocus();
+            RaiseCaps();
+            return;
+        }
         Log($"session marked BAD: {reason}");
         SetStatus(Conn.Bad, () => Loc.T("S.Degraded"), () => Loc.F("S.DegradedDetail", reason));
         RaiseCaps();
@@ -982,10 +1141,11 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         ShowInEditor(selected);
     }
 
-    private void ShowInEditor(Profile? p)
+    /// <param name="draft">unsaved edits to show instead of the saved profile (restored after a restart)</param>
+    private void ShowInEditor(Profile? p, Profile? draft = null)
     {
         _original = p;
-        _editing = p?.Clone();
+        _editing = draft ?? p?.Clone();
         if (_editing != null)
         {
             _editing.Changed = MarkDirty;
@@ -999,7 +1159,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         ResetDefaultsButton.IsEnabled = _editing != null;
         EditorScroll.ScrollToTop();
         UpdateSourceText();
-        SetDirty(false);
+        SetDirty(draft != null);
     }
 
     private void UpdateSourceText()
@@ -1066,6 +1226,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
             Tell(Loc.T("M.WriteInProgress"), DialogKind.Warning);
             return;
         }
+        if (_restarting) return; // unsaved edits were saved as a draft for the next start
         if (!ConfirmDiscardEdits()) e.Cancel = true;
     }
 

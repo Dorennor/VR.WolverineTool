@@ -352,7 +352,7 @@
         </Grid>
 
         <!-- log -->
-        <Expander Grid.Row="2" Header="{DynamicResource Log.Title}" Margin="0,12,0,0" IsExpanded="False">
+        <Expander x:Name="LogExpander" Grid.Row="2" Header="{DynamicResource Log.Title}" Margin="0,12,0,0" IsExpanded="False">
             <TextBox x:Name="LogBox" Height="160" IsReadOnly="True" FontFamily="Consolas" FontSize="12"
                      VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" TextWrapping="NoWrap"/>
         </Expander>
