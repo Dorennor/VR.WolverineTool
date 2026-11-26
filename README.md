@@ -10,24 +10,37 @@ connection sessions are sometimes "bad", reads silently return garbage (empty na
 brightness `-1`, empty mappings), and the app writes defaults back
 (`setOBMProfileName(slot, "Profile N")`).
 
-This tool:
+The underlying reason (verified): **Razer's library only talks to the controller while its
+process owns the foreground window.** In the background, connecting stalls and every read
+returns zeros. See `docs/razer-app-reference.md` §7a.
 
-- checks connection health before allowing any write, and blocks writes if the session degrades;
-- reads every slot until two consecutive **valid** reads agree;
-- verifies every write by reading it back (up to 3 attempts);
-- keeps profiles as **JSON files** — the files are the source of truth, the controller is a copy.
+## What it does
 
-## Layout
-
-```
-src/                 WPF app (.NET 10)
-native/              Razer's WinRT DLLs (ControllerAPIs, HaileyGameController) — used as-is
-package/             AppxManifest for loose-file registration
-profiles/library/    one JSON file per profile
-profiles/slots.json  which library profile belongs to slot 1..4
-profiles/snapshots/  controller state captured on connect and before every write
-deploy.ps1           build + register the app (requires Windows Developer Mode)
-```
+- **Profile library as JSON files** — the files are the source of truth, the controller is a copy.
+  One profile per slot (a profile can't sit in two slots); profiles are imported from the controller.
+- **Safe reads and writes:** health check before any write; every slot is read until two consecutive
+  **valid** reads agree; every write is verified by reading it back; snapshot on connect and before
+  each write; write journal (`pending-write.json`) + atomic file writes, so a crash mid-write is
+  detected and reported on the next start; warning banner for slots that look wrong.
+- **Foreground-aware:** the controller is touched only while a window of the app is active;
+  in the background the app pauses ("Paused while in the background") and resumes on return.
+- **Reconnect = app restart** (Razer's library can't be re-created in-process), but the restart keeps
+  your place: window placement, selected profile, editor scroll, log panel and **unsaved edits** (as a
+  draft). With unsaved edits it asks first (save and reconnect / reconnect without saving / cancel).
+  Automatic reconnect is an option (⚙ → Connection), **off by default**.
+- **Editor:** M1–M6 mapping with a controller picture that highlights the button being edited,
+  clutch sensitivity, triggers (mode, range, actuation, rapid trigger), sticks (deadzone,
+  prevent double deadzone, circularity, ignore diagonals), vibration, lighting (static preset /
+  custom colors, spectrum, brightness), sleep timer; reset to defaults.
+- **Controller sync:** active profile switched with the controller's hotkeys is picked up live
+  (device notifications).
+- **Calibration & test window:** input tester, stick calibration wizard (factory calibration is saved
+  first and can be restored), vibration test. The V3 Pro has no trigger calibration.
+- **Settings:** language (English / Українська / system), theme (system / light / dark), verbose logging,
+  data folder, backup folder (e.g. Google Drive) with backup / restore and "keep N backups",
+  About with firmware versions and a warning when the firmware changes.
+- No firmware updates — use Razer's official updater:
+  <https://mysupport.razer.com/app/answers/detail/a_id/14587>.
 
 ## Install (no build needed)
 
@@ -35,29 +48,58 @@ deploy.ps1           build + register the app (requires Windows Developer Mode)
 2. Pick the install folder (default `D:\Programs\Wolverine Tool` if `D:\Programs` exists).
    Setup enables Windows Developer Mode (required for the app package) and registers the app;
    it appears in the Start menu and in *Installed apps* (uninstall from there).
-3. In the app: ⚙ → **Data folder** / **Backup** → *Restore from backup*.
+3. After a Windows reinstall: in the app ⚙ → **Backup** → *Restore from backup*.
 
-App data (profiles, slot assignments, snapshots, custom colors, logs) lives in
-`Documents\Wolverine Tool` by default (follows Documents folder redirection) and is
-independent of the install folder. `config.json` (language, theme, paths) is always there too.
+App data lives in `Documents\Wolverine Tool` by default (follows Documents folder redirection)
+and is independent of the install folder:
+
+```
+profiles/library/        one JSON file per profile
+profiles/slots.json      which library profile belongs to slot 1..4
+profiles/snapshots/      controller state captured on connect and before every write
+profiles/calibration/    factory + pre-change stick calibration per controller
+profiles/settings.json   custom colors
+logs/                    app logs
+config.json              language, theme, paths, settings, known firmware
+```
 
 Close Razer's own app while using Wolverine Tool.
+
+## Repository layout
+
+```
+src/                 WPF app (.NET 10)
+  Device/            controller wrapper, calibration
+  Storage/           profile / calibration stores
+  Localization/      Strings.en.xaml, Strings.uk.xaml (English is the default)
+  Assets/controller/ controller pictures (M1–M6 highlighted)
+native/              Razer's WinRT DLLs (ControllerAPIs, HaileyGameController) — used as-is
+package/             AppxManifest + assets for loose-file registration
+installer/           Inno Setup script + registration script
+tools/               build-layout, build-release, make-icons, razer-backup
+docs/                razer-app-reference.md — everything known about Razer's app and the protocol
+reference/           local copy of Razer's app (git-ignored, never published)
+```
 
 ## Develop
 
 - Open `WolverineTool.slnx` in Visual Studio (x64).
 - `deploy.ps1` — build + register `<repo>\layout` for testing (Developer Mode required).
-- `tools\build-release.ps1 -Version X.Y.Z [-Publish]` — Inno Setup installer in `dist\` (and a GitHub release with `-Publish`).
+  This replaces the installed registration; reinstall from the installer afterwards.
+- `tools\build-release.ps1 -Version X.Y.Z [-Publish]` — Inno Setup installer in `dist\`
+  (and a GitHub release with `-Publish`). Bump `<Version>` in `src\WolverineTool.csproj` and
+  `Version` in `package\AppxManifest.xml` first.
   Needs the Inno Setup compiler: `winget install JRSoftware.InnoSetup --scope user`.
-- `docs\razer-app-reference.md` — everything known about Razer's original app, native API, protocol quirks,
-  calibration and firmware update flows. A local copy of the original app lives in `reference\` (git-ignored).
 - `tools\make-icons.ps1` — regenerate icons.
-- UI strings: `src\Localization\Strings.en.xaml` / `Strings.uk.xaml` (English is the default).
+- Failed experiments kept for reference: branches `experiment/inprocess-reconnect` (re-create
+  Razer's library in-process) and `feature/device-host` (library in a helper process).
 
 ## Notes
 
 - Razer's `ControllerAPIs.Hailey` needs a `CoreWindow`; XAML Islands provides one (`src/Native/CoreWindowShim.cs`).
+  It can be created only once per process.
 - Only M1–M6 can be remapped; firmware has no mapping for main buttons in Xbox mode.
 - `SetStaticEx` needs `mode = 1` with a continuous index (0–7 preset, 8–15 custom); palette is BGR.
 - `GetEffect()` returns the **active** slot's color for every slot → color is verified only for the active slot.
-- Wireless sessions are much flakier than cable — prefer cable when writing settings.
+- Wireless sessions are flakier than cable — prefer cable when writing settings.
+- Tested with controller FW 2.4.0.0, radio 2.0.2.0, dongle 2.0.3.0.

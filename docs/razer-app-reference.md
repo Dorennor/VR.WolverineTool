@@ -188,7 +188,7 @@ controller — branch `experiment/inprocess-reconnect`). Reconnect = restart the
 only talk to the controller while its window is active. This rule most likely also explains why
 Razer's own app wrote garbage into profiles (it reads/writes when it is not in front).
 
-## 8. Calibration (for a future Wolverine Tool feature)
+## 8. Calibration (implemented in Wolverine Tool 0.4: sticks only)
 
 Sticks (`devices/2623/recalibration/recalibration.js`): poll `getADCInfo()` every ~4 ms. Steps 1–4: move the stick
 to an edge and back to center (step 1 = right, then the other directions), confirm each with **LB**; each confirm stores
@@ -266,3 +266,4 @@ uilog lines of interest: `[Profile] Updating fixed profile {json}`, `[Profile] A
 | Firmware | `devices/2623/updater.js`, `devices/2623/firmware-updater/firmware-updater.js`, `devices/2623/firmware/` |
 | Power saving | `js/wirelesspowersaving.js`, `html/wireless_power_saving.html` |
 | Native API | `_projection_ControllerAPIs.cs`, `ControllerAPIs.winmd`, `Razer.Gamepad.winmd` |
+| Product pictures (downloaded by the app at runtime, not in the package) | `_downloaded_images/2623_0/` (`main_with_lines_M1..M6.png` → resized into `src/Assets/controller/`) |
