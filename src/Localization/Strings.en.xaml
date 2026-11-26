@@ -337,4 +337,13 @@
     <sys:String xml:space="preserve" x:Key="Tip.ClutchR">Sensitivity clutch: while you hold the button, the right stick becomes slower and more precise (e.g. for sniper aiming).&#10;How much slower — «Clutch sensitivity, right stick» below the list.</sys:String>
     <sys:String xml:space="preserve" x:Key="Tip.ClutchDual">Sensitivity clutch for both sticks at once while the button is held.&#10;Each stick uses its own «Clutch sensitivity» value below the list.</sys:String>
     <sys:String xml:space="preserve" x:Key="Tip.Volume">Changes the volume of the headset plugged into the controller's 3.5 mm jack.</sys:String>
+    <sys:String xml:space="preserve" x:Key="Tip.A">The bottom face button (green). In games usually jump / confirm.</sys:String>
+    <sys:String xml:space="preserve" x:Key="Tip.B">The right face button (red). In games usually back / cancel, crouch or dodge.</sys:String>
+    <sys:String xml:space="preserve" x:Key="Tip.X">The left face button (blue). In games usually reload / interact.</sys:String>
+    <sys:String xml:space="preserve" x:Key="Tip.Y">The top face button (yellow). In games usually switch weapon / special action.</sys:String>
+    <sys:String xml:space="preserve" x:Key="Tip.LB">Left bumper — the button above the left trigger.</sys:String>
+    <sys:String xml:space="preserve" x:Key="Tip.RB">Right bumper — the button above the right trigger.</sys:String>
+    <sys:String xml:space="preserve" x:Key="Tip.LT">Left trigger. Mapped to an extra button it acts as a full pull (usually aim).</sys:String>
+    <sys:String xml:space="preserve" x:Key="Tip.RT">Right trigger. Mapped to an extra button it acts as a full pull (usually shoot / accelerate).</sys:String>
+    <sys:String xml:space="preserve" x:Key="Tip.Dpad">A direction of the D-pad (the cross on the left).</sys:String>
 </ResourceDictionary>

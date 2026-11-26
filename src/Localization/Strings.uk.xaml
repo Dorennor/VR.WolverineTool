@@ -337,4 +337,13 @@
     <sys:String xml:space="preserve" x:Key="Tip.ClutchR">«Зчеплення» чутливості: поки тримаєш кнопку, правий стік стає повільнішим і точнішим (наприклад, для прицілювання снайперкою).&#10;Наскільки повільнішим — «Clutch чутливість, правий стік» під списком.</sys:String>
     <sys:String xml:space="preserve" x:Key="Tip.ClutchDual">«Зчеплення» чутливості для обох стіків одразу, поки тримаєш кнопку.&#10;Кожен стік використовує своє значення «Clutch чутливість» під списком.</sys:String>
     <sys:String xml:space="preserve" x:Key="Tip.Volume">Змінює гучність навушників, підключених до 3,5-мм гнізда геймпада.</sys:String>
+    <sys:String xml:space="preserve" x:Key="Tip.A">Нижня кнопка (зелена). В іграх зазвичай стрибок / підтвердити.</sys:String>
+    <sys:String xml:space="preserve" x:Key="Tip.B">Права кнопка (червона). В іграх зазвичай назад / скасувати, присісти або ухил.</sys:String>
+    <sys:String xml:space="preserve" x:Key="Tip.X">Ліва кнопка (синя). В іграх зазвичай перезарядка / взаємодія.</sys:String>
+    <sys:String xml:space="preserve" x:Key="Tip.Y">Верхня кнопка (жовта). В іграх зазвичай зміна зброї / особлива дія.</sys:String>
+    <sys:String xml:space="preserve" x:Key="Tip.LB">Лівий бампер — кнопка над лівим тригером.</sys:String>
+    <sys:String xml:space="preserve" x:Key="Tip.RB">Правий бампер — кнопка над правим тригером.</sys:String>
+    <sys:String xml:space="preserve" x:Key="Tip.LT">Лівий тригер. На додатковій кнопці працює як повне натискання (зазвичай прицілювання).</sys:String>
+    <sys:String xml:space="preserve" x:Key="Tip.RT">Правий тригер. На додатковій кнопці працює як повне натискання (зазвичай постріл / газ).</sys:String>
+    <sys:String xml:space="preserve" x:Key="Tip.Dpad">Напрямок хрестовини (D-pad, хрестик зліва).</sys:String>
 </ResourceDictionary>

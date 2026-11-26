@@ -26,6 +26,12 @@ public class OptionBase<TKey> : System.ComponentModel.INotifyPropertyChanged
     /// <summary>Optional 16×16 vector icon before the label: outline (stroked) and filled parts.</summary>
     public Geometry? IconStroke { get; init; }
     public Geometry? IconFill { get; init; }
+    /// <summary>Colored part of the icon (face buttons A/B/X/Y) and its brush.</summary>
+    public Geometry? IconColorFill { get; init; }
+    public Brush? IconBrush { get; init; }
+    /// <summary>Small letter inside the icon; dark letter for the colored face buttons.</summary>
+    public string? IconText { get; init; }
+    public string? IconTextDark { get; init; }
     /// <summary>Optional explanation shown as a tooltip.</summary>
     public Func<string>? TipText { get; init; }
     public string? Tip => TipText?.Invoke();
@@ -57,6 +63,12 @@ public static class Options
     {
         IconStroke = Geo(k switch
         {
+            "NONE" => "M8,1.5 A6.5,6.5 0 1 1 7.99,1.5 Z M3.4,12.6 L12.6,3.4",              // circle with a slash
+            "LB" or "RB" => "M1.5,12.5 V8.5 Q1.5,4 6,4 H10 Q14.5,4 14.5,8.5 V12.5 Z",     // bumper
+            "LT" or "RT" => "M3.5,14.5 V6 Q3.5,1.5 8,1.5 Q12.5,1.5 12.5,6 V14.5 Z",       // trigger
+            "L3" or "R3" => "M8,1.5 A6.5,6.5 0 1 1 7.99,1.5 Z",                            // stick
+            "UP" or "DOWN" or "LEFT" or "RIGHT"
+                => "M6,1.5 H10 V6 H14.5 V10 H10 V14.5 H6 V10 H1.5 V6 H6 Z",                // d-pad cross
             "VIEW" => "M1.5,6.5 H9.5 V13.5 H1.5 Z M5.5,6.5 V2.5 H14.5 V9.5 H9.5",       // two overlapping squares
             "MENU" => "M2,4 H14 M2,8 H14 M2,12 H14",                                     // three lines
             "SENSITIVITYCLUTCHLEFT" or "SENSITIVITYCLUTCHRIGHT" or "SENSITIVITYCLUTCHDUAL"
@@ -67,15 +79,37 @@ public static class Options
         }),
         IconFill = Geo(k switch
         {
+            "UP" => "M6,1.5 H10 V6 H6 Z", "DOWN" => "M6,10 H10 V14.5 H6 Z",               // pressed arm
+            "LEFT" => "M1.5,6 H6 V10 H1.5 Z", "RIGHT" => "M10,6 H14.5 V10 H10 Z",
             "SENSITIVITYCLUTCHLEFT" => "M8,1.5 A6.5,6.5 0 0 0 8,14.5 Z",                  // left half
             "SENSITIVITYCLUTCHRIGHT" => "M8,1.5 A6.5,6.5 0 0 1 8,14.5 Z",                 // right half
             "SENSITIVITYCLUTCHDUAL" => "M8,4.5 A3.5,3.5 0 1 1 7.99,4.5 Z",                // dot in the middle
             "VOLUMEMINUS" or "VOLUMEPLUS" => "M1,6 H4 L8,2.5 V13.5 L4,10 H1 Z",           // speaker
             _ => null,
         }),
+        // Xbox face buttons: colored circle with a dark letter
+        IconColorFill = k is "A" or "B" or "X" or "Y" ? Geo("M8,0.5 A7.5,7.5 0 1 1 7.99,0.5 Z") : null,
+        IconBrush = k switch
+        {
+            "A" => Frozen(0x5D, 0xBB, 0x46), "B" => Frozen(0xE2, 0x42, 0x3A),
+            "X" => Frozen(0x3C, 0x8D, 0xE0), "Y" => Frozen(0xF2, 0xC2, 0x30),
+            _ => null,
+        },
+        IconTextDark = k is "A" or "B" or "X" or "Y" ? k : null,
+        IconText = k switch
+        {
+            "LB" or "LT" or "L3" => "L",
+            "RB" or "RT" or "R3" => "R",
+            _ => null,
+        },
         TipText = k switch
         {
             "NONE" => () => Loc.T("Tip.None"),
+            "A" => () => Loc.T("Tip.A"), "B" => () => Loc.T("Tip.B"),
+            "X" => () => Loc.T("Tip.X"), "Y" => () => Loc.T("Tip.Y"),
+            "LB" => () => Loc.T("Tip.LB"), "RB" => () => Loc.T("Tip.RB"),
+            "LT" => () => Loc.T("Tip.LT"), "RT" => () => Loc.T("Tip.RT"),
+            "UP" or "DOWN" or "LEFT" or "RIGHT" => () => Loc.T("Tip.Dpad"),
             "VIEW" => () => Loc.T("Tip.View"),
             "MENU" => () => Loc.T("Tip.Menu"),
             "L3" => () => Loc.T("Tip.L3"),
@@ -91,6 +125,13 @@ public static class Options
     public static readonly Option[] TriggerModes = [new("analog", () => Loc.T("Opt.Analog")), new("digital", () => Loc.T("Opt.Digital"))];
     public static readonly Option[] Circularity = [new("standard", () => Loc.T("Opt.CircStandard")), new("circular", () => Loc.T("Opt.CircCircular"))];
     public static readonly Option[] LightingEffects = [new("static", () => Loc.T("Opt.FxStatic")), new("spectrum", () => Loc.T("Opt.FxSpectrum")), new("none", () => Loc.T("Opt.FxNone"))];
+    private static Brush Frozen(byte r, byte g, byte b)
+    {
+        var br = new SolidColorBrush(Color.FromRgb(r, g, b));
+        br.Freeze();
+        return br;
+    }
+
     private static Geometry? Geo(string? path)
     {
         if (path == null) return null;

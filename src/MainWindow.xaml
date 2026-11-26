@@ -13,9 +13,14 @@
                         ToolTip="{Binding Tip}" ToolTipService.InitialShowDelay="600" ToolTipService.ShowDuration="20000">
                 <!-- vector icon drawn in the text color (fonts can't be trusted to have these glyphs) -->
                 <Grid Width="16" Height="16" Margin="1,0,9,0" VerticalAlignment="Center" Opacity="0.9">
+                    <Path Data="{Binding IconColorFill}" Fill="{Binding IconBrush}"/>
                     <Path Data="{Binding IconFill}" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Control}}"/>
                     <Path Data="{Binding IconStroke}" StrokeThickness="1.4" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
                           Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Control}}"/>
+                    <TextBlock Text="{Binding IconTextDark}" Foreground="#1B1B1B" FontSize="10" FontWeight="Bold"
+                               HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,0,0,1"/>
+                    <TextBlock Text="{Binding IconText}" FontSize="8" FontWeight="Bold"
+                               HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,2,0,0"/>
                 </Grid>
                 <TextBlock Text="{Binding Label}" VerticalAlignment="Center"/>
             </StackPanel>
