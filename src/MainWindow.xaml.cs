@@ -190,7 +190,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
 
     // ================================================================ status
 
-    private enum Conn { Starting, Waiting, Checking, Healthy, Bad, Disconnected }
+    private enum Conn { Starting, Waiting, Checking, Healthy, Bad, Disconnected, Absent }
 
     // Status texts are kept as functions so they can be re-rendered when the language changes.
     private Conn _statusConn = Conn.Starting;
@@ -205,7 +205,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         StatusDot.Fill = new SolidColorBrush(c switch
         {
             Conn.Healthy => Color.FromRgb(0x3F, 0xB9, 0x50),
-            Conn.Bad => Color.FromRgb(0xE8, 0x4A, 0x4A),
+            Conn.Bad or Conn.Absent => Color.FromRgb(0xE8, 0x4A, 0x4A),
             Conn.Checking or Conn.Waiting => Color.FromRgb(0xE0, 0x9A, 0x20),
             _ => Color.FromRgb(0x90, 0x90, 0x90),
         });
@@ -227,6 +227,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         StatusText.Text = _statusText();
         StatusDetail.Text = _statusDetail();
         if (_device != null) RenderDeviceInfo();
+        UpdateFirmwareNotice();
         foreach (var s in Slots)
         {
             if (s.State == SlotState.ReadFailed) s.Detail = Loc.T("Slot.GarbageDetail");
@@ -248,6 +249,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         LoadLibrary();
         AutoImportIfEmpty();
         ApplySessionEditor();
+        StartBackgroundChecks();
 
         SetStatus(Conn.Waiting, () => Loc.T("S.Searching"), () => Loc.T("S.SearchingDetail"));
         try
@@ -270,10 +272,13 @@ public partial class MainWindow : Window, INotifyPropertyChanged
 
         // Watchdog: the library sometimes stalls half-way through connecting.
         _watchdog = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
-        var started = DateTime.Now;
+        _watchStarted = DateTime.Now;
         _watchdog.Tick += (_, _) =>
         {
             if (_device != null) { _watchdog.Stop(); return; }
+            // Windows doesn't see the controller at all: nothing to wait for (red status is shown by PresenceTick)
+            if (_present == false) { _watchStarted = DateTime.Now; return; }
+            var started = _watchStarted;
             try
             {
                 var list = _hailey.getControllers();
@@ -282,7 +287,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
             catch { }
             // The controller only connects while the app is in front (foreground rule) — don't
             // count background time as a stall.
-            if (!AppInForeground) { started = DateTime.Now; ShowNeedFocus(); return; }
+            if (!AppInForeground) { _watchStarted = DateTime.Now; ShowNeedFocus(); return; }
             var waited = (DateTime.Now - started).TotalSeconds;
             if (_sawAdding && waited > 8)
             {
@@ -319,8 +324,106 @@ public partial class MainWindow : Window, INotifyPropertyChanged
     private string? _pendingAutoReconnect;
     private bool _refreshWaitingForFocus;
 
-    private void ShowNeedFocus() =>
+    private void ShowNeedFocus()
+    {
+        if (_present == false) return; // "not connected" is more important than "click the window"
         SetStatus(Conn.Waiting, () => Loc.T("S.NeedFocus"), () => Loc.T("S.NeedFocusDetail"));
+    }
+
+    // ---------------------------------------------------------------- presence (Windows sees the controller?)
+
+    private bool? _present;
+    private DateTime _watchStarted;
+    private DispatcherTimer? _presenceTimer;
+
+    /// <summary>Presence polling, firmware-update check and automatic backup — all independent of the controller.</summary>
+    private void StartBackgroundChecks()
+    {
+        PresenceTick();
+        _presenceTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
+        _presenceTimer.Tick += (_, _) => PresenceTick();
+        _presenceTimer.Start();
+
+        UpdateFirmwareNotice();
+        _ = CheckFirmwareUpdatesAsync();
+
+        _ = Task.Run(() =>
+        {
+            var zip = DataTools.AutoBackupIfDue(s => Dispatcher.BeginInvoke(() => Log(s)));
+            if (zip != null) Dispatcher.BeginInvoke(() => Log(Loc.F("L.AutoBackupDone", zip)));
+        });
+    }
+
+    private void PresenceTick()
+    {
+        var ids = Services.DevicePresence.Find();
+        if (ids == null) return; // query failed: don't guess
+        var now = ids.Count > 0;
+        if (now == _present) return;
+        var first = _present == null;
+        _present = now;
+        if (now)
+        {
+            Log($"Windows sees the controller: {string.Join(", ", ids)}");
+            if (first) return;
+            // came back: the Razer library picks it up (while the app is in front) — restart the watchdog
+            _sawAdding = false;
+            _watchStarted = DateTime.Now;
+            if (_device == null)
+            {
+                if (AppInForeground) SetStatus(Conn.Waiting, () => Loc.T("S.Searching"), () => Loc.T("S.SearchingDetail"));
+                else ShowNeedFocus();
+                _watchdog?.Start();
+            }
+        }
+        else
+        {
+            Log("Windows doesn't see the controller (turned off or unplugged)");
+            if (_device != null) OnControllerRemoved(_device.Id);
+            SetStatus(Conn.Absent, () => Loc.T("S.Absent"), () => Loc.T("S.AbsentDetail"));
+        }
+    }
+
+    // ---------------------------------------------------------------- firmware updates (check only)
+
+    private async Task CheckFirmwareUpdatesAsync()
+    {
+        try
+        {
+            var latest = await Services.FirmwareUpdates.FetchAsync(s => Log(s));
+            if (latest == null) { Log("firmware check: Razer's server not reachable"); return; }
+            AppSettings.Current.LatestFirmware = new FirmwareRecord
+            {
+                Controller = latest.Controller, Radio = latest.Radio, Dongle = latest.Dongle, SeenAt = DateTime.Now,
+            };
+            AppSettings.Save();
+            Log($"firmware check: latest from Razer — controller {latest.Controller}, radio {latest.Radio}, dongle {latest.Dongle}");
+            UpdateFirmwareNotice();
+        }
+        catch (Exception ex) { Log("firmware check failed: " + ex.Message); }
+    }
+
+    /// <summary>Show "update available" when Razer publishes newer firmware than the controller had on its last healthy connect.</summary>
+    private void UpdateFirmwareNotice()
+    {
+        var latest = AppSettings.Current.LatestFirmware;
+        var mine = AppSettings.Current.KnownFirmware.Values.OrderByDescending(x => x.SeenAt).FirstOrDefault();
+        if (latest == null || mine == null) { FirmwareNotice.Visibility = Visibility.Collapsed; return; }
+        var lines = new List<string>();
+        if (Services.FirmwareUpdates.IsNewer(latest.Controller, mine.Controller)) lines.Add($"{Loc.T("Set.FwController")} {mine.Controller} → {latest.Controller}");
+        if (Services.FirmwareUpdates.IsNewer(latest.Radio, mine.Radio)) lines.Add($"{Loc.T("Set.FwRadio")} {mine.Radio} → {latest.Radio}");
+        if (Services.FirmwareUpdates.IsNewer(latest.Dongle, mine.Dongle)) lines.Add($"{Loc.T("Set.FwDongle")} {mine.Dongle} → {latest.Dongle}");
+        if (lines.Count == 0) { FirmwareNotice.Visibility = Visibility.Collapsed; return; }
+        FirmwareNoticeText.Text = Loc.T("H.FwUpdate");
+        FirmwareNotice.ToolTip = string.Join("\n", lines);
+        FirmwareNotice.Visibility = Visibility.Visible;
+    }
+
+    private void GetUpdater_Click(object sender, RoutedEventArgs e)
+    {
+        try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(Services.FirmwareUpdates.UpdaterPage) { UseShellExecute = true }); }
+        catch (Exception ex) { Log("can't open the browser: " + ex.Message); }
+    }
 
     private async void OnAppActivated()
     {
@@ -457,6 +560,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
 
         known[info.Id] = record;
         AppSettings.Save();
+        UpdateFirmwareNotice();
         Log($"firmware: controller {record.Controller}, radio {record.Radio}, dongle {(info.DongleFirmware ?? "n/a (cable)")}" +
             (changes.Count > 0 ? $" — CHANGED since {old!.SeenAt:yyyy-MM-dd HH:mm}" : ""));
 

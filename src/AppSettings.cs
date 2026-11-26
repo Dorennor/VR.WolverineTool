@@ -42,6 +42,14 @@ public sealed class AppSettings
     public bool AutoReconnect { get; set; }
     /// <summary>How many backup zips to keep in the backup folder (0 = keep all).</summary>
     public int BackupKeepCount { get; set; } = 5;
+    /// <summary>Back up on start when the last backup is older than AutoBackupDays and the data changed.</summary>
+    public bool AutoBackup { get; set; }
+    public int AutoBackupDays { get; set; } = 7;
+    /// <summary>Last successful backup (manual or automatic) and the fingerprint of the data it contained.</summary>
+    public DateTime? LastBackupAt { get; set; }
+    public string? LastBackupHash { get; set; }
+    /// <summary>Latest firmware versions published by Razer (last successful check).</summary>
+    public FirmwareRecord? LatestFirmware { get; set; }
 
     /// <summary>Last firmware versions seen per controller id (to notice firmware updates).</summary>
     public Dictionary<string, FirmwareRecord> KnownFirmware { get; set; } = new();
@@ -158,6 +166,75 @@ public static class DataTools
     }
 
     public const string BackupFilePattern = "WolverineTool-backup-*.zip";
+
+    /// <summary>
+    /// Fingerprint of what matters in a backup: library, slot assignments, custom colors, calibration.
+    /// Snapshots (written on every connect) and temp/journal files are left out, so an unchanged
+    /// library gives the same fingerprint week after week.
+    /// </summary>
+    public static string DataFingerprint()
+    {
+        using var sha = System.Security.Cryptography.SHA256.Create();
+        var root = AppPaths.ProfilesDir;
+        if (!Directory.Exists(root)) return "";
+        var files = Directory.GetFiles(root, "*", SearchOption.AllDirectories)
+            .Select(f => Path.GetRelativePath(root, f))
+            .Where(r => !r.StartsWith("snapshots", StringComparison.OrdinalIgnoreCase)
+                        && !r.EndsWith(".tmp", StringComparison.OrdinalIgnoreCase)
+                        && !r.Equals("pending-write.json", StringComparison.OrdinalIgnoreCase))
+            .OrderBy(r => r, StringComparer.OrdinalIgnoreCase);
+        foreach (var rel in files)
+        {
+            var name = System.Text.Encoding.UTF8.GetBytes(rel.ToLowerInvariant() + "\0");
+            sha.TransformBlock(name, 0, name.Length, null, 0);
+            var data = File.ReadAllBytes(Path.Combine(root, rel));
+            sha.TransformBlock(data, 0, data.Length, null, 0);
+        }
+        sha.TransformFinalBlock([], 0, 0);
+        return Convert.ToHexString(sha.Hash!);
+    }
+
+    /// <summary>Backup + prune + remember when and what was backed up. Returns the zip path.</summary>
+    public static string BackupNow(Action<string> log)
+    {
+        var hash = DataFingerprint();
+        var zip = CreateBackup(AppPaths.BackupDir);
+        log($"backup created: {zip}");
+        foreach (var old in PruneBackups(AppPaths.BackupDir, AppSettings.Current.BackupKeepCount))
+            log($"old backup removed (keep {AppSettings.Current.BackupKeepCount}): {old}");
+        AppSettings.Current.LastBackupAt = DateTime.Now;
+        AppSettings.Current.LastBackupHash = hash;
+        AppSettings.Save();
+        return zip;
+    }
+
+    /// <summary>
+    /// Automatic backup on start: only when enabled, the last backup is at least AutoBackupDays old
+    /// and the data actually changed since then. Returns the zip path if a backup was made.
+    /// </summary>
+    public static string? AutoBackupIfDue(Action<string> log)
+    {
+        var s = AppSettings.Current;
+        if (!s.AutoBackup) return null;
+        var days = Math.Max(1, s.AutoBackupDays);
+        if (s.LastBackupAt is { } last && DateTime.Now - last < TimeSpan.FromDays(days)) return null;
+        try
+        {
+            if (DataFingerprint() == s.LastBackupHash && s.LastBackupAt != null)
+            {
+                log($"auto-backup: due (last {s.LastBackupAt:yyyy-MM-dd}), but nothing changed since — skipped");
+                return null;
+            }
+            var zip = BackupNow(log);
+            log("auto-backup done");
+            return zip;
+        }
+        catch (Exception ex)
+        {
+            log($"auto-backup failed (will retry on next start): {ex.Message}");
+            return null;
+        }
+    }
 
     /// <summary>Delete the oldest Wolverine Tool backups beyond <paramref name="keep"/> (0 = keep all). Returns deleted files.</summary>
     public static List<string> PruneBackups(string backupDir, int keep)

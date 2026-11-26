@@ -55,7 +55,13 @@
 
                 <Separator Margin="0,10,0,10" Opacity="0.5"/>
 
-                <!-- row 2: controller info -->
+                <!-- row 2: controller info (+ firmware update notice on the right) -->
+                <DockPanel>
+                <StackPanel x:Name="FirmwareNotice" DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Visibility="Collapsed">
+                    <TextBlock x:Name="FirmwareNoticeText" Foreground="#4CC2FF" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                    <Button Content="{DynamicResource H.GetUpdater}" Click="GetUpdater_Click" VerticalAlignment="Center"
+                            ToolTip="{DynamicResource H.GetUpdaterTip}"/>
+                </StackPanel>
                 <WrapPanel VerticalAlignment="Center">
                     <StackPanel Orientation="Horizontal" Margin="0,0,24,0">
                         <TextBlock Text="{DynamicResource H.Controller}" Style="{StaticResource Muted}" Margin="0,0,8,0"/>
@@ -68,6 +74,7 @@
                     </StackPanel>
                     <TextBlock x:Name="DeviceInfoText" Style="{StaticResource Muted}" VerticalAlignment="Center"/>
                 </WrapPanel>
+                </DockPanel>
             </StackPanel>
         </Border>
 

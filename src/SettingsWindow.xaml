@@ -6,14 +6,18 @@
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
     <DockPanel Margin="24,20,24,20">
         <DockPanel DockPanel.Dock="Bottom" Margin="0,20,0,0">
-            <TextBlock x:Name="VersionText" Style="{StaticResource Muted}" FontSize="12"/>
-            <Button Content="{DynamicResource Set.Close}" HorizontalAlignment="Right" MinWidth="96" IsCancel="True" Click="Close_Click"/>
+            <Button DockPanel.Dock="Right" Content="{DynamicResource Set.Close}" MinWidth="96" IsCancel="True" Click="Close_Click" Margin="8,0,0,0"/>
+            <Button x:Name="SaveButton" DockPanel.Dock="Right" Content="{DynamicResource Set.Save}" MinWidth="96" IsEnabled="False"
+                    Style="{DynamicResource AccentButtonStyle}" Click="Save_Click"/>
+            <TextBlock x:Name="UnsavedText" DockPanel.Dock="Right" Text="{DynamicResource Set.Unsaved}" Foreground="#E0A030"
+                       VerticalAlignment="Center" Margin="0,0,12,0" Visibility="Collapsed"/>
+            <TextBlock x:Name="VersionText" Style="{StaticResource Muted}" FontSize="12" VerticalAlignment="Center"/>
         </DockPanel>
 
         <ScrollViewer VerticalScrollBarVisibility="Auto">
             <StackPanel>
                 <TextBlock Text="{DynamicResource Set.Title}" Style="{StaticResource PaneTitle}" Margin="0,0,0,2"/>
-                <TextBlock Text="{DynamicResource Set.AppliedLive}" Style="{StaticResource Muted}" Margin="0,0,0,12"/>
+                <TextBlock Text="{DynamicResource Set.AppliedLive}" Style="{StaticResource Muted}" Margin="0,0,0,12" TextWrapping="Wrap"/>
 
                 <!-- appearance -->
                 <Border Style="{StaticResource Card}">
@@ -41,7 +45,7 @@
                     <StackPanel>
                         <TextBlock Text="{DynamicResource Set.Connection}" FontWeight="SemiBold"/>
                         <CheckBox x:Name="AutoReconnectCheck" Content="{DynamicResource Set.AutoReconnect}" Margin="0,8,0,0"
-                                  Checked="AutoReconnect_Changed" Unchecked="AutoReconnect_Changed"/>
+                                  Checked="Field_Changed" Unchecked="Field_Changed"/>
                         <TextBlock Text="{DynamicResource Set.AutoReconnectHint}" Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,6,0,0"/>
                     </StackPanel>
                 </Border>
@@ -55,7 +59,7 @@
                             <Button DockPanel.Dock="Right" Content="{DynamicResource Set.Open}" Margin="6,0,0,0" Click="OpenDataFolder_Click"/>
                             <Button DockPanel.Dock="Right" Content="{DynamicResource Set.Default}" Margin="6,0,0,0" Click="DefaultDataFolder_Click"/>
                             <Button DockPanel.Dock="Right" Content="{DynamicResource Set.Browse}" Margin="6,0,0,0" Click="BrowseDataFolder_Click"/>
-                            <TextBox x:Name="DataFolderBox" IsReadOnly="True"/>
+                            <TextBox x:Name="DataFolderBox" TextChanged="Field_Changed" KeyDown="Field_KeyDown"/>
                         </DockPanel>
                     </StackPanel>
                 </Border>
@@ -69,13 +73,29 @@
                             <Button DockPanel.Dock="Right" Content="{DynamicResource Set.Open}" Margin="6,0,0,0" Click="OpenBackupFolder_Click"/>
                             <Button DockPanel.Dock="Right" Content="{DynamicResource Set.Default}" Margin="6,0,0,0" Click="DefaultBackupFolder_Click"/>
                             <Button DockPanel.Dock="Right" Content="{DynamicResource Set.Browse}" Margin="6,0,0,0" Click="BrowseBackupFolder_Click"/>
-                            <TextBox x:Name="BackupFolderBox" IsReadOnly="True"/>
+                            <TextBox x:Name="BackupFolderBox" TextChanged="Field_Changed" KeyDown="Field_KeyDown"/>
                         </DockPanel>
-                        <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                        <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
                             <TextBlock Text="{DynamicResource Set.KeepBackups}" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                            <ComboBox x:Name="KeepCombo" Width="90" DisplayMemberPath="Label" SelectedValuePath="Key" SelectionChanged="Keep_Changed"/>
-                            <TextBlock Text="{DynamicResource Set.KeepBackupsSuffix}" Style="{StaticResource Muted}" Margin="8,0,0,0" TextWrapping="Wrap" MaxWidth="330"/>
+                            <TextBox x:Name="KeepBox" Width="64" MaxLength="4" HorizontalContentAlignment="Center"
+                                     PreviewTextInput="Digits_PreviewTextInput" DataObject.Pasting="Digits_Pasting"
+                                     TextChanged="Field_Changed" KeyDown="Field_KeyDown"/>
+                            <TextBlock Text="{DynamicResource Set.KeepBackupsUnit}" VerticalAlignment="Center" Margin="8,0,0,0"/>
                         </StackPanel>
+                        <TextBlock Text="{DynamicResource Set.KeepBackupsHint}" Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+
+                        <CheckBox x:Name="AutoBackupCheck" Content="{DynamicResource Set.AutoBackup}" Margin="0,14,0,0"
+                                  Checked="Field_Changed" Unchecked="Field_Changed"/>
+                        <StackPanel Orientation="Horizontal" Margin="26,6,0,0">
+                            <TextBlock Text="{DynamicResource Set.AutoBackupEvery}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            <TextBox x:Name="AutoBackupDaysBox" Width="64" MaxLength="3" HorizontalContentAlignment="Center"
+                                     IsEnabled="{Binding IsChecked, ElementName=AutoBackupCheck}"
+                                     PreviewTextInput="Digits_PreviewTextInput" DataObject.Pasting="Digits_Pasting"
+                                     TextChanged="Field_Changed" KeyDown="Field_KeyDown"/>
+                            <TextBlock Text="{DynamicResource Set.AutoBackupDays}" VerticalAlignment="Center" Margin="8,0,0,0"/>
+                        </StackPanel>
+                        <TextBlock Text="{DynamicResource Set.AutoBackupHint}" Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="26,4,0,0"/>
+                        <TextBlock x:Name="LastBackupText" Style="{StaticResource Muted}" Margin="0,10,0,0"/>
                         <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
                             <Button Content="{DynamicResource Set.BackupNow}" Style="{DynamicResource AccentButtonStyle}" Click="BackupNow_Click"/>
                             <Button Content="{DynamicResource Set.Restore}" Margin="8,0,0,0" Click="Restore_Click"/>
@@ -87,7 +107,7 @@
                 <Border Style="{StaticResource Card}">
                     <StackPanel>
                         <TextBlock Text="{DynamicResource Set.Diagnostics}" FontWeight="SemiBold"/>
-                        <CheckBox x:Name="VerboseCheck" Content="{DynamicResource Set.Verbose}" Margin="0,8,0,0" Checked="Verbose_Changed" Unchecked="Verbose_Changed"/>
+                        <CheckBox x:Name="VerboseCheck" Content="{DynamicResource Set.Verbose}" Margin="0,8,0,0" Checked="Field_Changed" Unchecked="Field_Changed"/>
                         <TextBlock Text="{DynamicResource Set.VerboseHint}" Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,6,0,2"/>
                         <DockPanel>
                             <Button DockPanel.Dock="Right" Content="{DynamicResource Set.OpenLogs}" Margin="6,0,0,0" Click="OpenLogs_Click"/>

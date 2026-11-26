@@ -246,7 +246,7 @@
     <sys:String xml:space="preserve" x:Key="Slots.WarnShow">Показати</sys:String>
     <sys:String xml:space="preserve" x:Key="Lib.SlotBadge">слот {0}</sys:String>
     <sys:String xml:space="preserve" x:Key="M.ProfileInOtherSlot">«{0}» вже призначено слоту {1}. Один профіль може бути лише в одному слоті — якщо потрібна копія для іншого слоту, скористайся «Дублювати» в бібліотеці.</sys:String>
-    <sys:String xml:space="preserve" x:Key="Set.AppliedLive">Зміни застосовуються одразу.</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.AppliedLive">Мова й тема змінюються одразу; решта застосовується кнопкою «Зберегти» (або Enter у полі).</sys:String>
     <sys:String xml:space="preserve" x:Key="Set.About">Про програму</sys:String>
     <sys:String xml:space="preserve" x:Key="Set.AppVersionLabel">Wolverine Tool</sys:String>
     <sys:String xml:space="preserve" x:Key="Set.ControllerLabel">Геймпад</sys:String>
@@ -259,7 +259,7 @@
     <sys:String xml:space="preserve" x:Key="Set.TestedWith">Wolverine Tool перевірено з: геймпад {0}, радіо {1}, донгл {2}.</sys:String>
     <sys:String xml:space="preserve" x:Key="M.FirmwareChangeLine">•  {0}: {1} → {2}</sys:String>
     <sys:String xml:space="preserve" x:Key="M.FirmwareChanged">Прошивка геймпада змінилась з минулого підключення:&#10;{0}&#10;&#10;Wolverine Tool перевірено з: геймпад {1}, радіо {2}, донгл {3}. Оновлення прошивки може змінити те, як геймпад працює із застосунком — якщо щось виглядає не так, перевір застосунок перед записом профілів.</sys:String>
-    <sys:String xml:space="preserve" x:Key="Set.KeepBackups">Зберігати останні</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.KeepBackups">Зберігати</sys:String>
     <sys:String xml:space="preserve" x:Key="Set.KeepBackupsSuffix">бекапів — старіші видаляються після кожного нового бекапу</sys:String>
     <sys:String xml:space="preserve" x:Key="Set.KeepAll">усі</sys:String>
     <sys:String xml:space="preserve" x:Key="H.Calibration">Калібрування і тест</sys:String>
@@ -346,4 +346,31 @@
     <sys:String xml:space="preserve" x:Key="Tip.LT">Лівий тригер. На додатковій кнопці працює як повне натискання (зазвичай прицілювання).</sys:String>
     <sys:String xml:space="preserve" x:Key="Tip.RT">Правий тригер. На додатковій кнопці працює як повне натискання (зазвичай постріл / газ).</sys:String>
     <sys:String xml:space="preserve" x:Key="Tip.Dpad">Напрямок хрестовини (D-pad, хрестик зліва).</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.Save">Зберегти</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.DontSave">Не зберігати</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.Unsaved">Є незбережені зміни</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.SaveChangesQ">Зберегти змінені налаштування?</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.KeepBackupsUnit">останніх бекапів</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.KeepBackupsHint">0 = зберігати всі. Старіші видаляються після кожного нового бекапу.</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.AutoBackup">Автоматично робити бекап під час запуску</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.AutoBackupEvery">якщо з останнього бекапу минуло щонайменше</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.AutoBackupDays">днів</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.AutoBackupHint">Те саме, що «Створити бекап», але лише якщо з минулого бекапу справді змінилися профілі, призначення слотів, кольори чи калібрування — незмінені дані повторно не бекапляться, тож старі бекапи не витісняються просто так.</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.LastBackup">Останній бекап: {0}</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.LastBackupNever">Останній бекап: ще не було</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.KeepInvalid">Кількість бекапів: введи ціле число від 0 до 9999 (0 = зберігати всі).</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.DaysInvalid">Інтервал автобекапу: введи кількість днів від 1 до 365.</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.PathInvalid">Введи повний шлях до папки, наприклад D:\Backups\Wolverine Tool.</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.CreateFolder">Такої папки немає:&#10;{0}&#10;&#10;Створити її?</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.CreateFolderBtn">Створити</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.CreateFolderFailed">Не вдалося створити папку: {0}</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.NewerAvailable">(у Razer є {0})</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.LatestFromRazer">Найновіша від Razer</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.LatestFromRazerValue">геймпад {0}, радіо {1}, донгл {2}  ·  перевірено {3}</sys:String>
+    <sys:String xml:space="preserve" x:Key="S.Absent">Геймпад не підключено</sys:String>
+    <sys:String xml:space="preserve" x:Key="S.AbsentDetail">Windows не бачить геймпад. Увімкни його (кнопка Xbox) або підключи кабель / донгл — застосунок підхопить його сам.</sys:String>
+    <sys:String xml:space="preserve" x:Key="L.AutoBackupDone">Автоматичний бекап збережено: {0}</sys:String>
+    <sys:String xml:space="preserve" x:Key="H.FwUpdate">● Доступне оновлення прошивки</sys:String>
+    <sys:String xml:space="preserve" x:Key="H.GetUpdater">Сторінка завантаження</sys:String>
+    <sys:String xml:space="preserve" x:Key="H.GetUpdaterTip">Відкриває сторінку підтримки Razer з офіційним оновлювачем прошивки для Wolverine V3 Pro. Перед оновленням закрий Wolverine Tool.</sys:String>
 </ResourceDictionary>

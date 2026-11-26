@@ -246,7 +246,7 @@
     <sys:String xml:space="preserve" x:Key="Slots.WarnShow">Show</sys:String>
     <sys:String xml:space="preserve" x:Key="Lib.SlotBadge">slot {0}</sys:String>
     <sys:String xml:space="preserve" x:Key="M.ProfileInOtherSlot">«{0}» is already assigned to slot {1}. One profile can be in only one slot — use «Duplicate» in the library if you need a copy for another slot.</sys:String>
-    <sys:String xml:space="preserve" x:Key="Set.AppliedLive">Changes are applied immediately.</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.AppliedLive">Language and theme change immediately; everything else is applied with «Save» (or Enter in a field).</sys:String>
     <sys:String xml:space="preserve" x:Key="Set.About">About</sys:String>
     <sys:String xml:space="preserve" x:Key="Set.AppVersionLabel">Wolverine Tool</sys:String>
     <sys:String xml:space="preserve" x:Key="Set.ControllerLabel">Controller</sys:String>
@@ -259,7 +259,7 @@
     <sys:String xml:space="preserve" x:Key="Set.TestedWith">Wolverine Tool was tested with: controller {0}, radio {1}, dongle {2}.</sys:String>
     <sys:String xml:space="preserve" x:Key="M.FirmwareChangeLine">•  {0}: {1} → {2}</sys:String>
     <sys:String xml:space="preserve" x:Key="M.FirmwareChanged">The controller firmware changed since the last connection:&#10;{0}&#10;&#10;Wolverine Tool was tested with controller {1}, radio {2}, dongle {3}. A firmware update can change how the controller works with the app — if something looks wrong, have the app checked before writing profiles.</sys:String>
-    <sys:String xml:space="preserve" x:Key="Set.KeepBackups">Keep the last</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.KeepBackups">Keep</sys:String>
     <sys:String xml:space="preserve" x:Key="Set.KeepBackupsSuffix">backups — older ones are deleted after each new backup</sys:String>
     <sys:String xml:space="preserve" x:Key="Set.KeepAll">all</sys:String>
     <sys:String xml:space="preserve" x:Key="H.Calibration">Calibration &amp; test</sys:String>
@@ -346,4 +346,31 @@
     <sys:String xml:space="preserve" x:Key="Tip.LT">Left trigger. Mapped to an extra button it acts as a full pull (usually aim).</sys:String>
     <sys:String xml:space="preserve" x:Key="Tip.RT">Right trigger. Mapped to an extra button it acts as a full pull (usually shoot / accelerate).</sys:String>
     <sys:String xml:space="preserve" x:Key="Tip.Dpad">A direction of the D-pad (the cross on the left).</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.Save">Save</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.DontSave">Don't save</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.Unsaved">Unsaved changes</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.SaveChangesQ">Save the changed settings?</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.KeepBackupsUnit">latest backups</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.KeepBackupsHint">0 = keep all. Older ones are deleted after each new backup.</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.AutoBackup">Back up automatically when the app starts</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.AutoBackupEvery">if the last backup is at least</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.AutoBackupDays">days old</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.AutoBackupHint">Same as «Back up now», but only if profiles, slot assignments, colors or calibration actually changed since the last backup — unchanged data isn't backed up again, so old backups aren't pushed out for nothing.</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.LastBackup">Last backup: {0}</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.LastBackupNever">Last backup: none yet</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.KeepInvalid">Number of backups to keep: enter a whole number from 0 to 9999 (0 = keep all).</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.DaysInvalid">Automatic backup interval: enter a number of days from 1 to 365.</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.PathInvalid">Enter a full folder path, e.g. D:\Backups\Wolverine Tool.</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.CreateFolder">The folder doesn't exist:&#10;{0}&#10;&#10;Create it?</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.CreateFolderBtn">Create</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.CreateFolderFailed">Can't create the folder: {0}</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.NewerAvailable">(Razer has {0})</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.LatestFromRazer">Latest from Razer</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.LatestFromRazerValue">controller {0}, radio {1}, dongle {2}  ·  checked {3}</sys:String>
+    <sys:String xml:space="preserve" x:Key="S.Absent">Controller not connected</sys:String>
+    <sys:String xml:space="preserve" x:Key="S.AbsentDetail">Windows doesn't see the controller. Turn it on (Xbox button) or connect the cable / dongle — the app picks it up automatically.</sys:String>
+    <sys:String xml:space="preserve" x:Key="L.AutoBackupDone">Automatic backup saved: {0}</sys:String>
+    <sys:String xml:space="preserve" x:Key="H.FwUpdate">● Firmware update available</sys:String>
+    <sys:String xml:space="preserve" x:Key="H.GetUpdater">Open download page</sys:String>
+    <sys:String xml:space="preserve" x:Key="H.GetUpdaterTip">Opens Razer's support page with the official firmware updater for the Wolverine V3 Pro. Close Wolverine Tool before updating.</sys:String>
 </ResourceDictionary>
