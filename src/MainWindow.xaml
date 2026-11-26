@@ -7,6 +7,15 @@
         WindowStartupLocation="CenterScreen">
     <Window.Resources>
         <local:TakenByOtherSlotOpacityConverter x:Key="TakenOpacity"/>
+        <!-- M1–M6 target: optional icon + label; the explanation (if any) as a tooltip -->
+        <DataTemplate x:Key="MappingTargetTemplate">
+            <StackPanel Orientation="Horizontal" Background="Transparent"
+                        ToolTip="{Binding Tip}" ToolTipService.InitialShowDelay="600" ToolTipService.ShowDuration="20000">
+                <TextBlock Text="{Binding Icon}" Width="22" FontSize="15" VerticalAlignment="Center" TextAlignment="Center"
+                           FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets, Segoe UI Symbol" Margin="0,0,6,0" Opacity="0.85"/>
+                <TextBlock Text="{Binding Label}" VerticalAlignment="Center"/>
+            </StackPanel>
+        </DataTemplate>
     </Window.Resources>
     <Grid Margin="16">
         <Grid.RowDefinitions>
@@ -218,7 +227,10 @@
                                         <DockPanel Margin="0,0,0,6" Background="Transparent" Tag="{Binding Button}"
                                                    MouseEnter="MappingRow_MouseEnter" MouseLeave="MappingRow_MouseLeave">
                                             <TextBlock Text="{Binding Button}" Width="36" FontWeight="SemiBold" VerticalAlignment="Center"/>
-                                            <ComboBox ItemsSource="{x:Static local:Options.MappingTargets}" DisplayMemberPath="Label" SelectedValuePath="Key"
+                                            <ComboBox ItemsSource="{x:Static local:Options.MappingTargets}" SelectedValuePath="Key"
+                                                      ItemTemplate="{StaticResource MappingTargetTemplate}"
+                                                      ToolTip="{Binding SelectedItem.Tip, RelativeSource={RelativeSource Self}}"
+                                                      ToolTipService.InitialShowDelay="600" ToolTipService.ShowDuration="20000"
                                                       SelectedValue="{Binding Target, Mode=TwoWay}" Tag="{Binding Button}"
                                                       DropDownOpened="MappingCombo_DropDownOpened" DropDownClosed="MappingCombo_DropDownClosed"
                                                       GotKeyboardFocus="MappingCombo_GotFocus" LostKeyboardFocus="MappingCombo_LostFocus"/>

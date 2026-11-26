@@ -326,4 +326,15 @@
     <sys:String xml:space="preserve" x:Key="M.ReconnectNoSave">Перепідключити без збереження</sys:String>
     <sys:String xml:space="preserve" x:Key="Ed.ImageHint">Наведи на рядок кнопки, щоб побачити, де вона</sys:String>
     <sys:String xml:space="preserve" x:Key="Ed.ImageEditing">Редагується {0}</sys:String>
+    <sys:String xml:space="preserve" x:Key="Opt.View">View (ліва системна кнопка)</sys:String>
+    <sys:String xml:space="preserve" x:Key="Opt.Menu">Menu (права системна кнопка)</sys:String>
+    <sys:String xml:space="preserve" x:Key="Tip.None">Кнопка нічого не робить.</sys:String>
+    <sys:String xml:space="preserve" x:Key="Tip.View">Ліва з двох маленьких кнопок посередині геймпада (два квадратики).&#10;В іграх зазвичай карта, інвентар або таблиця рахунку.</sys:String>
+    <sys:String xml:space="preserve" x:Key="Tip.Menu">Права з двох маленьких кнопок посередині геймпада (три риски).&#10;В іграх зазвичай пауза / меню гри.</sys:String>
+    <sys:String xml:space="preserve" x:Key="Tip.L3">Натискання лівого стіка (клік).</sys:String>
+    <sys:String xml:space="preserve" x:Key="Tip.R3">Натискання правого стіка (клік).</sys:String>
+    <sys:String xml:space="preserve" x:Key="Tip.ClutchL">«Зчеплення» чутливості: поки тримаєш кнопку, лівий стік стає повільнішим і точнішим.&#10;Наскільки повільнішим — «Clutch чутливість, лівий стік» під списком.</sys:String>
+    <sys:String xml:space="preserve" x:Key="Tip.ClutchR">«Зчеплення» чутливості: поки тримаєш кнопку, правий стік стає повільнішим і точнішим (наприклад, для прицілювання снайперкою).&#10;Наскільки повільнішим — «Clutch чутливість, правий стік» під списком.</sys:String>
+    <sys:String xml:space="preserve" x:Key="Tip.ClutchDual">«Зчеплення» чутливості для обох стіків одразу, поки тримаєш кнопку.&#10;Кожен стік використовує своє значення «Clutch чутливість» під списком.</sys:String>
+    <sys:String xml:space="preserve" x:Key="Tip.Volume">Змінює гучність навушників, підключених до 3,5-мм гнізда геймпада.</sys:String>
 </ResourceDictionary>

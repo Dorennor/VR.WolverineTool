@@ -326,4 +326,15 @@
     <sys:String xml:space="preserve" x:Key="M.ReconnectNoSave">Reconnect without saving</sys:String>
     <sys:String xml:space="preserve" x:Key="Ed.ImageHint">Point at a button row to see where it is</sys:String>
     <sys:String xml:space="preserve" x:Key="Ed.ImageEditing">Editing {0}</sys:String>
+    <sys:String xml:space="preserve" x:Key="Opt.View">View (left system button)</sys:String>
+    <sys:String xml:space="preserve" x:Key="Opt.Menu">Menu (right system button)</sys:String>
+    <sys:String xml:space="preserve" x:Key="Tip.None">The button does nothing.</sys:String>
+    <sys:String xml:space="preserve" x:Key="Tip.View">The left of the two small buttons in the middle of the controller (two overlapping squares).&#10;In games usually the map, inventory or scoreboard.</sys:String>
+    <sys:String xml:space="preserve" x:Key="Tip.Menu">The right of the two small buttons in the middle of the controller (three lines).&#10;In games usually pause / the game menu.</sys:String>
+    <sys:String xml:space="preserve" x:Key="Tip.L3">Pressing the left stick down (click).</sys:String>
+    <sys:String xml:space="preserve" x:Key="Tip.R3">Pressing the right stick down (click).</sys:String>
+    <sys:String xml:space="preserve" x:Key="Tip.ClutchL">Sensitivity clutch: while you hold the button, the left stick becomes slower and more precise.&#10;How much slower — «Clutch sensitivity, left stick» below the list.</sys:String>
+    <sys:String xml:space="preserve" x:Key="Tip.ClutchR">Sensitivity clutch: while you hold the button, the right stick becomes slower and more precise (e.g. for sniper aiming).&#10;How much slower — «Clutch sensitivity, right stick» below the list.</sys:String>
+    <sys:String xml:space="preserve" x:Key="Tip.ClutchDual">Sensitivity clutch for both sticks at once while the button is held.&#10;Each stick uses its own «Clutch sensitivity» value below the list.</sys:String>
+    <sys:String xml:space="preserve" x:Key="Tip.Volume">Changes the volume of the headset plugged into the controller's 3.5 mm jack.</sys:String>
 </ResourceDictionary>

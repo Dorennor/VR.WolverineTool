@@ -15,10 +15,19 @@ public class OptionBase<TKey> : System.ComponentModel.INotifyPropertyChanged
     {
         Key = key;
         _label = label;
-        Loc.Changed += () => PropertyChanged?.Invoke(this, new System.ComponentModel.PropertyChangedEventArgs(nameof(Label)));
+        Loc.Changed += () =>
+        {
+            PropertyChanged?.Invoke(this, new System.ComponentModel.PropertyChangedEventArgs(nameof(Label)));
+            PropertyChanged?.Invoke(this, new System.ComponentModel.PropertyChangedEventArgs(nameof(Tip)));
+        };
     }
     public TKey Key { get; }
     public string Label => _label();
+    /// <summary>Optional glyph shown before the label (Segoe Fluent Icons / Segoe UI Symbol).</summary>
+    public string? Icon { get; init; }
+    /// <summary>Optional explanation shown as a tooltip.</summary>
+    public Func<string>? TipText { get; init; }
+    public string? Tip => TipText?.Invoke();
     public event System.ComponentModel.PropertyChangedEventHandler? PropertyChanged;
 }
 
@@ -37,13 +46,35 @@ public static class Options
         "NONE" => Loc.T("Opt.None"),
         "UP" => "D-pad ↑", "DOWN" => "D-pad ↓", "LEFT" => "D-pad ←", "RIGHT" => "D-pad →",
         "L3" => Loc.T("Opt.L3"), "R3" => Loc.T("Opt.R3"),
-        "VIEW" => "View", "MENU" => "Menu",
+        "VIEW" => Loc.T("Opt.View"), "MENU" => Loc.T("Opt.Menu"),
         "SENSITIVITYCLUTCHLEFT" => Loc.T("Opt.ClutchL"),
         "SENSITIVITYCLUTCHRIGHT" => Loc.T("Opt.ClutchR"),
         "SENSITIVITYCLUTCHDUAL" => Loc.T("Opt.ClutchDual"),
         "VOLUMEMINUS" => Loc.T("Opt.VolDown"), "VOLUMEPLUS" => Loc.T("Opt.VolUp"),
         _ => k,
-    })).ToArray();
+    })
+    {
+        Icon = k switch
+        {
+            "VIEW" => "⧉", "MENU" => "≡",
+            "SENSITIVITYCLUTCHLEFT" => "◐", "SENSITIVITYCLUTCHRIGHT" => "◑", "SENSITIVITYCLUTCHDUAL" => "◉",
+            "VOLUMEMINUS" => "\uE993", "VOLUMEPLUS" => "\uE995",
+            _ => null,
+        },
+        TipText = k switch
+        {
+            "NONE" => () => Loc.T("Tip.None"),
+            "VIEW" => () => Loc.T("Tip.View"),
+            "MENU" => () => Loc.T("Tip.Menu"),
+            "L3" => () => Loc.T("Tip.L3"),
+            "R3" => () => Loc.T("Tip.R3"),
+            "SENSITIVITYCLUTCHLEFT" => () => Loc.T("Tip.ClutchL"),
+            "SENSITIVITYCLUTCHRIGHT" => () => Loc.T("Tip.ClutchR"),
+            "SENSITIVITYCLUTCHDUAL" => () => Loc.T("Tip.ClutchDual"),
+            "VOLUMEMINUS" or "VOLUMEPLUS" => () => Loc.T("Tip.Volume"),
+            _ => null,
+        },
+    }).ToArray();
 
     public static readonly Option[] TriggerModes = [new("analog", () => Loc.T("Opt.Analog")), new("digital", () => Loc.T("Opt.Digital"))];
     public static readonly Option[] Circularity = [new("standard", () => Loc.T("Opt.CircStandard")), new("circular", () => Loc.T("Opt.CircCircular"))];
