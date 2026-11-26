@@ -379,4 +379,8 @@
     <sys:String xml:space="preserve" x:Key="Set.CopyDataBtn">Скопіювати</sys:String>
     <sys:String xml:space="preserve" x:Key="Set.MoveInside">Нова папка не може бути всередині поточної папки даних (або тією самою).</sys:String>
     <sys:String xml:space="preserve" x:Key="Set.MoveFailed">Переміщення скасовано — копію не вдалося перевірити, нічого не змінено:&#10;{0}</sys:String>
+    <sys:String xml:space="preserve" x:Key="Lib.SearchHint">Пошук (Ctrl+F)</sys:String>
+    <sys:String xml:space="preserve" x:Key="Lib.SearchClear">Очистити (Esc)</sys:String>
+    <sys:String xml:space="preserve" x:Key="Lib.SearchCount">{0} з {1}</sys:String>
+    <sys:String xml:space="preserve" x:Key="Lib.NoResults">Жоден профіль не відповідає пошуку.</sys:String>
 </ResourceDictionary>

@@ -5,6 +5,8 @@ using System.IO;
 using System.Runtime.CompilerServices;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Data;
+using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
 using ControllerAPIs;
@@ -68,6 +70,14 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         InitializeComponent();
         DataContext = this;
         SlotsList.ItemsSource = Slots;
+        // the library list gets its own view: filtering it must not hide profiles in the slot pickers
+        _libraryView = new ListCollectionView(Library) { Filter = o => o is Profile p && (p == _original || ProfileSearch.Matches(p.Name, _librarySearch)) };
+        LibraryList.ItemsSource = _libraryView;
+        Library.CollectionChanged += (_, _) => UpdateLibraryCount();
+        PreviewKeyDown += (_, e) =>
+        {
+            if (e.Key == Key.F && Keyboard.Modifiers == ModifierKeys.Control) { LibrarySearchBox.Focus(); LibrarySearchBox.SelectAll(); e.Handled = true; }
+        };
         foreach (var s in Slots)
             s.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(SlotVM.State)) RefreshSlotsWarning(); };
         _customColors = _store.LoadCustomColors();
@@ -1271,6 +1281,101 @@ public partial class MainWindow : Window, INotifyPropertyChanged
     }
 
     // ================================================================ editor
+
+    // ---------------------------------------------------------------- library search
+
+    private ListCollectionView _libraryView = null!;
+    private string _librarySearch = "";
+
+    private void LibrarySearch_TextChanged(object sender, TextChangedEventArgs e)
+    {
+        _librarySearch = LibrarySearchBox.Text;
+        var empty = string.IsNullOrEmpty(_librarySearch);
+        LibrarySearchHint.Visibility = empty ? Visibility.Visible : Visibility.Collapsed;
+        LibrarySearchClear.Visibility = empty ? Visibility.Collapsed : Visibility.Visible;
+        _suppressSelection = true;                 // refreshing the view must not count as a selection change
+        try { _libraryView.Refresh(); }
+        finally { _suppressSelection = false; }
+        if (_original != null) LibraryList.SelectedItem = _original;
+        UpdateLibraryCount();
+    }
+
+    private void UpdateLibraryCount()
+    {
+        if (_libraryView == null) return;
+        var shown = _libraryView.Count;
+        var filtering = !string.IsNullOrWhiteSpace(_librarySearch);
+        LibraryCountText.Text = filtering ? Loc.F("Lib.SearchCount", Library.Count(p => ProfileSearch.Matches(p.Name, _librarySearch)), Library.Count) : "";
+        LibraryNoResults.Visibility = filtering && !Library.Any(p => ProfileSearch.Matches(p.Name, _librarySearch)) ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private void LibrarySearch_PreviewKeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Escape && LibrarySearchBox.Text.Length > 0) { LibrarySearchBox.Clear(); e.Handled = true; }
+        else if (e.Key is Key.Down or Key.Enter)
+        {
+            // jump into the results: first match (not the pinned open profile, unless it is the only one)
+            var first = _libraryView.Cast<Profile>().FirstOrDefault(p => ProfileSearch.Matches(p.Name, _librarySearch));
+            if (first != null) { LibraryList.SelectedItem = first; LibraryList.ScrollIntoView(first); (LibraryList.ItemContainerGenerator.ContainerFromItem(first) as ListBoxItem)?.Focus(); }
+            e.Handled = true;
+        }
+    }
+
+    // ---------------------------------------------------------------- type-ahead in the slot profile pickers
+
+    private string _typeAhead = "";
+    private DateTime _typeAheadAt;
+
+    /// <summary>
+    /// Typing letters in a slot's profile picker opens the list and HIGHLIGHTS the first profile starting
+    /// with them (the same letter again → the next one). Nothing is selected until Enter / click — a
+    /// closed combo must never change a slot assignment by itself.
+    /// </summary>
+    private void ProfileCombo_PreviewTextInput(object sender, TextCompositionEventArgs e)
+    {
+        if (sender is not ComboBox combo || string.IsNullOrEmpty(e.Text) || char.IsControl(e.Text[0])) return;
+        e.Handled = true;
+        var now = DateTime.Now;
+        var ch = e.Text.ToLowerInvariant();
+        bool cycle = false;
+        if (now - _typeAheadAt > TimeSpan.FromSeconds(1)) _typeAhead = ch;
+        else if (_typeAhead.Length == 1 && _typeAhead == ch) cycle = true;     // "s", "s" → next S…
+        else _typeAhead += ch;
+        _typeAheadAt = now;
+
+        var items = combo.Items.Cast<Profile>().ToList();
+        if (items.Count == 0) return;
+        var current = (combo.IsDropDownOpen ? Keyboard.FocusedElement as ComboBoxItem : null)?.DataContext as Profile ?? combo.SelectedItem as Profile;
+        int start = current != null ? items.IndexOf(current) : -1;
+        var prefix = ProfileSearch.Normalize(_typeAhead).Trim();
+        if (prefix.Length == 0) return;
+        bool Starts(Profile p) => ProfileSearch.Normalize(p.Name).TrimStart().StartsWith(prefix);
+        Profile? match = cycle
+            ? items.Skip(start + 1).Concat(items.Take(start + 1)).FirstOrDefault(Starts)
+            : (current != null && Starts(current) ? current : null) ?? items.FirstOrDefault(Starts);
+        if (match == null) return;
+
+        void Highlight()
+        {
+            if (combo.ItemContainerGenerator.ContainerFromItem(match) is ComboBoxItem item)
+            {
+                item.BringIntoView();
+                item.Focus();
+            }
+        }
+        if (!combo.IsDropDownOpen)
+        {
+            combo.IsDropDownOpen = true;
+            Dispatcher.BeginInvoke(DispatcherPriority.Loaded, Highlight); // containers exist once the popup is laid out
+        }
+        else Highlight();
+    }
+
+    private void LibrarySearchClear_Click(object sender, RoutedEventArgs e)
+    {
+        LibrarySearchBox.Clear();
+        LibrarySearchBox.Focus();
+    }
 
     private void LibraryList_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {

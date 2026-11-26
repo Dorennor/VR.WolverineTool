@@ -137,6 +137,7 @@
                                         <ComboBox ItemsSource="{Binding DataContext.Library, RelativeSource={RelativeSource AncestorType=Window}}"
                                                   SelectedValuePath="Id"
                                                   SelectedValue="{Binding AssignedId, Mode=TwoWay}"
+                                                  IsTextSearchEnabled="False" PreviewTextInput="ProfileCombo_PreviewTextInput"
                                                   SelectionChanged="SlotAssignment_Changed">
                                             <ComboBox.ItemTemplate>
                                                 <DataTemplate>
@@ -184,7 +185,28 @@
                     <Button Content="{DynamicResource Lib.Import}" Click="ImportRazer_Click" Margin="0,0,6,6"/>
                     <Button Content="{DynamicResource Lib.OpenFolder}" Click="OpenFolder_Click" Margin="0,0,6,6"/>
                 </WrapPanel>
-                <ListBox x:Name="LibraryList" ItemsSource="{Binding Library}" HorizontalContentAlignment="Stretch"
+                <!-- search -->
+                <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                    <TextBlock x:Name="LibraryCountText" DockPanel.Dock="Right" Style="{StaticResource Muted}" FontSize="12"
+                               VerticalAlignment="Center" Margin="8,0,0,0"/>
+                    <Grid>
+                        <TextBox x:Name="LibrarySearchBox" TextChanged="LibrarySearch_TextChanged" PreviewKeyDown="LibrarySearch_PreviewKeyDown"
+                                 Padding="26,0,26,0" VerticalContentAlignment="Center"/>
+                        <TextBlock FontFamily="{StaticResource IconFont}" Text="&#xE721;" FontSize="13" Opacity="0.6"
+                                   VerticalAlignment="Center" HorizontalAlignment="Left" Margin="10,0,0,0" IsHitTestVisible="False"/>
+                        <TextBlock x:Name="LibrarySearchHint" Text="{DynamicResource Lib.SearchHint}" Opacity="0.5"
+                                   VerticalAlignment="Center" HorizontalAlignment="Left" Margin="34,0,0,0" IsHitTestVisible="False"/>
+                        <Button x:Name="LibrarySearchClear" Content="&#xE711;" FontFamily="{StaticResource IconFont}" FontSize="10"
+                                HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,4,0" Padding="6,4" MinWidth="0" MinHeight="0"
+                                Background="Transparent" BorderThickness="0" Visibility="Collapsed" Click="LibrarySearchClear_Click"
+                                ToolTip="{DynamicResource Lib.SearchClear}"/>
+                    </Grid>
+                </DockPanel>
+                <Grid>
+                <TextBlock x:Name="LibraryNoResults" Text="{DynamicResource Lib.NoResults}" Style="{StaticResource Muted}"
+                           TextWrapping="Wrap" TextAlignment="Center" Margin="12,24,12,0" VerticalAlignment="Top"
+                           Visibility="Collapsed" Panel.ZIndex="1" IsHitTestVisible="False"/>
+                <ListBox x:Name="LibraryList" HorizontalContentAlignment="Stretch"
                          SelectionChanged="LibraryList_SelectionChanged">
                     <ListBox.ItemTemplate>
                         <DataTemplate>
@@ -206,6 +228,7 @@
                         </DataTemplate>
                     </ListBox.ItemTemplate>
                 </ListBox>
+                </Grid>
             </DockPanel>
 
             <!-- editor -->

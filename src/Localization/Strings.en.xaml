@@ -379,4 +379,8 @@
     <sys:String xml:space="preserve" x:Key="Set.CopyDataBtn">Copy</sys:String>
     <sys:String xml:space="preserve" x:Key="Set.MoveInside">The new folder can't be inside the current data folder (or be the same folder).</sys:String>
     <sys:String xml:space="preserve" x:Key="Set.MoveFailed">Moving was cancelled — the copy couldn't be verified, nothing was changed:&#10;{0}</sys:String>
+    <sys:String xml:space="preserve" x:Key="Lib.SearchHint">Search (Ctrl+F)</sys:String>
+    <sys:String xml:space="preserve" x:Key="Lib.SearchClear">Clear (Esc)</sys:String>
+    <sys:String xml:space="preserve" x:Key="Lib.SearchCount">{0} of {1}</sys:String>
+    <sys:String xml:space="preserve" x:Key="Lib.NoResults">No profiles match the search.</sys:String>
 </ResourceDictionary>

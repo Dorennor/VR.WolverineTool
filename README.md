@@ -16,6 +16,10 @@ returns zeros. See `docs/razer-app-reference.md` §7a.
 
 ## What it does
 
+- **Library search** (Ctrl+F, Esc clears): case / punctuation-insensitive, words in any order, initials (`gow`,
+  `rdr`), one typo per word, wrong keyboard layout (Ukrainian / Russian typed as Latin); the profile open in the editor
+  stays visible. Slot profile pickers: typing letters opens the list and highlights the first match (same letter again
+  → next), nothing is assigned until Enter / click.
 - **Profile library as JSON files** — the files are the source of truth, the controller is a copy.
   One profile per slot (a profile can't sit in two slots); profiles are imported from the controller.
 - **Safe reads and writes:** health check before any write; every slot is read until two consecutive
