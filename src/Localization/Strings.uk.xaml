@@ -212,6 +212,10 @@
     <sys:String xml:space="preserve" x:Key="Set.Diagnostics">Діагностика</sys:String>
     <sys:String xml:space="preserve" x:Key="Set.Verbose">Детальне логування (кожен виклик до геймпада)</sys:String>
     <sys:String xml:space="preserve" x:Key="Set.VerboseHint">Корисно, щоб відловлювати помилки. Логи зберігаються в:</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.KeepLogs">Зберігати логи за</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.KeepLogsUnit">днів</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.KeepLogsHint">Щодня новий файл логу; старіші видаляються автоматично.</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.LogDaysInvalid">Зберігання логів: введи кількість днів від 1 до 365.</sys:String>
     <sys:String xml:space="preserve" x:Key="Set.OpenLogs">Відкрити папку логів</sys:String>
     <sys:String xml:space="preserve" x:Key="Set.Close">Закрити</sys:String>
     <sys:String xml:space="preserve" x:Key="Set.RestartForLanguage">Мова зміниться після перезапуску. Перезапустити зараз?</sys:String>

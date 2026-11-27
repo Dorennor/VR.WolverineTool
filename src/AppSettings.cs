@@ -34,6 +34,8 @@ public sealed class AppSettings
     public string Theme { get; set; } = "system";
     /// <summary>Log every native controller call with its result and duration.</summary>
     public bool VerboseLogging { get; set; }
+    /// <summary>How many days of logs to keep (one file per day, today included).</summary>
+    public int LogRetentionDays { get; set; } = 7;
     /// <summary>Where profiles, snapshots and logs live; null = Documents\Wolverine Tool.</summary>
     public string? DataDir { get; set; }
     /// <summary>Where "Backup now" puts zip files (e.g. a Google Drive folder); null = &lt;data&gt;\backups.</summary>
@@ -285,6 +287,7 @@ public static class DataTools
                         AppSettings.Current.Language = b.Language;
                         AppSettings.Current.Theme = b.Theme;
                         AppSettings.Current.VerboseLogging = b.VerboseLogging;
+                        if (b.LogRetentionDays is >= 1 and <= 365) AppSettings.Current.LogRetentionDays = b.LogRetentionDays;
                         if (!string.IsNullOrWhiteSpace(b.BackupDir) && Directory.Exists(b.BackupDir))
                             AppSettings.Current.BackupDir = b.BackupDir;
                         AppSettings.Save();

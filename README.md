@@ -49,7 +49,7 @@ returns zeros. See `docs/razer-app-reference.md` §7a.
   (device notifications).
 - **Calibration & test window:** input tester, stick calibration wizard (factory calibration is saved
   first and can be restored), vibration test. The V3 Pro has no trigger calibration.
-- **Settings:** language (English / Українська / system), theme (system / light / dark), verbose logging,
+- **Settings:** language (English / Українська / system), theme (system / light / dark), verbose logging, log retention in days (one file per day, 7 by default),
   data folder and backup folder (typed, pasted or picked; applied with Save); changing the data folder can
   **move** the data (copy → SHA-256 check of every file → the old copy is deleted after the restart, only files with
   an identical new copy; only the app's own folders, config.json stays) or copy it, backup / restore,
@@ -79,7 +79,7 @@ profiles/slots.json      which library profile belongs to slot 1..4
 profiles/snapshots/      controller state captured on connect and before every write
 profiles/calibration/    factory + pre-change stick calibration per controller
 profiles/settings.json   custom colors
-logs/                    app logs
+logs/                    app logs: app_yyyy-MM-dd.log, one per day, older than the retention setting deleted
 config.json              language, theme, paths, settings, known firmware
 ```
 

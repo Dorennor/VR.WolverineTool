@@ -212,6 +212,10 @@
     <sys:String xml:space="preserve" x:Key="Set.Diagnostics">Diagnostics</sys:String>
     <sys:String xml:space="preserve" x:Key="Set.Verbose">Detailed logging (every controller call)</sys:String>
     <sys:String xml:space="preserve" x:Key="Set.VerboseHint">Useful for tracking down errors. Logs are kept in:</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.KeepLogs">Keep logs for</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.KeepLogsUnit">days</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.KeepLogsHint">A new log file every day; older ones are deleted automatically.</sys:String>
+    <sys:String xml:space="preserve" x:Key="Set.LogDaysInvalid">Keep logs: enter a number of days from 1 to 365.</sys:String>
     <sys:String xml:space="preserve" x:Key="Set.OpenLogs">Open logs folder</sys:String>
     <sys:String xml:space="preserve" x:Key="Set.Close">Close</sys:String>
     <sys:String xml:space="preserve" x:Key="Set.RestartForLanguage">The language will change after a restart. Restart now?</sys:String>

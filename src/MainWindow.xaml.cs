@@ -1425,7 +1425,8 @@ public partial class MainWindow : Window, INotifyPropertyChanged
     // ---------------------------------------------------------------- controller picture (M1–M6)
 
     private string? _hoverButton;   // row under the mouse
-    private string? _activeButton;  // combo that is open or has keyboard focus (wins over hover)
+    private string? _openButton;    // combo whose drop-down is open (wins over everything)
+    private string? _focusButton;   // combo focused from the keyboard (Tab); only shown when nothing is hovered
 
     private static readonly Dictionary<string, System.Windows.Media.Imaging.BitmapImage> _pics = new();
 
@@ -1442,7 +1443,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
 
     private void UpdateControllerImage()
     {
-        var button = _activeButton ?? _hoverButton;
+        var button = _openButton ?? _hoverButton ?? _focusButton;
         var key = button is { Length: 2 } && button[0] == 'M' && button[1] is >= '1' and <= '6' ? "m" + button[1] : "main";
         ControllerImage.Source = Pic(key);
         if (key == "main") ControllerImageCaption.SetResourceReference(TextBlock.TextProperty, "Ed.ImageHint");
@@ -1453,17 +1454,38 @@ public partial class MainWindow : Window, INotifyPropertyChanged
 
     private void MappingRow_MouseEnter(object sender, System.Windows.Input.MouseEventArgs e) { _hoverButton = ButtonOf(sender); UpdateControllerImage(); }
     private void MappingRow_MouseLeave(object sender, System.Windows.Input.MouseEventArgs e) { _hoverButton = null; UpdateControllerImage(); }
-    private void MappingCombo_DropDownOpened(object? sender, EventArgs e) { _activeButton = ButtonOf(sender!); UpdateControllerImage(); }
+    private void MappingCombo_DropDownOpened(object? sender, EventArgs e) { _openButton = ButtonOf(sender!); UpdateControllerImage(); }
     private void MappingCombo_DropDownClosed(object? sender, EventArgs e)
     {
-        if (sender is ComboBox { IsKeyboardFocusWithin: true }) return; // still focused → keep it highlighted
-        _activeButton = null; UpdateControllerImage();
+        // Picked with the mouse: the combo keeps keyboard focus, but that must not pin the picture —
+        // from now on the picture follows the mouse again. (Keyboard users get it back on the next Tab.)
+        _openButton = null;
+        _focusButton = null;
+        _hoverButton = RowUnderMouse();
+        UpdateControllerImage();
     }
-    private void MappingCombo_GotFocus(object sender, System.Windows.Input.KeyboardFocusChangedEventArgs e) { _activeButton = ButtonOf(sender); UpdateControllerImage(); }
+    private void MappingCombo_GotFocus(object sender, System.Windows.Input.KeyboardFocusChangedEventArgs e)
+    {
+        if (System.Windows.Input.Mouse.LeftButton == System.Windows.Input.MouseButtonState.Pressed) return; // clicked, not tabbed
+        _focusButton = ButtonOf(sender); UpdateControllerImage();
+    }
     private void MappingCombo_LostFocus(object sender, System.Windows.Input.KeyboardFocusChangedEventArgs e)
     {
         if (sender is ComboBox { IsKeyboardFocusWithin: true } or ComboBox { IsDropDownOpen: true }) return;
-        if (_activeButton == ButtonOf(sender)) { _activeButton = null; UpdateControllerImage(); }
+        if (_focusButton == ButtonOf(sender)) { _focusButton = null; UpdateControllerImage(); }
+    }
+
+    /// <summary>
+    /// The mapping row under the mouse right now. MouseEnter/MouseLeave don't fire while a drop-down
+    /// holds mouse capture, so after it closes the hover state has to be re-read.
+    /// </summary>
+    private string? RowUnderMouse()
+    {
+        // the only DockPanel with a string Tag in this window is a mapping row
+        for (var d = Mouse.DirectlyOver as DependencyObject; d != null;
+             d = d is Visual ? VisualTreeHelper.GetParent(d) : LogicalTreeHelper.GetParent(d))
+            if (d is DockPanel { Tag: string button }) return button;
+        return null;
     }
 
     private void SetDirty(bool d)

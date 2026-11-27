@@ -113,6 +113,14 @@
                             <Button DockPanel.Dock="Right" Content="{DynamicResource Set.OpenLogs}" Margin="6,0,0,0" Click="OpenLogs_Click"/>
                             <TextBox x:Name="LogsFolderBox" IsReadOnly="True"/>
                         </DockPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                            <TextBlock Text="{DynamicResource Set.KeepLogs}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            <TextBox x:Name="LogDaysBox" Width="64" MaxLength="3" HorizontalContentAlignment="Center"
+                                     PreviewTextInput="Digits_PreviewTextInput" DataObject.Pasting="Digits_Pasting"
+                                     TextChanged="Field_Changed" KeyDown="Field_KeyDown"/>
+                            <TextBlock Text="{DynamicResource Set.KeepLogsUnit}" VerticalAlignment="Center" Margin="8,0,0,0"/>
+                        </StackPanel>
+                        <TextBlock Text="{DynamicResource Set.KeepLogsHint}" Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,4,0,0"/>
                     </StackPanel>
                 </Border>
 

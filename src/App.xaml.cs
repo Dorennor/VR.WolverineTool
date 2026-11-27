@@ -84,11 +84,16 @@ public partial class App : Application
 #pragma warning restore WPF0001
 }
 
-/// <summary>App-wide log: file in &lt;data&gt;\logs plus a live feed for the log panel.</summary>
+/// <summary>
+/// App-wide log: one file per day in &lt;data&gt;\logs (app_yyyy-MM-dd.log; every launch that day appends to it)
+/// plus a live feed for the log panel. Files older than LogRetentionDays are deleted.
+/// </summary>
 public static class AppLog
 {
     private static readonly object Gate = new();
     private static readonly List<string> Early = new();
+    private static DateTime _day;
+    private static bool _started;
     public static string? FilePath { get; private set; }
     public static event Action<string>? Line;
 
@@ -99,13 +104,14 @@ public static class AppLog
         try
         {
             Directory.CreateDirectory(AppPaths.LogsDir);
-            FilePath = Path.Combine(AppPaths.LogsDir, $"app_{DateTime.Now:yyyy-MM-dd_HH-mm-ss}.log");
             lock (Gate)
             {
-                File.AppendAllLines(FilePath, Early);
+                _started = true;
+                var path = CurrentFile();
+                File.AppendAllText(path, $"{Environment.NewLine}===== {DateTime.Now:yyyy-MM-dd HH:mm:ss}  session start (pid {Environment.ProcessId}) ====={Environment.NewLine}");
+                File.AppendAllLines(path, Early);
                 Early.Clear();
             }
-            Cleanup();
         }
         catch { }
     }
@@ -115,16 +121,54 @@ public static class AppLog
         var line = $"{DateTime.Now:HH:mm:ss.fff}  {s}";
         lock (Gate)
         {
-            if (FilePath == null) Early.Add(line);
-            else try { File.AppendAllText(FilePath, line + Environment.NewLine); } catch { }
+            if (!_started) Early.Add(line);
+            else try { File.AppendAllText(CurrentFile(), line + Environment.NewLine); } catch { }
         }
         Line?.Invoke(line);
     }
 
-    /// <summary>Keep the logs folder from growing forever (keep last 60 files).</summary>
+    /// <summary>Today's file. On the first write of a new day (app left running overnight) it switches files and cleans up.</summary>
+    private static string CurrentFile()
+    {
+        var today = DateTime.Today;
+        if (FilePath == null || today != _day)
+        {
+            _day = today;
+            FilePath = Path.Combine(AppPaths.LogsDir, $"app_{today:yyyy-MM-dd}.log");
+            Cleanup();
+        }
+        return FilePath;
+    }
+
+    /// <summary>Apply the retention setting right away (e.g. after it was lowered in Settings).</summary>
+    public static void ApplyRetention()
+    {
+        lock (Gate) Cleanup();
+    }
+
+    /// <summary>
+    /// Delete *.log files older than LogRetentionDays (today counts as day 1). The day comes from the
+    /// file name (app_2026-11-27.log, also the old per-launch app_2026-11-27_10-00-00.log / probe_*.log);
+    /// a name without a date falls back to the last write time.
+    /// </summary>
     private static void Cleanup()
     {
-        foreach (var f in new DirectoryInfo(AppPaths.LogsDir).GetFiles("app_*.log").OrderByDescending(f => f.Name).Skip(60))
-            try { f.Delete(); } catch { }
+        try
+        {
+            var dir = new DirectoryInfo(AppPaths.LogsDir);
+            if (!dir.Exists) return;
+            var days = Math.Clamp(AppSettings.Current.LogRetentionDays, 1, 365);
+            var oldestKept = DateTime.Today.AddDays(-(days - 1));
+            foreach (var f in dir.GetFiles("*.log"))
+            {
+                var m = System.Text.RegularExpressions.Regex.Match(f.Name, @"\d{4}-\d{2}-\d{2}");
+                var date = m.Success && DateTime.TryParseExact(m.Value, "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture,
+                               System.Globalization.DateTimeStyles.None, out var d)
+                    ? d : f.LastWriteTime.Date;
+                if (date < oldestKept)
+                    try { f.Delete(); } catch { }
+            }
+        }
+        catch { }
     }
 }

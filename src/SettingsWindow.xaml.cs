@@ -57,6 +57,7 @@ public partial class SettingsWindow : Window
         DataFolderBox.Text = AppPaths.DataDir;
         BackupFolderBox.Text = AppPaths.BackupDir;
         LogsFolderBox.Text = AppPaths.LogsDir;
+        LogDaysBox.Text = Math.Clamp(s.LogRetentionDays, 1, 365).ToString();
         KeepBox.Text = s.BackupKeepCount.ToString();
         AutoBackupCheck.IsChecked = s.AutoBackup;
         AutoBackupDaysBox.Text = Math.Max(1, s.AutoBackupDays).ToString();
@@ -167,6 +168,7 @@ public partial class SettingsWindow : Window
         var s = AppSettings.Current;
         return AutoReconnectCheck.IsChecked != s.AutoReconnect
             || VerboseCheck.IsChecked != s.VerboseLogging
+            || LogDaysBox.Text.Trim() != Math.Clamp(s.LogRetentionDays, 1, 365).ToString()
             || AutoBackupCheck.IsChecked != s.AutoBackup
             || KeepBox.Text.Trim() != s.BackupKeepCount.ToString()
             || AutoBackupDaysBox.Text.Trim() != Math.Max(1, s.AutoBackupDays).ToString()
@@ -212,6 +214,8 @@ public partial class SettingsWindow : Window
         { Error(Loc.T("Set.KeepInvalid")); KeepBox.Focus(); return false; }
         if (!int.TryParse(AutoBackupDaysBox.Text.Trim(), out var days) || days < 1 || days > 365)
         { Error(Loc.T("Set.DaysInvalid")); AutoBackupDaysBox.Focus(); return false; }
+        if (!int.TryParse(LogDaysBox.Text.Trim(), out var logDays) || logDays < 1 || logDays > 365)
+        { Error(Loc.T("Set.LogDaysInvalid")); LogDaysBox.Focus(); return false; }
 
         // backup folder: must exist (offer to create it)
         var backup = Norm(BackupFolderBox.Text);
@@ -232,15 +236,18 @@ public partial class SettingsWindow : Window
         var s = AppSettings.Current;
         s.AutoReconnect = AutoReconnectCheck.IsChecked == true;
         s.VerboseLogging = VerboseCheck.IsChecked == true;
+        var logDaysChanged = s.LogRetentionDays != logDays;
+        s.LogRetentionDays = logDays;
         s.BackupKeepCount = keep;
         s.AutoBackup = AutoBackupCheck.IsChecked == true;
         s.AutoBackupDays = days;
         if (!SamePath(backup, AppPaths.BackupDir))
             s.BackupDir = SamePath(backup, AppPaths.DefaultBackupDir) ? null : backup;
         AppSettings.Save();
-        AppLog.Write($"settings saved: auto-reconnect={s.AutoReconnect}, verbose={s.VerboseLogging}, keep={keep}, " +
+        AppLog.Write($"settings saved: auto-reconnect={s.AutoReconnect}, verbose={s.VerboseLogging}, logs {logDays} d, keep={keep}, " +
                      $"auto-backup={s.AutoBackup} every {days} d, backup folder={AppPaths.BackupDir}");
 
+        if (logDaysChanged) AppLog.ApplyRetention();
         LoadFields();          // re-render normalized values (keeps the typed data folder below)
         if (!SamePath(data, AppPaths.DataDir))
         {
