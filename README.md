@@ -88,11 +88,19 @@ Close Razer's own app while using Wolverine Tool.
 ## Repository layout
 
 ```
-src/                 WPF app (.NET 10)
-  Device/            controller wrapper, calibration
-  Storage/           profile / calibration stores
+src/                 WPF app (.NET 10); MainWindow is split into partials (Connection, Slots, Library, Editor, Session)
+  Interfaces/        service contracts, registered in App.xaml.cs (Microsoft.Extensions.DependencyInjection)
+  Services/          controller wrapper (WolverineDevice), stores, backup, data move, firmware check, log, settings
+    Calibration/     stick / trigger calibration wizards (pure logic, fed with ADC samples)
+    Ui/              theme, shell, restart, window factory
+  Models/            profile, catalog, records and enums (one type per file)
+  ViewModels/        slot rows and editor option lists
+  Views/             Settings, Calibration and message dialog windows
+  Helpers/           pure helpers (search, paths, JSON, Razer payload import, converters)
   Localization/      Strings.en.xaml, Strings.uk.xaml (English is the default)
   Assets/controller/ controller pictures (M1–M6 highlighted)
+tests/
+  WolverineTool.Tests/  NUnit tests: models, helpers, calibration wizards, stores, backup, data move, settings
 native/              Razer's WinRT DLLs (ControllerAPIs, HaileyGameController) — used as-is
 package/             AppxManifest + assets for loose-file registration
 installer/           Inno Setup script + registration script
@@ -104,6 +112,8 @@ reference/           local copy of Razer's app (git-ignored, never published)
 ## Develop
 
 - Open `WolverineTool.slnx` in Visual Studio (x64).
+- Code style: `.editorconfig`; check with `dotnet build WolverineTool.slnx --no-incremental -p:EnforceCodeStyleInBuild=true`
+  (0 warnings expected). Tests: `dotnet test WolverineTool.slnx` (no controller needed).
 - `deploy.ps1` — build + register `<repo>\layout` for testing (Developer Mode required).
   This replaces the installed registration; reinstall from the installer afterwards.
 - `tools\build-release.ps1 -Version X.Y.Z [-Publish]` — Inno Setup installer in `dist\`
@@ -122,6 +132,6 @@ reference/           local copy of Razer's app (git-ignored, never published)
 - `SetStaticEx` needs `mode = 1` with a continuous index (0–7 preset, 8–15 custom); palette is BGR.
 - `GetEffect()` returns the **active** slot's color for every slot → color is verified only for the active slot.
 - Wireless sessions are flakier than cable — prefer cable when writing settings.
-- UI icons are vector paths (`Options.MappingTargets` in `src/ViewModels.cs`), not font glyphs — symbol glyphs
+- UI icons are vector paths (`src/Helpers/MappingTargetIcons.cs`), not font glyphs — symbol glyphs
   rendered as empty squares on some systems.
 - Tested with controller FW 2.4.0.0, radio 2.0.2.0, dongle 2.0.3.0.

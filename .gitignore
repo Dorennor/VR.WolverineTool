@@ -1,6 +1,8 @@
 # build output
 src/bin/
 src/obj/
+[Bb]in/
+[Oo]bj/
 build/
 layout/
 

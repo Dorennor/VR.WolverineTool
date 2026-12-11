@@ -1,390 +1,392 @@
-<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-                    xmlns:sys="clr-namespace:System;assembly=System.Runtime">
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:sys="clr-namespace:System;assembly=System.Runtime">
 
-    <!-- header -->
-    <sys:String xml:space="preserve" x:Key="H.Starting">Запуск…</sys:String>
-    <sys:String xml:space="preserve" x:Key="H.Controller">Геймпад:</sys:String>
-    <sys:String xml:space="preserve" x:Key="H.Rename">Перейменувати</sys:String>
-    <sys:String xml:space="preserve" x:Key="H.Connection">Підключення:</sys:String>
-    <sys:String xml:space="preserve" x:Key="H.Recheck">Перевірити з'єднання</sys:String>
-    <sys:String xml:space="preserve" x:Key="H.Reconnect">Перепідключити</sys:String>
-    <sys:String xml:space="preserve" x:Key="H.Settings">Налаштування</sys:String>
-    <sys:String xml:space="preserve" x:Key="H.DeviceInfo">FW {0} · батарея {1}</sys:String>
-    <sys:String xml:space="preserve" x:Key="Conn.Cable">кабель USB</sys:String>
-    <sys:String xml:space="preserve" x:Key="Conn.Dongle">донгл 2.4 ГГц</sys:String>
-    <sys:String xml:space="preserve" x:Key="Conn.Unknown">невідомо</sys:String>
+    <!--  header  -->
+    <sys:String x:Key="H.Starting" xml:space="preserve">Запуск…</sys:String>
+    <sys:String x:Key="H.Controller" xml:space="preserve">Геймпад:</sys:String>
+    <sys:String x:Key="H.Rename" xml:space="preserve">Перейменувати</sys:String>
+    <sys:String x:Key="H.Connection" xml:space="preserve">Підключення:</sys:String>
+    <sys:String x:Key="H.Recheck" xml:space="preserve">Перевірити з'єднання</sys:String>
+    <sys:String x:Key="H.Reconnect" xml:space="preserve">Перепідключити</sys:String>
+    <sys:String x:Key="H.Settings" xml:space="preserve">Налаштування</sys:String>
+    <sys:String x:Key="H.DeviceInfo" xml:space="preserve">FW {0} · батарея {1}</sys:String>
+    <sys:String x:Key="Conn.Cable" xml:space="preserve">кабель USB</sys:String>
+    <sys:String x:Key="Conn.Dongle" xml:space="preserve">донгл 2.4 ГГц</sys:String>
+    <sys:String x:Key="Conn.Unknown" xml:space="preserve">невідомо</sys:String>
 
-    <!-- status -->
-    <sys:String xml:space="preserve" x:Key="S.Searching">Шукаю геймпад…</sys:String>
-    <sys:String xml:space="preserve" x:Key="S.SearchingDetail">Якщо довго не з'являється — поворуши стік або натисни «Перепідключити».</sys:String>
-    <sys:String xml:space="preserve" x:Key="S.LibFailed">Не вдалося завантажити бібліотеку Razer</sys:String>
-    <sys:String xml:space="preserve" x:Key="S.NotFound">Геймпад не підхопився</sys:String>
-    <sys:String xml:space="preserve" x:Key="S.NotFoundDetail">Геймпад наче увімкнений, але бібліотека Razer його не підхопила. Натисни «Перепідключити».</sys:String>
-    <sys:String xml:space="preserve" x:Key="S.Stalled">підключення зависло на півдорозі</sys:String>
-    <sys:String xml:space="preserve" x:Key="S.Disconnected">Геймпад відключено</sys:String>
-    <sys:String xml:space="preserve" x:Key="S.DisconnectedDetail">Підключи його знову (донгл або кабель).</sys:String>
-    <sys:String xml:space="preserve" x:Key="S.Checking">Перевіряю з'єднання…</sys:String>
-    <sys:String xml:space="preserve" x:Key="S.CheckingDetail">Після підключення геймпаду потрібно кілька секунд, щоб «прогрітися».</sys:String>
-    <sys:String xml:space="preserve" x:Key="S.Healthy">Підключено, з'єднання стабільне</sys:String>
-    <sys:String xml:space="preserve" x:Key="S.HealthyDetail">Можна читати й записувати.</sys:String>
-    <sys:String xml:space="preserve" x:Key="S.Bad">З'єднання погане — запис заблоковано</sys:String>
-    <sys:String xml:space="preserve" x:Key="S.BadDetail">Причина: {0}. Натисни «Перепідключити» (і поворуши стік), поки не стане зеленим.</sys:String>
-    <sys:String xml:space="preserve" x:Key="S.Degraded">З'єднання деградувало — запис заблоковано</sys:String>
-    <sys:String xml:space="preserve" x:Key="S.DegradedDetail">{0}. Натисни «Перепідключити» (і поворуши стік), поки не стане зеленим. Геймпад не змінено.</sys:String>
-    <sys:String xml:space="preserve" x:Key="S.AutoGaveUp">Автоперепідключення не допомогло ({0} спроби)</sys:String>
-    <sys:String xml:space="preserve" x:Key="S.AutoGaveUpDetail">Вийми й встав донгл або підключи кабель, поворуши стік, потім натисни «Перепідключити».</sys:String>
-    <sys:String xml:space="preserve" x:Key="S.AutoReconnecting">Автоматично перепідключаюсь… (спроба {0}/{1})</sys:String>
-    <sys:String xml:space="preserve" x:Key="S.AutoReconnectingDetail">Причина: {0}. Поворуши стік — це іноді допомагає.</sys:String>
-    <sys:String xml:space="preserve" x:Key="S.SlotsStoppedReading">слоти {0} перестали читатися</sys:String>
-    <sys:String xml:space="preserve" x:Key="S.SlotStoppedReading">слот {0} перестав читатися</sys:String>
+    <!--  status  -->
+    <sys:String x:Key="S.Searching" xml:space="preserve">Шукаю геймпад…</sys:String>
+    <sys:String x:Key="S.SearchingDetail" xml:space="preserve">Якщо довго не з'являється — поворуши стік або натисни «Перепідключити».</sys:String>
+    <sys:String x:Key="S.LibFailed" xml:space="preserve">Не вдалося завантажити бібліотеку Razer</sys:String>
+    <sys:String x:Key="S.NotFound" xml:space="preserve">Геймпад не підхопився</sys:String>
+    <sys:String x:Key="S.NotFoundDetail" xml:space="preserve">Геймпад наче увімкнений, але бібліотека Razer його не підхопила. Натисни «Перепідключити».</sys:String>
+    <sys:String x:Key="S.Stalled" xml:space="preserve">підключення зависло на півдорозі</sys:String>
+    <sys:String x:Key="S.Disconnected" xml:space="preserve">Геймпад відключено</sys:String>
+    <sys:String x:Key="S.DisconnectedDetail" xml:space="preserve">Підключи його знову (донгл або кабель).</sys:String>
+    <sys:String x:Key="S.Checking" xml:space="preserve">Перевіряю з'єднання…</sys:String>
+    <sys:String x:Key="S.CheckingDetail" xml:space="preserve">Після підключення геймпаду потрібно кілька секунд, щоб «прогрітися».</sys:String>
+    <sys:String x:Key="S.Healthy" xml:space="preserve">Підключено, з'єднання стабільне</sys:String>
+    <sys:String x:Key="S.HealthyDetail" xml:space="preserve">Можна читати й записувати.</sys:String>
+    <sys:String x:Key="S.Bad" xml:space="preserve">З'єднання погане — запис заблоковано</sys:String>
+    <sys:String x:Key="S.BadDetail" xml:space="preserve">Причина: {0}. Натисни «Перепідключити» (і поворуши стік), поки не стане зеленим.</sys:String>
+    <sys:String x:Key="S.Degraded" xml:space="preserve">З'єднання деградувало — запис заблоковано</sys:String>
+    <sys:String x:Key="S.DegradedDetail" xml:space="preserve">{0}. Натисни «Перепідключити» (і поворуши стік), поки не стане зеленим. Геймпад не змінено.</sys:String>
+    <sys:String x:Key="S.AutoGaveUp" xml:space="preserve">Автоперепідключення не допомогло ({0} спроби)</sys:String>
+    <sys:String x:Key="S.AutoGaveUpDetail" xml:space="preserve">Вийми й встав донгл або підключи кабель, поворуши стік, потім натисни «Перепідключити».</sys:String>
+    <sys:String x:Key="S.AutoReconnecting" xml:space="preserve">Автоматично перепідключаюсь… (спроба {0}/{1})</sys:String>
+    <sys:String x:Key="S.AutoReconnectingDetail" xml:space="preserve">Причина: {0}. Поворуши стік — це іноді допомагає.</sys:String>
+    <sys:String x:Key="S.SlotsStoppedReading" xml:space="preserve">слоти {0} перестали читатися</sys:String>
+    <sys:String x:Key="S.SlotStoppedReading" xml:space="preserve">слот {0} перестав читатися</sys:String>
 
-    <!-- health check reasons -->
-    <sys:String xml:space="preserve" x:Key="R.FwZero">версія прошивки читається як 0.0.0.0</sys:String>
-    <sys:String xml:space="preserve" x:Key="R.BadName">ім'я геймпада читається криво ('{0}')</sys:String>
-    <sys:String xml:space="preserve" x:Key="R.SlotUnstable">ім'я слоту {0} читається нестабільно ('{1}' / '{2}')</sys:String>
-    <sys:String xml:space="preserve" x:Key="R.SlotEmpty">ім'я слоту {0} порожнє</sys:String>
+    <!--  health check reasons  -->
+    <sys:String x:Key="R.FwZero" xml:space="preserve">версія прошивки читається як 0.0.0.0</sys:String>
+    <sys:String x:Key="R.BadName" xml:space="preserve">ім'я геймпада читається криво ('{0}')</sys:String>
+    <sys:String x:Key="R.SlotUnstable" xml:space="preserve">ім'я слоту {0} читається нестабільно ('{1}' / '{2}')</sys:String>
+    <sys:String x:Key="R.SlotEmpty" xml:space="preserve">ім'я слоту {0} порожнє</sys:String>
 
-    <!-- slots -->
-    <sys:String xml:space="preserve" x:Key="Slots.Title">Слоти геймпада</sys:String>
-    <sys:String xml:space="preserve" x:Key="Slot.Header">Слот {0}</sys:String>
-    <sys:String xml:space="preserve" x:Key="Slot.Active">● активний</sys:String>
-    <sys:String xml:space="preserve" x:Key="Slot.OnController">На геймпаді:</sys:String>
-    <sys:String xml:space="preserve" x:Key="Slot.LibraryProfile">Профіль з бібліотеки:</sys:String>
-    <sys:String xml:space="preserve" x:Key="Slot.Write">Записати в слот</sys:String>
-    <sys:String xml:space="preserve" x:Key="Slot.Edit">Редагувати</sys:String>
-    <sys:String xml:space="preserve" x:Key="Slot.EditTip">Відкрити призначений профіль у редакторі</sys:String>
-    <sys:String xml:space="preserve" x:Key="Slot.Read">Прочитати</sys:String>
-    <sys:String xml:space="preserve" x:Key="Slot.ToLibrary">Зберегти як профіль</sys:String>
-    <sys:String xml:space="preserve" x:Key="Slot.ToLibraryTip">Скопіювати те, що зараз записано в цьому слоті геймпада, у бібліотеку як новий профіль (корисно, якщо слот налаштовували програмою Razer або кнопками на самому геймпаді).</sys:String>
-    <sys:String xml:space="preserve" x:Key="Slot.Activate">Активувати</sys:String>
-    <sys:String xml:space="preserve" x:Key="Slots.ReadAll">Прочитати всі</sys:String>
-    <sys:String xml:space="preserve" x:Key="Slots.WriteAll">Записати всі з файлів</sys:String>
-    <sys:String xml:space="preserve" x:Key="Slots.WriteAllTip">Записати в кожен слот призначений йому профіль з бібліотеки (відновлення)</sys:String>
-    <sys:String xml:space="preserve" x:Key="SlotState.Reading">читаю…</sys:String>
-    <sys:String xml:space="preserve" x:Key="SlotState.Writing">записую…</sys:String>
-    <sys:String xml:space="preserve" x:Key="SlotState.Synced">✓ збігається з файлом</sys:String>
-    <sys:String xml:space="preserve" x:Key="SlotState.Different">≠ відрізняється від файлу</sys:String>
-    <sys:String xml:space="preserve" x:Key="SlotState.NotAssigned">профіль не призначено</sys:String>
-    <sys:String xml:space="preserve" x:Key="SlotState.ReadFailed">✗ не вдалося прочитати</sys:String>
-    <sys:String xml:space="preserve" x:Key="SlotState.Unknown">не прочитано</sys:String>
-    <sys:String xml:space="preserve" x:Key="Slot.GarbageDetail">з'єднання повертає сміття — потрібне перепідключення</sys:String>
-    <sys:String xml:space="preserve" x:Key="Slot.ColorActiveOnly">колір перевіряється лише для активного слоту</sys:String>
-    <sys:String xml:space="preserve" x:Key="Slot.WrittenAt">записано та перевірено {0}</sys:String>
-    <sys:String xml:space="preserve" x:Key="Slot.NameDiff">ім'я «{0}»</sys:String>
-    <sys:String xml:space="preserve" x:Key="Slot.WriteProgress">Слот {0}: запис (спроба {1})…</sys:String>
-    <sys:String xml:space="preserve" x:Key="Slot.VerifyProgress">Слот {0}: перевірка…</sys:String>
+    <!--  slots  -->
+    <sys:String x:Key="Slots.Title" xml:space="preserve">Слоти геймпада</sys:String>
+    <sys:String x:Key="Slot.Header" xml:space="preserve">Слот {0}</sys:String>
+    <sys:String x:Key="Slot.Active" xml:space="preserve">● активний</sys:String>
+    <sys:String x:Key="Slot.OnController" xml:space="preserve">На геймпаді:</sys:String>
+    <sys:String x:Key="Slot.LibraryProfile" xml:space="preserve">Профіль з бібліотеки:</sys:String>
+    <sys:String x:Key="Slot.Write" xml:space="preserve">Записати в слот</sys:String>
+    <sys:String x:Key="Slot.Edit" xml:space="preserve">Редагувати</sys:String>
+    <sys:String x:Key="Slot.EditTip" xml:space="preserve">Відкрити призначений профіль у редакторі</sys:String>
+    <sys:String x:Key="Slot.Read" xml:space="preserve">Прочитати</sys:String>
+    <sys:String x:Key="Slot.ToLibrary" xml:space="preserve">Зберегти як профіль</sys:String>
+    <sys:String x:Key="Slot.ToLibraryTip" xml:space="preserve">Скопіювати те, що зараз записано в цьому слоті геймпада, у бібліотеку як новий профіль (корисно, якщо слот налаштовували програмою Razer або кнопками на самому геймпаді).</sys:String>
+    <sys:String x:Key="Slot.Activate" xml:space="preserve">Активувати</sys:String>
+    <sys:String x:Key="Slots.ReadAll" xml:space="preserve">Прочитати всі</sys:String>
+    <sys:String x:Key="Slots.WriteAll" xml:space="preserve">Записати всі з файлів</sys:String>
+    <sys:String x:Key="Slots.WriteAllTip" xml:space="preserve">Записати в кожен слот призначений йому профіль з бібліотеки (відновлення)</sys:String>
+    <sys:String x:Key="SlotState.Reading" xml:space="preserve">читаю…</sys:String>
+    <sys:String x:Key="SlotState.Writing" xml:space="preserve">записую…</sys:String>
+    <sys:String x:Key="SlotState.Synced" xml:space="preserve">✓ збігається з файлом</sys:String>
+    <sys:String x:Key="SlotState.Different" xml:space="preserve">≠ відрізняється від файлу</sys:String>
+    <sys:String x:Key="SlotState.NotAssigned" xml:space="preserve">профіль не призначено</sys:String>
+    <sys:String x:Key="SlotState.ReadFailed" xml:space="preserve">✗ не вдалося прочитати</sys:String>
+    <sys:String x:Key="SlotState.Unknown" xml:space="preserve">не прочитано</sys:String>
+    <sys:String x:Key="Slot.GarbageDetail" xml:space="preserve">з'єднання повертає сміття — потрібне перепідключення</sys:String>
+    <sys:String x:Key="Slot.ColorActiveOnly" xml:space="preserve">колір перевіряється лише для активного слоту</sys:String>
+    <sys:String x:Key="Slot.WrittenAt" xml:space="preserve">записано та перевірено {0}</sys:String>
+    <sys:String x:Key="Slot.NameDiff" xml:space="preserve">ім'я «{0}»</sys:String>
+    <sys:String x:Key="Slot.WriteProgress" xml:space="preserve">Слот {0}: запис (спроба {1})…</sys:String>
+    <sys:String x:Key="Slot.VerifyProgress" xml:space="preserve">Слот {0}: перевірка…</sys:String>
 
-    <!-- library -->
-    <sys:String xml:space="preserve" x:Key="Lib.Title">Бібліотека профілів</sys:String>
-    <sys:String xml:space="preserve" x:Key="Lib.New">Новий</sys:String>
-    <sys:String xml:space="preserve" x:Key="Lib.Duplicate">Дублювати</sys:String>
-    <sys:String xml:space="preserve" x:Key="Lib.Delete">Видалити</sys:String>
-    <sys:String xml:space="preserve" x:Key="Lib.Import">Імпорт з бекапу Razer</sys:String>
-    <sys:String xml:space="preserve" x:Key="Lib.OpenFolder">Відкрити папку</sys:String>
-    <sys:String xml:space="preserve" x:Key="Lib.ImportFolderTitle">Папка бекапу (з onboard-slots.json / cloud-profiles.json)</sys:String>
+    <!--  library  -->
+    <sys:String x:Key="Lib.Title" xml:space="preserve">Бібліотека профілів</sys:String>
+    <sys:String x:Key="Lib.New" xml:space="preserve">Новий</sys:String>
+    <sys:String x:Key="Lib.Duplicate" xml:space="preserve">Дублювати</sys:String>
+    <sys:String x:Key="Lib.Delete" xml:space="preserve">Видалити</sys:String>
+    <sys:String x:Key="Lib.Import" xml:space="preserve">Імпорт з бекапу Razer</sys:String>
+    <sys:String x:Key="Lib.OpenFolder" xml:space="preserve">Відкрити папку</sys:String>
+    <sys:String x:Key="Lib.ImportFolderTitle" xml:space="preserve">Папка бекапу (з onboard-slots.json / cloud-profiles.json)</sys:String>
 
-    <!-- editor -->
-    <sys:String xml:space="preserve" x:Key="Ed.Title">Редактор профілю</sys:String>
-    <sys:String xml:space="preserve" x:Key="Ed.Unsaved">● не збережено</sys:String>
-    <sys:String xml:space="preserve" x:Key="Ed.Save">Зберегти у файл</sys:String>
-    <sys:String xml:space="preserve" x:Key="Ed.Revert">Скасувати зміни</sys:String>
-    <sys:String xml:space="preserve" x:Key="Ed.Hint">← Вибери профіль у бібліотеці (або натисни «Редагувати» на картці слоту), щоб змінити кнопки M1–M6, тригери, стіки, вібрацію та підсвітку.</sys:String>
-    <sys:String xml:space="preserve" x:Key="Ed.NameLabel">Назва (до 24 латинських символів — так її зберігає геймпад)</sys:String>
-    <sys:String xml:space="preserve" x:Key="Ed.Buttons">Додаткові кнопки M1–M6</sys:String>
-    <sys:String xml:space="preserve" x:Key="Ed.ClutchLeft">Clutch чутливість, лівий стік: </sys:String>
-    <sys:String xml:space="preserve" x:Key="Ed.ClutchRight">Clutch чутливість, правий стік: </sys:String>
-    <sys:String xml:space="preserve" x:Key="Ed.Triggers">Тригери</sys:String>
-    <sys:String xml:space="preserve" x:Key="Ed.LT">LT (лівий)</sys:String>
-    <sys:String xml:space="preserve" x:Key="Ed.RT">RT (правий)</sys:String>
-    <sys:String xml:space="preserve" x:Key="Ed.RangeFrom">Діапазон від: </sys:String>
-    <sys:String xml:space="preserve" x:Key="Ed.RangeTo">Діапазон до: </sys:String>
-    <sys:String xml:space="preserve" x:Key="Ed.Actuation">Точка спрацювання (цифровий): </sys:String>
-    <sys:String xml:space="preserve" x:Key="Ed.Rapid">Rapid trigger</sys:String>
-    <sys:String xml:space="preserve" x:Key="Ed.Sticks">Стіки та D-pad</sys:String>
-    <sys:String xml:space="preserve" x:Key="Ed.DzLeft">Мертва зона, лівий стік: </sys:String>
-    <sys:String xml:space="preserve" x:Key="Ed.DzRight">Мертва зона, правий стік: </sys:String>
-    <sys:String xml:space="preserve" x:Key="Ed.PreventDouble">Запобігати подвійній мертвій зоні (якщо гра має свою)</sys:String>
-    <sys:String xml:space="preserve" x:Key="Ed.Circularity">Форма руху стіків:</sys:String>
-    <sys:String xml:space="preserve" x:Key="Ed.IgnoreDiagonals">D-pad: ігнорувати діагоналі</sys:String>
-    <sys:String xml:space="preserve" x:Key="Ed.VibrationPower">Вібрація та живлення</sys:String>
-    <sys:String xml:space="preserve" x:Key="Ed.Vibration">Сила вібрації (0 = вимкнено): </sys:String>
-    <sys:String xml:space="preserve" x:Key="Ed.Sleep">Сон після бездіяльності: </sys:String>
-    <sys:String xml:space="preserve" x:Key="Ed.Min"> хв</sys:String>
-    <sys:String xml:space="preserve" x:Key="Ed.Lighting">Підсвітка</sys:String>
-    <sys:String xml:space="preserve" x:Key="Ed.Color">Колір:</sys:String>
-    <sys:String xml:space="preserve" x:Key="Ed.CustomColorTip">Власний колір у форматі #RRGGBB (до 8 власних кольорів, спільні для всіх профілів)</sys:String>
-    <sys:String xml:space="preserve" x:Key="Ed.AddCustom">Додати власний колір</sys:String>
-    <sys:String xml:space="preserve" x:Key="Ed.RemoveCustom">Видалити вибраний ★</sys:String>
-    <sys:String xml:space="preserve" x:Key="Ed.SpectrumSpeed">Швидкість спектра:</sys:String>
-    <sys:String xml:space="preserve" x:Key="Ed.Brightness">Яскравість: </sys:String>
-    <sys:String xml:space="preserve" x:Key="Ed.FileInfo">Файл змінено: {0}</sys:String>
-    <sys:String xml:space="preserve" x:Key="Ed.Source"> · джерело: {0}</sys:String>
-    <sys:String xml:space="preserve" x:Key="Log.Title">Лог</sys:String>
+    <!--  editor  -->
+    <sys:String x:Key="Ed.Title" xml:space="preserve">Редактор профілю</sys:String>
+    <sys:String x:Key="Ed.Unsaved" xml:space="preserve">● не збережено</sys:String>
+    <sys:String x:Key="Ed.Save" xml:space="preserve">Зберегти у файл</sys:String>
+    <sys:String x:Key="Ed.Revert" xml:space="preserve">Скасувати зміни</sys:String>
+    <sys:String x:Key="Ed.Hint" xml:space="preserve">← Вибери профіль у бібліотеці (або натисни «Редагувати» на картці слоту), щоб змінити кнопки M1–M6, тригери, стіки, вібрацію та підсвітку.</sys:String>
+    <sys:String x:Key="Ed.NameLabel" xml:space="preserve">Назва (до 24 латинських символів — так її зберігає геймпад)</sys:String>
+    <sys:String x:Key="Ed.Buttons" xml:space="preserve">Додаткові кнопки M1–M6</sys:String>
+    <sys:String x:Key="Ed.ClutchLeft" xml:space="preserve">Clutch чутливість, лівий стік: </sys:String>
+    <sys:String x:Key="Ed.ClutchRight" xml:space="preserve">Clutch чутливість, правий стік: </sys:String>
+    <sys:String x:Key="Ed.Triggers" xml:space="preserve">Тригери</sys:String>
+    <sys:String x:Key="Ed.LT" xml:space="preserve">LT (лівий)</sys:String>
+    <sys:String x:Key="Ed.RT" xml:space="preserve">RT (правий)</sys:String>
+    <sys:String x:Key="Ed.RangeFrom" xml:space="preserve">Діапазон від: </sys:String>
+    <sys:String x:Key="Ed.RangeTo" xml:space="preserve">Діапазон до: </sys:String>
+    <sys:String x:Key="Ed.Actuation" xml:space="preserve">Точка спрацювання (цифровий): </sys:String>
+    <sys:String x:Key="Ed.Rapid" xml:space="preserve">Rapid trigger</sys:String>
+    <sys:String x:Key="Ed.Sticks" xml:space="preserve">Стіки та D-pad</sys:String>
+    <sys:String x:Key="Ed.DzLeft" xml:space="preserve">Мертва зона, лівий стік: </sys:String>
+    <sys:String x:Key="Ed.DzRight" xml:space="preserve">Мертва зона, правий стік: </sys:String>
+    <sys:String x:Key="Ed.PreventDouble" xml:space="preserve">Запобігати подвійній мертвій зоні (якщо гра має свою)</sys:String>
+    <sys:String x:Key="Ed.Circularity" xml:space="preserve">Форма руху стіків:</sys:String>
+    <sys:String x:Key="Ed.IgnoreDiagonals" xml:space="preserve">D-pad: ігнорувати діагоналі</sys:String>
+    <sys:String x:Key="Ed.VibrationPower" xml:space="preserve">Вібрація та живлення</sys:String>
+    <sys:String x:Key="Ed.Vibration" xml:space="preserve">Сила вібрації (0 = вимкнено): </sys:String>
+    <sys:String x:Key="Ed.Sleep" xml:space="preserve">Сон після бездіяльності: </sys:String>
+    <sys:String x:Key="Ed.Min" xml:space="preserve"> хв</sys:String>
+    <sys:String x:Key="Ed.Lighting" xml:space="preserve">Підсвітка</sys:String>
+    <sys:String x:Key="Ed.Color" xml:space="preserve">Колір:</sys:String>
+    <sys:String x:Key="Ed.CustomColorTip" xml:space="preserve">Власний колір у форматі #RRGGBB (до 8 власних кольорів, спільні для всіх профілів)</sys:String>
+    <sys:String x:Key="Ed.AddCustom" xml:space="preserve">Додати власний колір</sys:String>
+    <sys:String x:Key="Ed.RemoveCustom" xml:space="preserve">Видалити вибраний ★</sys:String>
+    <sys:String x:Key="Ed.SpectrumSpeed" xml:space="preserve">Швидкість спектра:</sys:String>
+    <sys:String x:Key="Ed.Brightness" xml:space="preserve">Яскравість: </sys:String>
+    <sys:String x:Key="Ed.FileInfo" xml:space="preserve">Файл змінено: {0}</sys:String>
+    <sys:String x:Key="Ed.Source" xml:space="preserve"> · джерело: {0}</sys:String>
+    <sys:String x:Key="Log.Title" xml:space="preserve">Лог</sys:String>
 
-    <!-- options -->
-    <sys:String xml:space="preserve" x:Key="Opt.None">— нічого —</sys:String>
-    <sys:String xml:space="preserve" x:Key="Opt.L3">L3 (натиск лівого стіка)</sys:String>
-    <sys:String xml:space="preserve" x:Key="Opt.R3">R3 (натиск правого стіка)</sys:String>
-    <sys:String xml:space="preserve" x:Key="Opt.ClutchL">Clutch: лівий стік</sys:String>
-    <sys:String xml:space="preserve" x:Key="Opt.ClutchR">Clutch: правий стік</sys:String>
-    <sys:String xml:space="preserve" x:Key="Opt.ClutchDual">Clutch: обидва стіки</sys:String>
-    <sys:String xml:space="preserve" x:Key="Opt.VolDown">Гучність −</sys:String>
-    <sys:String xml:space="preserve" x:Key="Opt.VolUp">Гучність +</sys:String>
-    <sys:String xml:space="preserve" x:Key="Opt.Analog">Аналоговий</sys:String>
-    <sys:String xml:space="preserve" x:Key="Opt.Digital">Цифровий (hair trigger)</sys:String>
-    <sys:String xml:space="preserve" x:Key="Opt.CircStandard">Стандартна (квадрат)</sys:String>
-    <sys:String xml:space="preserve" x:Key="Opt.CircCircular">Кругла</sys:String>
-    <sys:String xml:space="preserve" x:Key="Opt.FxStatic">Статичний колір</sys:String>
-    <sys:String xml:space="preserve" x:Key="Opt.FxSpectrum">Спектр</sys:String>
-    <sys:String xml:space="preserve" x:Key="Opt.FxNone">Вимкнено</sys:String>
-    <sys:String xml:space="preserve" x:Key="Opt.Slow">Повільно</sys:String>
-    <sys:String xml:space="preserve" x:Key="Opt.Medium">Середньо</sys:String>
-    <sys:String xml:space="preserve" x:Key="Opt.Fast">Швидко</sys:String>
-    <sys:String xml:space="preserve" x:Key="Color.PresetTip">Стандартний колір {0}</sys:String>
-    <sys:String xml:space="preserve" x:Key="Color.CustomTip">Власний колір {0}: {1}</sys:String>
+    <!--  options  -->
+    <sys:String x:Key="Opt.None" xml:space="preserve">— нічого —</sys:String>
+    <sys:String x:Key="Opt.L3" xml:space="preserve">L3 (натиск лівого стіка)</sys:String>
+    <sys:String x:Key="Opt.R3" xml:space="preserve">R3 (натиск правого стіка)</sys:String>
+    <sys:String x:Key="Opt.ClutchL" xml:space="preserve">Clutch: лівий стік</sys:String>
+    <sys:String x:Key="Opt.ClutchR" xml:space="preserve">Clutch: правий стік</sys:String>
+    <sys:String x:Key="Opt.ClutchDual" xml:space="preserve">Clutch: обидва стіки</sys:String>
+    <sys:String x:Key="Opt.VolDown" xml:space="preserve">Гучність −</sys:String>
+    <sys:String x:Key="Opt.VolUp" xml:space="preserve">Гучність +</sys:String>
+    <sys:String x:Key="Opt.Analog" xml:space="preserve">Аналоговий</sys:String>
+    <sys:String x:Key="Opt.Digital" xml:space="preserve">Цифровий (hair trigger)</sys:String>
+    <sys:String x:Key="Opt.CircStandard" xml:space="preserve">Стандартна (квадрат)</sys:String>
+    <sys:String x:Key="Opt.CircCircular" xml:space="preserve">Кругла</sys:String>
+    <sys:String x:Key="Opt.FxStatic" xml:space="preserve">Статичний колір</sys:String>
+    <sys:String x:Key="Opt.FxSpectrum" xml:space="preserve">Спектр</sys:String>
+    <sys:String x:Key="Opt.FxNone" xml:space="preserve">Вимкнено</sys:String>
+    <sys:String x:Key="Opt.Slow" xml:space="preserve">Повільно</sys:String>
+    <sys:String x:Key="Opt.Medium" xml:space="preserve">Середньо</sys:String>
+    <sys:String x:Key="Opt.Fast" xml:space="preserve">Швидко</sys:String>
+    <sys:String x:Key="Color.PresetTip" xml:space="preserve">Стандартний колір {0}</sys:String>
+    <sys:String x:Key="Color.CustomTip" xml:space="preserve">Власний колір {0}: {1}</sys:String>
 
-    <!-- diff field names -->
-    <sys:String xml:space="preserve" x:Key="F.ClutchL">Clutch L</sys:String>
-    <sys:String xml:space="preserve" x:Key="F.ClutchR">Clutch R</sys:String>
-    <sys:String xml:space="preserve" x:Key="F.TrigMode">{0} режим</sys:String>
-    <sys:String xml:space="preserve" x:Key="F.TrigFrom">{0} діапазон від</sys:String>
-    <sys:String xml:space="preserve" x:Key="F.TrigTo">{0} діапазон до</sys:String>
-    <sys:String xml:space="preserve" x:Key="F.TrigAct">{0} точка спрацювання</sys:String>
-    <sys:String xml:space="preserve" x:Key="F.TrigRapid">{0} rapid trigger</sys:String>
-    <sys:String xml:space="preserve" x:Key="F.DzL">Мертва зона L</sys:String>
-    <sys:String xml:space="preserve" x:Key="F.DzR">Мертва зона R</sys:String>
-    <sys:String xml:space="preserve" x:Key="F.PreventDouble">Подвійна мертва зона</sys:String>
-    <sys:String xml:space="preserve" x:Key="F.Circularity">Форма руху стіків</sys:String>
-    <sys:String xml:space="preserve" x:Key="F.Diagonals">Діагоналі D-pad</sys:String>
-    <sys:String xml:space="preserve" x:Key="F.Vibration">Вібрація</sys:String>
-    <sys:String xml:space="preserve" x:Key="F.Sleep">Сон</sys:String>
-    <sys:String xml:space="preserve" x:Key="F.Effect">Ефект підсвітки</sys:String>
-    <sys:String xml:space="preserve" x:Key="F.Color">Колір</sys:String>
-    <sys:String xml:space="preserve" x:Key="F.Brightness">Яскравість</sys:String>
+    <!--  diff field names  -->
+    <sys:String x:Key="F.ClutchL" xml:space="preserve">Clutch L</sys:String>
+    <sys:String x:Key="F.ClutchR" xml:space="preserve">Clutch R</sys:String>
+    <sys:String x:Key="F.TrigMode" xml:space="preserve">{0} режим</sys:String>
+    <sys:String x:Key="F.TrigFrom" xml:space="preserve">{0} діапазон від</sys:String>
+    <sys:String x:Key="F.TrigTo" xml:space="preserve">{0} діапазон до</sys:String>
+    <sys:String x:Key="F.TrigAct" xml:space="preserve">{0} точка спрацювання</sys:String>
+    <sys:String x:Key="F.TrigRapid" xml:space="preserve">{0} rapid trigger</sys:String>
+    <sys:String x:Key="F.DzL" xml:space="preserve">Мертва зона L</sys:String>
+    <sys:String x:Key="F.DzR" xml:space="preserve">Мертва зона R</sys:String>
+    <sys:String x:Key="F.PreventDouble" xml:space="preserve">Подвійна мертва зона</sys:String>
+    <sys:String x:Key="F.Circularity" xml:space="preserve">Форма руху стіків</sys:String>
+    <sys:String x:Key="F.Diagonals" xml:space="preserve">Діагоналі D-pad</sys:String>
+    <sys:String x:Key="F.Vibration" xml:space="preserve">Вібрація</sys:String>
+    <sys:String x:Key="F.Sleep" xml:space="preserve">Сон</sys:String>
+    <sys:String x:Key="F.Effect" xml:space="preserve">Ефект підсвітки</sys:String>
+    <sys:String x:Key="F.Color" xml:space="preserve">Колір</sys:String>
+    <sys:String x:Key="F.Brightness" xml:space="preserve">Яскравість</sys:String>
 
-    <!-- dialogs -->
-    <sys:String xml:space="preserve" x:Key="Dlg.OK">OK</sys:String>
-    <sys:String xml:space="preserve" x:Key="Dlg.Cancel">Скасувати</sys:String>
-    <sys:String xml:space="preserve" x:Key="Dlg.Yes">Так</sys:String>
-    <sys:String xml:space="preserve" x:Key="Dlg.No">Ні</sys:String>
-    <sys:String xml:space="preserve" x:Key="M.RestartFailed">Не вдалося перезапуститись: {0}</sys:String>
-    <sys:String xml:space="preserve" x:Key="M.NoProfileForSlot">Цьому слоту ще не призначено профіль з бібліотеки.</sys:String>
-    <sys:String xml:space="preserve" x:Key="M.PickProfileFirst">Спершу вибери профіль з бібліотеки для цього слоту.</sys:String>
-    <sys:String xml:space="preserve" x:Key="M.UnsavedWriteFile">У редакторі є незбережені зміни цього профілю. Записати в геймпад ВЕРСІЮ З ФАЙЛУ (без цих змін)?</sys:String>
-    <sys:String xml:space="preserve" x:Key="M.ConfirmWrite">Записати «{0}» у слот {1}?</sys:String>
-    <sys:String xml:space="preserve" x:Key="M.WriteBtn">Записати</sys:String>
-    <sys:String xml:space="preserve" x:Key="M.NoAssignments">Жодному слоту не призначено профіль.</sys:String>
-    <sys:String xml:space="preserve" x:Key="M.ConfirmWriteAll">Записати з файлів:&#10;{0}</sys:String>
-    <sys:String xml:space="preserve" x:Key="M.WriteAllLine">•  слот {0}: {1}</sys:String>
-    <sys:String xml:space="preserve" x:Key="M.WriteFailed">Не все записалось після 3 спроб:&#10;&#10;{0}&#10;&#10;Спробуй «Перепідключити» і повторити.</sys:String>
-    <sys:String xml:space="preserve" x:Key="M.WriteFailedLine">Слот {0}: {1}</sys:String>
-    <sys:String xml:space="preserve" x:Key="M.SlotNotRead">Слот ще не прочитано (або читання не вдалося).</sys:String>
-    <sys:String xml:space="preserve" x:Key="M.ReadFromSlot">прочитано зі слоту {0} {1}</sys:String>
-    <sys:String xml:space="preserve" x:Key="M.Renamed">Ім'я геймпада змінено.</sys:String>
-    <sys:String xml:space="preserve" x:Key="M.Imported">Імпортовано: {0}&#10;Пропущено (вже є з такою назвою): {1}</sys:String>
-    <sys:String xml:space="preserve" x:Key="M.ConfirmDelete">Видалити «{0}»?</sys:String>
-    <sys:String xml:space="preserve" x:Key="M.DeleteAssigned">&#10;Він призначений слотам: {0}.</sys:String>
-    <sys:String xml:space="preserve" x:Key="M.DeleteNote">&#10;(Файл переїде в profiles\deleted, геймпад не змінюється.)</sys:String>
-    <sys:String xml:space="preserve" x:Key="M.DeleteBtn">Видалити</sys:String>
-    <sys:String xml:space="preserve" x:Key="M.BadHex">Колір має бути у форматі #RRGGBB, наприклад #FF8800.</sys:String>
-    <sys:String xml:space="preserve" x:Key="M.MaxCustom">Можна мати максимум {0} власних кольорів (як і в оригінальній програмі).</sys:String>
-    <sys:String xml:space="preserve" x:Key="M.RemoveCustom">Видалити власний колір {0}?</sys:String>
-    <sys:String xml:space="preserve" x:Key="M.RemoveCustomUsers">&#10;Його використовують: {0} — вони отримають зелений (стандартний 1).</sys:String>
-    <sys:String xml:space="preserve" x:Key="M.RemoveCustomShift">&#10;Наступні власні кольори зсунуться на одну позицію (профілі оновляться автоматично).</sys:String>
-    <sys:String xml:space="preserve" x:Key="M.UnsavedSave">Є незбережені зміни в профілі. Зберегти?</sys:String>
-    <sys:String xml:space="preserve" x:Key="M.NameEmpty">Назва не може бути порожньою (тільки латиниця, цифри, пробіли, символи).</sys:String>
-    <sys:String xml:space="preserve" x:Key="M.NameExists">Профіль з такою назвою вже існує.</sys:String>
+    <!--  dialogs  -->
+    <sys:String x:Key="Dlg.OK" xml:space="preserve">OK</sys:String>
+    <sys:String x:Key="Dlg.Cancel" xml:space="preserve">Скасувати</sys:String>
+    <sys:String x:Key="Dlg.Yes" xml:space="preserve">Так</sys:String>
+    <sys:String x:Key="Dlg.No" xml:space="preserve">Ні</sys:String>
+    <sys:String x:Key="M.RestartFailed" xml:space="preserve">Не вдалося перезапуститись: {0}</sys:String>
+    <sys:String x:Key="M.NoProfileForSlot" xml:space="preserve">Цьому слоту ще не призначено профіль з бібліотеки.</sys:String>
+    <sys:String x:Key="M.PickProfileFirst" xml:space="preserve">Спершу вибери профіль з бібліотеки для цього слоту.</sys:String>
+    <sys:String x:Key="M.UnsavedWriteFile" xml:space="preserve">У редакторі є незбережені зміни цього профілю. Записати в геймпад ВЕРСІЮ З ФАЙЛУ (без цих змін)?</sys:String>
+    <sys:String x:Key="M.ConfirmWrite" xml:space="preserve">Записати «{0}» у слот {1}?</sys:String>
+    <sys:String x:Key="M.WriteBtn" xml:space="preserve">Записати</sys:String>
+    <sys:String x:Key="M.NoAssignments" xml:space="preserve">Жодному слоту не призначено профіль.</sys:String>
+    <sys:String x:Key="M.ConfirmWriteAll" xml:space="preserve">Записати з файлів:&#10;{0}</sys:String>
+    <sys:String x:Key="M.WriteAllLine" xml:space="preserve">•  слот {0}: {1}</sys:String>
+    <sys:String x:Key="M.WriteFailed" xml:space="preserve">Не все записалось після 3 спроб:&#10;&#10;{0}&#10;&#10;Спробуй «Перепідключити» і повторити.</sys:String>
+    <sys:String x:Key="M.WriteFailedLine" xml:space="preserve">Слот {0}: {1}</sys:String>
+    <sys:String x:Key="M.SlotNotRead" xml:space="preserve">Слот ще не прочитано (або читання не вдалося).</sys:String>
+    <sys:String x:Key="M.ReadFromSlot" xml:space="preserve">прочитано зі слоту {0} {1}</sys:String>
+    <sys:String x:Key="M.Renamed" xml:space="preserve">Ім'я геймпада змінено.</sys:String>
+    <sys:String x:Key="M.Imported" xml:space="preserve">Імпортовано: {0}&#10;Пропущено (вже є з такою назвою): {1}</sys:String>
+    <sys:String x:Key="M.ConfirmDelete" xml:space="preserve">Видалити «{0}»?</sys:String>
+    <sys:String x:Key="M.DeleteAssigned" xml:space="preserve">&#10;Він призначений слотам: {0}.</sys:String>
+    <sys:String x:Key="M.DeleteNote" xml:space="preserve">&#10;(Файл переїде в profiles\deleted, геймпад не змінюється.)</sys:String>
+    <sys:String x:Key="M.DeleteBtn" xml:space="preserve">Видалити</sys:String>
+    <sys:String x:Key="M.BadHex" xml:space="preserve">Колір має бути у форматі #RRGGBB, наприклад #FF8800.</sys:String>
+    <sys:String x:Key="M.MaxCustom" xml:space="preserve">Можна мати максимум {0} власних кольорів (як і в оригінальній програмі).</sys:String>
+    <sys:String x:Key="M.RemoveCustom" xml:space="preserve">Видалити власний колір {0}?</sys:String>
+    <sys:String x:Key="M.RemoveCustomUsers" xml:space="preserve">&#10;Його використовують: {0} — вони отримають зелений (стандартний 1).</sys:String>
+    <sys:String x:Key="M.RemoveCustomShift" xml:space="preserve">&#10;Наступні власні кольори зсунуться на одну позицію (профілі оновляться автоматично).</sys:String>
+    <sys:String x:Key="M.UnsavedSave" xml:space="preserve">Є незбережені зміни в профілі. Зберегти?</sys:String>
+    <sys:String x:Key="M.NameEmpty" xml:space="preserve">Назва не може бути порожньою (тільки латиниця, цифри, пробіли, символи).</sys:String>
+    <sys:String x:Key="M.NameExists" xml:space="preserve">Профіль з такою назвою вже існує.</sys:String>
 
-    <!-- device errors -->
-    <sys:String xml:space="preserve" x:Key="E.EmptyProfileName">порожнє ім'я профілю — не записую</sys:String>
-    <sys:String xml:space="preserve" x:Key="E.ControllerNameRule">ім'я має містити 3–24 латинських символи</sys:String>
-    <sys:String xml:space="preserve" x:Key="E.ControllerRejected">геймпад відхилив запис</sys:String>
-    <sys:String xml:space="preserve" x:Key="E.NameReadsAs">після запису ім'я читається як '{0}'</sys:String>
+    <!--  device errors  -->
+    <sys:String x:Key="E.EmptyProfileName" xml:space="preserve">порожнє ім'я профілю — не записую</sys:String>
+    <sys:String x:Key="E.ControllerNameRule" xml:space="preserve">ім'я має містити 3–24 латинських символи</sys:String>
+    <sys:String x:Key="E.ControllerRejected" xml:space="preserve">геймпад відхилив запис</sys:String>
+    <sys:String x:Key="E.NameReadsAs" xml:space="preserve">після запису ім'я читається як '{0}'</sys:String>
 
-    <!-- settings -->
-    <sys:String xml:space="preserve" x:Key="Set.Title">Налаштування</sys:String>
-    <sys:String xml:space="preserve" x:Key="Set.Language">Мова</sys:String>
-    <sys:String xml:space="preserve" x:Key="Set.System">Як у системі</sys:String>
-    <sys:String xml:space="preserve" x:Key="Set.Theme">Тема</sys:String>
-    <sys:String xml:space="preserve" x:Key="Set.ThemeLight">Світла</sys:String>
-    <sys:String xml:space="preserve" x:Key="Set.ThemeDark">Темна</sys:String>
-    <sys:String xml:space="preserve" x:Key="Set.Diagnostics">Діагностика</sys:String>
-    <sys:String xml:space="preserve" x:Key="Set.Verbose">Детальне логування (кожен виклик до геймпада)</sys:String>
-    <sys:String xml:space="preserve" x:Key="Set.VerboseHint">Корисно, щоб відловлювати помилки. Логи зберігаються в:</sys:String>
-    <sys:String xml:space="preserve" x:Key="Set.KeepLogs">Зберігати логи за</sys:String>
-    <sys:String xml:space="preserve" x:Key="Set.KeepLogsUnit">днів</sys:String>
-    <sys:String xml:space="preserve" x:Key="Set.KeepLogsHint">Щодня новий файл логу; старіші видаляються автоматично.</sys:String>
-    <sys:String xml:space="preserve" x:Key="Set.LogDaysInvalid">Зберігання логів: введи кількість днів від 1 до 365.</sys:String>
-    <sys:String xml:space="preserve" x:Key="Set.OpenLogs">Відкрити папку логів</sys:String>
-    <sys:String xml:space="preserve" x:Key="Set.Close">Закрити</sys:String>
-    <sys:String xml:space="preserve" x:Key="Set.RestartForLanguage">Мова зміниться після перезапуску. Перезапустити зараз?</sys:String>
-    <sys:String xml:space="preserve" x:Key="Set.RestartNow">Перезапустити</sys:String>
-    <sys:String xml:space="preserve" x:Key="Set.Later">Пізніше</sys:String>
-    <sys:String xml:space="preserve" x:Key="Set.DataFolder">Папка даних</sys:String>
-    <sys:String xml:space="preserve" x:Key="Set.DataFolderHint">Профілі, призначення слотів, знімки, власні кольори та логи. За замовчуванням: Документи\Wolverine Tool. При зміні дані можна перемістити (з перевіркою, потім стара копія видаляється) або скопіювати.</sys:String>
-    <sys:String xml:space="preserve" x:Key="Set.Browse">Вибрати…</sys:String>
-    <sys:String xml:space="preserve" x:Key="Set.Open">Відкрити</sys:String>
-    <sys:String xml:space="preserve" x:Key="Set.Default">За замовчуванням</sys:String>
-    <sys:String xml:space="preserve" x:Key="Set.Backup">Бекап</sys:String>
-    <sys:String xml:space="preserve" x:Key="Set.BackupFolder">Папка для бекапів (наприклад, папка Google Drive):</sys:String>
-    <sys:String xml:space="preserve" x:Key="Set.BackupNow">Створити бекап</sys:String>
-    <sys:String xml:space="preserve" x:Key="Set.Restore">Відновити з бекапу…</sys:String>
-    <sys:String xml:space="preserve" x:Key="Set.BackupDone">Бекап створено:&#10;{0}</sys:String>
-    <sys:String xml:space="preserve" x:Key="Set.BackupFailed">Не вдалося створити бекап: {0}</sys:String>
-    <sys:String xml:space="preserve" x:Key="Set.RestoreConfirm">Відновити профілі з&#10;{0}?&#10;&#10;Поточні дані спершу збережуться в «restore-safety». Застосунок перезапуститься.</sys:String>
-    <sys:String xml:space="preserve" x:Key="Set.RestoreBtn">Відновити</sys:String>
-    <sys:String xml:space="preserve" x:Key="Set.RestoreFailed">Не вдалося відновити: {0}</sys:String>
-    <sys:String xml:space="preserve" x:Key="Set.RestoreDone">Відновлено. Попередні дані збережено в:&#10;{0}&#10;&#10;Застосунок зараз перезапуститься.</sys:String>
-    <sys:String xml:space="preserve" x:Key="Set.MoveData">Зберігати дані в цій папці?&#10;{0}&#10;&#10;«Перемістити» — усе (профілі, слоти, знімки, калібрування, логи, бекапи з папки даних) копіюється, кожен файл перевіряється, і лише тоді стара копія видаляється — після перезапуску. Якщо щось не збіглося, нічого не змінюється.&#10;«Скопіювати» — дані копіюються, стара папка лишається як є.&#10;&#10;config.json завжди лишається в Документи\Wolverine Tool. Застосунок перезапуститься.</sys:String>
-    <sys:String xml:space="preserve" x:Key="Set.MoveDataBtn">Перемістити</sys:String>
-    <sys:String xml:space="preserve" x:Key="Set.DataExists">У цій папці вже є дані Wolverine Tool:&#10;{0}&#10;&#10;Перейти на неї як є (нічого не копіюючи)? Застосунок перезапуститься.</sys:String>
-    <sys:String xml:space="preserve" x:Key="Set.UseBtn">Перейти</sys:String>
-    <sys:String xml:space="preserve" x:Key="Set.BackupFileType">Бекап Wolverine Tool</sys:String>
-    <sys:String xml:space="preserve" x:Key="Set.Version">Wolverine Tool {0}</sys:String>    <sys:String xml:space="preserve" x:Key="M.InterruptedWrite">Попередній запис у геймпад обірвався ({0}) — застосунок закрився або Windows впала під час запису:&#10;{1}&#10;&#10;У цих слотах може бути записаний наполовину профіль. Записати їх з файлів ще раз?</sys:String>
-    <sys:String xml:space="preserve" x:Key="M.RewriteBtn">Записати ще раз</sys:String>
-    <sys:String xml:space="preserve" x:Key="M.WriteInProgress">Іде запис у геймпад — зачекай кілька секунд, поки він завершиться.</sys:String>
-    <sys:String xml:space="preserve" x:Key="Slots.Warn">Слоти потребують уваги: {0}</sys:String>
-    <sys:String xml:space="preserve" x:Key="Slots.WarnDiff">відрізняється від файлу</sys:String>
-    <sys:String xml:space="preserve" x:Key="Slots.WarnFailed">не прочитано</sys:String>
-    <sys:String xml:space="preserve" x:Key="Slots.WarnShow">Показати</sys:String>
-    <sys:String xml:space="preserve" x:Key="Lib.SlotBadge">слот {0}</sys:String>
-    <sys:String xml:space="preserve" x:Key="M.ProfileInOtherSlot">«{0}» вже призначено слоту {1}. Один профіль може бути лише в одному слоті — якщо потрібна копія для іншого слоту, скористайся «Дублювати» в бібліотеці.</sys:String>
-    <sys:String xml:space="preserve" x:Key="Set.AppliedLive">Мова й тема змінюються одразу; решта застосовується кнопкою «Зберегти» (або Enter у полі).</sys:String>
-    <sys:String xml:space="preserve" x:Key="Set.About">Про програму</sys:String>
-    <sys:String xml:space="preserve" x:Key="Set.AppVersionLabel">Wolverine Tool</sys:String>
-    <sys:String xml:space="preserve" x:Key="Set.ControllerLabel">Геймпад</sys:String>
-    <sys:String xml:space="preserve" x:Key="Set.FwController">Прошивка геймпада</sys:String>
-    <sys:String xml:space="preserve" x:Key="Set.FwRadio">Прошивка радіо (RF)</sys:String>
-    <sys:String xml:space="preserve" x:Key="Set.FwDongle">Прошивка донгла</sys:String>
-    <sys:String xml:space="preserve" x:Key="Set.LastSeen">востаннє {0}</sys:String>
-    <sys:String xml:space="preserve" x:Key="Set.NotSeen">ще не підключався</sys:String>
-    <sys:String xml:space="preserve" x:Key="Set.Untested">(не та, з якою перевірено)</sys:String>
-    <sys:String xml:space="preserve" x:Key="Set.TestedWith">Wolverine Tool перевірено з: геймпад {0}, радіо {1}, донгл {2}.</sys:String>
-    <sys:String xml:space="preserve" x:Key="M.FirmwareChangeLine">•  {0}: {1} → {2}</sys:String>
-    <sys:String xml:space="preserve" x:Key="M.FirmwareChanged">Прошивка геймпада змінилась з минулого підключення:&#10;{0}&#10;&#10;Wolverine Tool перевірено з: геймпад {1}, радіо {2}, донгл {3}. Оновлення прошивки може змінити те, як геймпад працює із застосунком — якщо щось виглядає не так, перевір застосунок перед записом профілів.</sys:String>
-    <sys:String xml:space="preserve" x:Key="Set.KeepBackups">Зберігати</sys:String>
-    <sys:String xml:space="preserve" x:Key="Set.KeepBackupsSuffix">бекапів — старіші видаляються після кожного нового бекапу</sys:String>
-    <sys:String xml:space="preserve" x:Key="Set.KeepAll">усі</sys:String>
-    <sys:String xml:space="preserve" x:Key="H.Calibration">Калібрування і тест</sys:String>
-    <sys:String xml:space="preserve" x:Key="Ed.TestVibration">Перевірити вібрацію</sys:String>
-    <sys:String xml:space="preserve" x:Key="Ed.TestVibrationTip">Короткий імпульс вибраної сили (налаштування слоту в геймпаді не змінюється)</sys:String>
-    <sys:String xml:space="preserve" x:Key="Ed.VibrationOff">Сила вібрації 0 (вимкнено) — нічого перевіряти.</sys:String>
-    <sys:String xml:space="preserve" x:Key="Ed.ResetDefaults">Скинути до стандартних</sys:String>
-    <sys:String xml:space="preserve" x:Key="Ed.ResetDefaultsTip">Стандартні налаштування Razer для Wolverine V3 Pro (назва зберігається)</sys:String>
-    <sys:String xml:space="preserve" x:Key="M.ResetDefaultsConfirm">Скинути всі налаштування «{0}» до стандартних Razer?&#10;&#10;Назва лишиться. У геймпад нічого не запишеться, поки не збережеш профіль і не запишеш його в слот.</sys:String>
-    <sys:String xml:space="preserve" x:Key="Cal.Title">Калібрування і тест вводу</sys:String>
-    <sys:String xml:space="preserve" x:Key="Cal.Hint">Бажано по кабелю: поклади геймпад на стіл і не чіпай інші елементи під час калібрування. Поточне калібрування зберігається перед кожною зміною, і його можна відновити.</sys:String>
-    <sys:String xml:space="preserve" x:Key="Cal.Live">Вхід наживо (як бачать ігри)</sys:String>
-    <sys:String xml:space="preserve" x:Key="Cal.LeftStick">Лівий стік</sys:String>
-    <sys:String xml:space="preserve" x:Key="Cal.RightStick">Правий стік</sys:String>
-    <sys:String xml:space="preserve" x:Key="Cal.LeftTrigger">Лівий тригер</sys:String>
-    <sys:String xml:space="preserve" x:Key="Cal.RightTrigger">Правий тригер</sys:String>
-    <sys:String xml:space="preserve" x:Key="Cal.Raw">датчик {0} / {1}</sys:String>
-    <sys:String xml:space="preserve" x:Key="Cal.RawTrig">датчик {0}</sys:String>
-    <sys:String xml:space="preserve" x:Key="Cal.ButtonsNote">M1–M6 підсвічують кнопки, на які вони перепризначені.</sys:String>
-    <sys:String xml:space="preserve" x:Key="Cal.Current">Поточне калібрування (сирі значення датчиків)</sys:String>
-    <sys:String xml:space="preserve" x:Key="Cal.RestoreFactory">Відновити оригінальне</sys:String>
-    <sys:String xml:space="preserve" x:Key="Cal.RestorePrevious">Скасувати останню зміну</sys:String>
-    <sys:String xml:space="preserve" x:Key="Cal.FactoryNote">Оригінальне = калібрування, прочитане при першому відкритті цього вікна, до будь-яких змін Wolverine Tool.</sys:String>
-    <sys:String xml:space="preserve" x:Key="Cal.Calibrate">Калібрувати</sys:String>
-    <sys:String xml:space="preserve" x:Key="Cal.WizardTitle">Калібрування: {0}</sys:String>
-    <sys:String xml:space="preserve" x:Key="Cal.DirRight">вправо</sys:String>
-    <sys:String xml:space="preserve" x:Key="Cal.DirUp">вгору</sys:String>
-    <sys:String xml:space="preserve" x:Key="Cal.DirLeft">вліво</sys:String>
-    <sys:String xml:space="preserve" x:Key="Cal.DirDown">вниз</sys:String>
-    <sys:String xml:space="preserve" x:Key="Cal.StickPush">Відведи стік до упору {0} і відпусти, щоб він сам повернувся в центр ({1}/{2})</sys:String>
-    <sys:String xml:space="preserve" x:Key="Cal.StickWait">Відпусти стік і не чіпай його…</sys:String>
-    <sys:String xml:space="preserve" x:Key="Cal.StickRotate">Тепер повільно обертай стік по зовнішньому краю — повних кіл: {0}/{1}</sys:String>
-    <sys:String xml:space="preserve" x:Key="Cal.TrigRelease">Відпусти тригер і не чіпай його…</sys:String>
-    <sys:String xml:space="preserve" x:Key="Cal.TrigPress">Натисни тригер до упору</sys:String>
-    <sys:String xml:space="preserve" x:Key="Cal.TrigHold">Тримай натиснутим до упору…</sys:String>
-    <sys:String xml:space="preserve" x:Key="Cal.TrigLetGo">Відпусти тригер</sys:String>
-    <sys:String xml:space="preserve" x:Key="Cal.Done">Готово. Виміряно: {0}. Натисни «Зберегти в геймпад», щоб застосувати.</sys:String>
-    <sys:String xml:space="preserve" x:Key="Cal.Before">Зараз у геймпаді: {0}</sys:String>
-    <sys:String xml:space="preserve" x:Key="Cal.Save">Зберегти в геймпад</sys:String>
-    <sys:String xml:space="preserve" x:Key="Cal.StartOver">Почати заново</sys:String>
-    <sys:String xml:space="preserve" x:Key="Cal.CancelWizard">Скасувати</sys:String>
-    <sys:String xml:space="preserve" x:Key="Cal.Saved">Калібрування збережено і перевірено.</sys:String>
-    <sys:String xml:space="preserve" x:Key="Cal.SaveFailed">Геймпад не підтвердив нове калібрування (зворотне читання відрізняється). Попереднє калібрування збережено — за потреби натисни «Скасувати останню зміну».</sys:String>
-    <sys:String xml:space="preserve" x:Key="Cal.ErrCenterUnstable">Центр стіка надто відрізнявся між відведеннями (стік може залипати або дрейфувати). Почни заново і щоразу відпускай стік повністю.</sys:String>
-    <sys:String xml:space="preserve" x:Key="Cal.ErrRange">Виміряний діапазон замалий або некоректний — доводь до самого краю. Почни заново.</sys:String>
-    <sys:String xml:space="preserve" x:Key="Cal.RestoreConfirm">Записати {0} калібрування назад у геймпад?&#10;&#10;{1}</sys:String>
-    <sys:String xml:space="preserve" x:Key="Cal.RestoreBtn">Відновити</sys:String>
-    <sys:String xml:space="preserve" x:Key="Cal.FactoryName">оригінальне</sys:String>
-    <sys:String xml:space="preserve" x:Key="Cal.PreviousName">попереднє</sys:String>
-    <sys:String xml:space="preserve" x:Key="Cal.NoBackup">Такої резервної копії ще немає.</sys:String>
-    <sys:String xml:space="preserve" x:Key="Cal.Restored">Калібрування відновлено і перевірено.</sys:String>
-    <sys:String xml:space="preserve" x:Key="Cal.TriggerNA">на цьому геймпаді не налаштовується</sys:String>
-    <sys:String xml:space="preserve" x:Key="Cal.TriggersNote">Тригери: Wolverine V3 Pro не дає калібрувати тригери (програма Razer для нього теж калібрує лише стіки). Хід тригера налаштовується в профілі через «Діапазон від/до» в редакторі.</sys:String>
-    <sys:String xml:space="preserve" x:Key="S.NeedFocus">Клацни по вікну, щоб продовжити</sys:String>
-    <sys:String xml:space="preserve" x:Key="S.NeedFocusDetail">Windows дозволяє спілкуватися з геймпадом лише застосунку на передньому плані — у фоні Wolverine Tool геймпад не чіпає.</sys:String>
-    <sys:String xml:space="preserve" x:Key="S.Paused">На паузі, поки вікно у фоні</sys:String>
-    <sys:String xml:space="preserve" x:Key="Set.Connection">З'єднання</sys:String>
-    <sys:String xml:space="preserve" x:Key="Set.AutoReconnect">Автоматично перепідключатися, коли з'єднання ламається (застосунок перезапускається)</sys:String>
-    <sys:String xml:space="preserve" x:Key="Set.AutoReconnectHint">За замовчуванням вимкнено: коли з'єднання ламається, застосунок лише повідомляє, а «Перепідключити» натискаєш ти, коли зручно. Для редагування профілів з'єднання не потрібне — лише для читання й запису слотів, калібрування і тестера.</sys:String>
-    <sys:String xml:space="preserve" x:Key="S.ConnProblem">Проблема з з'єднанням — натисни «Перепідключити», коли будеш готовий</sys:String>
-    <sys:String xml:space="preserve" x:Key="S.ConnProblemDetail">Причина: {0}. Запис у геймпад заблоковано до перепідключення; редагувати профілі можна далі.</sys:String>
-    <sys:String xml:space="preserve" x:Key="M.SaveBeforeReconnect">Щоб перепідключитися, Wolverine Tool перезапуститься. У «{0}» є незбережені зміни — спершу зберегти їх у файл?&#10;&#10;Якщо не зберігати, вони лишаться незбереженими змінами і повернуться після перезапуску.</sys:String>
-    <sys:String xml:space="preserve" x:Key="M.SaveAndReconnect">Зберегти й перепідключити</sys:String>
-    <sys:String xml:space="preserve" x:Key="M.ReconnectNoSave">Перепідключити без збереження</sys:String>
-    <sys:String xml:space="preserve" x:Key="Ed.ImageHint">Наведи на рядок кнопки, щоб побачити, де вона</sys:String>
-    <sys:String xml:space="preserve" x:Key="Ed.ImageEditing">Редагується {0}</sys:String>
-    <sys:String xml:space="preserve" x:Key="Opt.View">View (ліва системна кнопка)</sys:String>
-    <sys:String xml:space="preserve" x:Key="Opt.Menu">Menu (права системна кнопка)</sys:String>
-    <sys:String xml:space="preserve" x:Key="Tip.None">Кнопка нічого не робить.</sys:String>
-    <sys:String xml:space="preserve" x:Key="Tip.View">Ліва з двох маленьких кнопок посередині геймпада (два квадратики).&#10;В іграх зазвичай карта, інвентар або таблиця рахунку.</sys:String>
-    <sys:String xml:space="preserve" x:Key="Tip.Menu">Права з двох маленьких кнопок посередині геймпада (три риски).&#10;В іграх зазвичай пауза / меню гри.</sys:String>
-    <sys:String xml:space="preserve" x:Key="Tip.L3">Натискання лівого стіка (клік).</sys:String>
-    <sys:String xml:space="preserve" x:Key="Tip.R3">Натискання правого стіка (клік).</sys:String>
-    <sys:String xml:space="preserve" x:Key="Tip.ClutchL">«Зчеплення» чутливості: поки тримаєш кнопку, лівий стік стає повільнішим і точнішим.&#10;Наскільки повільнішим — «Clutch чутливість, лівий стік» під списком.</sys:String>
-    <sys:String xml:space="preserve" x:Key="Tip.ClutchR">«Зчеплення» чутливості: поки тримаєш кнопку, правий стік стає повільнішим і точнішим (наприклад, для прицілювання снайперкою).&#10;Наскільки повільнішим — «Clutch чутливість, правий стік» під списком.</sys:String>
-    <sys:String xml:space="preserve" x:Key="Tip.ClutchDual">«Зчеплення» чутливості для обох стіків одразу, поки тримаєш кнопку.&#10;Кожен стік використовує своє значення «Clutch чутливість» під списком.</sys:String>
-    <sys:String xml:space="preserve" x:Key="Tip.Volume">Змінює гучність навушників, підключених до 3,5-мм гнізда геймпада.</sys:String>
-    <sys:String xml:space="preserve" x:Key="Tip.A">Нижня кнопка (зелена). В іграх зазвичай стрибок / підтвердити.</sys:String>
-    <sys:String xml:space="preserve" x:Key="Tip.B">Права кнопка (червона). В іграх зазвичай назад / скасувати, присісти або ухил.</sys:String>
-    <sys:String xml:space="preserve" x:Key="Tip.X">Ліва кнопка (синя). В іграх зазвичай перезарядка / взаємодія.</sys:String>
-    <sys:String xml:space="preserve" x:Key="Tip.Y">Верхня кнопка (жовта). В іграх зазвичай зміна зброї / особлива дія.</sys:String>
-    <sys:String xml:space="preserve" x:Key="Tip.LB">Лівий бампер — кнопка над лівим тригером.</sys:String>
-    <sys:String xml:space="preserve" x:Key="Tip.RB">Правий бампер — кнопка над правим тригером.</sys:String>
-    <sys:String xml:space="preserve" x:Key="Tip.LT">Лівий тригер. На додатковій кнопці працює як повне натискання (зазвичай прицілювання).</sys:String>
-    <sys:String xml:space="preserve" x:Key="Tip.RT">Правий тригер. На додатковій кнопці працює як повне натискання (зазвичай постріл / газ).</sys:String>
-    <sys:String xml:space="preserve" x:Key="Tip.Dpad">Напрямок хрестовини (D-pad, хрестик зліва).</sys:String>
-    <sys:String xml:space="preserve" x:Key="Set.Save">Зберегти</sys:String>
-    <sys:String xml:space="preserve" x:Key="Set.DontSave">Не зберігати</sys:String>
-    <sys:String xml:space="preserve" x:Key="Set.Unsaved">Є незбережені зміни</sys:String>
-    <sys:String xml:space="preserve" x:Key="Set.SaveChangesQ">Зберегти змінені налаштування?</sys:String>
-    <sys:String xml:space="preserve" x:Key="Set.KeepBackupsUnit">останніх бекапів</sys:String>
-    <sys:String xml:space="preserve" x:Key="Set.KeepBackupsHint">0 = зберігати всі. Старіші видаляються після кожного нового бекапу.</sys:String>
-    <sys:String xml:space="preserve" x:Key="Set.AutoBackup">Автоматично робити бекап під час запуску</sys:String>
-    <sys:String xml:space="preserve" x:Key="Set.AutoBackupEvery">якщо з останнього бекапу минуло щонайменше</sys:String>
-    <sys:String xml:space="preserve" x:Key="Set.AutoBackupDays">днів</sys:String>
-    <sys:String xml:space="preserve" x:Key="Set.AutoBackupHint">Те саме, що «Створити бекап», але лише якщо з минулого бекапу справді змінилися профілі, призначення слотів, кольори чи калібрування — незмінені дані повторно не бекапляться, тож старі бекапи не витісняються просто так.</sys:String>
-    <sys:String xml:space="preserve" x:Key="Set.LastBackup">Останній бекап: {0}</sys:String>
-    <sys:String xml:space="preserve" x:Key="Set.LastBackupNever">Останній бекап: ще не було</sys:String>
-    <sys:String xml:space="preserve" x:Key="Set.KeepInvalid">Кількість бекапів: введи ціле число від 0 до 9999 (0 = зберігати всі).</sys:String>
-    <sys:String xml:space="preserve" x:Key="Set.DaysInvalid">Інтервал автобекапу: введи кількість днів від 1 до 365.</sys:String>
-    <sys:String xml:space="preserve" x:Key="Set.PathInvalid">Введи повний шлях до папки, наприклад D:\Backups\Wolverine Tool.</sys:String>
-    <sys:String xml:space="preserve" x:Key="Set.CreateFolder">Такої папки немає:&#10;{0}&#10;&#10;Створити її?</sys:String>
-    <sys:String xml:space="preserve" x:Key="Set.CreateFolderBtn">Створити</sys:String>
-    <sys:String xml:space="preserve" x:Key="Set.CreateFolderFailed">Не вдалося створити папку: {0}</sys:String>
-    <sys:String xml:space="preserve" x:Key="Set.NewerAvailable">(у Razer є {0})</sys:String>
-    <sys:String xml:space="preserve" x:Key="Set.LatestFromRazer">Перевірка оновлень Razer</sys:String>
-    <sys:String xml:space="preserve" x:Key="Set.LatestFromRazerValue">{0}</sys:String>
-    <sys:String xml:space="preserve" x:Key="S.Absent">Геймпад не підключено</sys:String>
-    <sys:String xml:space="preserve" x:Key="S.AbsentDetail">Windows не бачить геймпад. Увімкни його (кнопка Xbox) або підключи кабель / донгл — застосунок підхопить його сам.</sys:String>
-    <sys:String xml:space="preserve" x:Key="L.AutoBackupDone">Автоматичний бекап збережено: {0}</sys:String>
-    <sys:String xml:space="preserve" x:Key="H.FwUpdate">● Доступне оновлення прошивки</sys:String>
-    <sys:String xml:space="preserve" x:Key="H.GetUpdater">Сторінка завантаження</sys:String>
-    <sys:String xml:space="preserve" x:Key="H.GetUpdaterTip">Відкриває сторінку підтримки Razer з офіційним оновлювачем прошивки для Wolverine V3 Pro. Перед оновленням закрий Wolverine Tool.</sys:String>
-    <sys:String xml:space="preserve" x:Key="Set.IsLatest">найновіша</sys:String>
-    <sys:String xml:space="preserve" x:Key="S.Off">Геймпад вимкнений</sys:String>
-    <sys:String xml:space="preserve" x:Key="S.OffDetail">Кабель / донгл підключено, але геймпад не відповідає. Натисни кнопку Xbox (потримай, доки геймпад повністю прокинеться) — застосунок підхопить його сам.</sys:String>
-    <sys:String xml:space="preserve" x:Key="Set.CopyDataBtn">Скопіювати</sys:String>
-    <sys:String xml:space="preserve" x:Key="Set.MoveInside">Нова папка не може бути всередині поточної папки даних (або тією самою).</sys:String>
-    <sys:String xml:space="preserve" x:Key="Set.MoveFailed">Переміщення скасовано — копію не вдалося перевірити, нічого не змінено:&#10;{0}</sys:String>
-    <sys:String xml:space="preserve" x:Key="Lib.SearchHint">Пошук (Ctrl+F)</sys:String>
-    <sys:String xml:space="preserve" x:Key="Lib.SearchClear">Очистити (Esc)</sys:String>
-    <sys:String xml:space="preserve" x:Key="Lib.SearchCount">{0} з {1}</sys:String>
-    <sys:String xml:space="preserve" x:Key="Lib.NoResults">Жоден профіль не відповідає пошуку.</sys:String>
+    <!--  settings  -->
+    <sys:String x:Key="Set.Title" xml:space="preserve">Налаштування</sys:String>
+    <sys:String x:Key="Set.Language" xml:space="preserve">Мова</sys:String>
+    <sys:String x:Key="Set.System" xml:space="preserve">Як у системі</sys:String>
+    <sys:String x:Key="Set.Theme" xml:space="preserve">Тема</sys:String>
+    <sys:String x:Key="Set.ThemeLight" xml:space="preserve">Світла</sys:String>
+    <sys:String x:Key="Set.ThemeDark" xml:space="preserve">Темна</sys:String>
+    <sys:String x:Key="Set.Diagnostics" xml:space="preserve">Діагностика</sys:String>
+    <sys:String x:Key="Set.Verbose" xml:space="preserve">Детальне логування (кожен виклик до геймпада)</sys:String>
+    <sys:String x:Key="Set.VerboseHint" xml:space="preserve">Корисно, щоб відловлювати помилки. Логи зберігаються в:</sys:String>
+    <sys:String x:Key="Set.KeepLogs" xml:space="preserve">Зберігати логи за</sys:String>
+    <sys:String x:Key="Set.KeepLogsUnit" xml:space="preserve">днів</sys:String>
+    <sys:String x:Key="Set.KeepLogsHint" xml:space="preserve">Щодня новий файл логу; старіші видаляються автоматично.</sys:String>
+    <sys:String x:Key="Set.LogDaysInvalid" xml:space="preserve">Зберігання логів: введи кількість днів від 1 до 365.</sys:String>
+    <sys:String x:Key="Set.OpenLogs" xml:space="preserve">Відкрити папку логів</sys:String>
+    <sys:String x:Key="Set.Close" xml:space="preserve">Закрити</sys:String>
+    <sys:String x:Key="Set.RestartForLanguage" xml:space="preserve">Мова зміниться після перезапуску. Перезапустити зараз?</sys:String>
+    <sys:String x:Key="Set.RestartNow" xml:space="preserve">Перезапустити</sys:String>
+    <sys:String x:Key="Set.Later" xml:space="preserve">Пізніше</sys:String>
+    <sys:String x:Key="Set.DataFolder" xml:space="preserve">Папка даних</sys:String>
+    <sys:String x:Key="Set.DataFolderHint" xml:space="preserve">Профілі, призначення слотів, знімки, власні кольори та логи. За замовчуванням: Документи\Wolverine Tool. При зміні дані можна перемістити (з перевіркою, потім стара копія видаляється) або скопіювати.</sys:String>
+    <sys:String x:Key="Set.Browse" xml:space="preserve">Вибрати…</sys:String>
+    <sys:String x:Key="Set.Open" xml:space="preserve">Відкрити</sys:String>
+    <sys:String x:Key="Set.Default" xml:space="preserve">За замовчуванням</sys:String>
+    <sys:String x:Key="Set.Backup" xml:space="preserve">Бекап</sys:String>
+    <sys:String x:Key="Set.BackupFolder" xml:space="preserve">Папка для бекапів (наприклад, папка Google Drive):</sys:String>
+    <sys:String x:Key="Set.BackupNow" xml:space="preserve">Створити бекап</sys:String>
+    <sys:String x:Key="Set.Restore" xml:space="preserve">Відновити з бекапу…</sys:String>
+    <sys:String x:Key="Set.BackupDone" xml:space="preserve">Бекап створено:&#10;{0}</sys:String>
+    <sys:String x:Key="Set.BackupFailed" xml:space="preserve">Не вдалося створити бекап: {0}</sys:String>
+    <sys:String x:Key="Set.RestoreConfirm" xml:space="preserve">Відновити профілі з&#10;{0}?&#10;&#10;Поточні дані спершу збережуться в «restore-safety». Застосунок перезапуститься.</sys:String>
+    <sys:String x:Key="Set.RestoreBtn" xml:space="preserve">Відновити</sys:String>
+    <sys:String x:Key="Set.RestoreFailed" xml:space="preserve">Не вдалося відновити: {0}</sys:String>
+    <sys:String x:Key="Set.RestoreDone" xml:space="preserve">Відновлено. Попередні дані збережено в:&#10;{0}&#10;&#10;Застосунок зараз перезапуститься.</sys:String>
+    <sys:String x:Key="Set.MoveData" xml:space="preserve">Зберігати дані в цій папці?&#10;{0}&#10;&#10;«Перемістити» — усе (профілі, слоти, знімки, калібрування, логи, бекапи з папки даних) копіюється, кожен файл перевіряється, і лише тоді стара копія видаляється — після перезапуску. Якщо щось не збіглося, нічого не змінюється.&#10;«Скопіювати» — дані копіюються, стара папка лишається як є.&#10;&#10;config.json завжди лишається в Документи\Wolverine Tool. Застосунок перезапуститься.</sys:String>
+    <sys:String x:Key="Set.MoveDataBtn" xml:space="preserve">Перемістити</sys:String>
+    <sys:String x:Key="Set.DataExists" xml:space="preserve">У цій папці вже є дані Wolverine Tool:&#10;{0}&#10;&#10;Перейти на неї як є (нічого не копіюючи)? Застосунок перезапуститься.</sys:String>
+    <sys:String x:Key="Set.UseBtn" xml:space="preserve">Перейти</sys:String>
+    <sys:String x:Key="Set.BackupFileType" xml:space="preserve">Бекап Wolverine Tool</sys:String>
+    <sys:String x:Key="Set.Version" xml:space="preserve">Wolverine Tool {0}</sys:String>
+    <sys:String x:Key="M.InterruptedWrite" xml:space="preserve">Попередній запис у геймпад обірвався ({0}) — застосунок закрився або Windows впала під час запису:&#10;{1}&#10;&#10;У цих слотах може бути записаний наполовину профіль. Записати їх з файлів ще раз?</sys:String>
+    <sys:String x:Key="M.RewriteBtn" xml:space="preserve">Записати ще раз</sys:String>
+    <sys:String x:Key="M.WriteInProgress" xml:space="preserve">Іде запис у геймпад — зачекай кілька секунд, поки він завершиться.</sys:String>
+    <sys:String x:Key="Slots.Warn" xml:space="preserve">Слоти потребують уваги: {0}</sys:String>
+    <sys:String x:Key="Slots.WarnDiff" xml:space="preserve">відрізняється від файлу</sys:String>
+    <sys:String x:Key="Slots.WarnFailed" xml:space="preserve">не прочитано</sys:String>
+    <sys:String x:Key="Slots.WarnShow" xml:space="preserve">Показати</sys:String>
+    <sys:String x:Key="Lib.SlotBadge" xml:space="preserve">слот {0}</sys:String>
+    <sys:String x:Key="M.ProfileInOtherSlot" xml:space="preserve">«{0}» вже призначено слоту {1}. Один профіль може бути лише в одному слоті — якщо потрібна копія для іншого слоту, скористайся «Дублювати» в бібліотеці.</sys:String>
+    <sys:String x:Key="Set.AppliedLive" xml:space="preserve">Мова й тема змінюються одразу; решта застосовується кнопкою «Зберегти» (або Enter у полі).</sys:String>
+    <sys:String x:Key="Set.About" xml:space="preserve">Про програму</sys:String>
+    <sys:String x:Key="Set.AppVersionLabel" xml:space="preserve">Wolverine Tool</sys:String>
+    <sys:String x:Key="Set.ControllerLabel" xml:space="preserve">Геймпад</sys:String>
+    <sys:String x:Key="Set.FwController" xml:space="preserve">Прошивка геймпада</sys:String>
+    <sys:String x:Key="Set.FwRadio" xml:space="preserve">Прошивка радіо (RF)</sys:String>
+    <sys:String x:Key="Set.FwDongle" xml:space="preserve">Прошивка донгла</sys:String>
+    <sys:String x:Key="Set.LastSeen" xml:space="preserve">востаннє {0}</sys:String>
+    <sys:String x:Key="Set.NotSeen" xml:space="preserve">ще не підключався</sys:String>
+    <sys:String x:Key="Set.Untested" xml:space="preserve">(не та, з якою перевірено)</sys:String>
+    <sys:String x:Key="Set.TestedWith" xml:space="preserve">Wolverine Tool перевірено з: геймпад {0}, радіо {1}, донгл {2}.</sys:String>
+    <sys:String x:Key="M.FirmwareChangeLine" xml:space="preserve">•  {0}: {1} → {2}</sys:String>
+    <sys:String x:Key="M.FirmwareChanged" xml:space="preserve">Прошивка геймпада змінилась з минулого підключення:&#10;{0}&#10;&#10;Wolverine Tool перевірено з: геймпад {1}, радіо {2}, донгл {3}. Оновлення прошивки може змінити те, як геймпад працює із застосунком — якщо щось виглядає не так, перевір застосунок перед записом профілів.</sys:String>
+    <sys:String x:Key="Set.KeepBackups" xml:space="preserve">Зберігати</sys:String>
+    <sys:String x:Key="Set.KeepBackupsSuffix" xml:space="preserve">бекапів — старіші видаляються після кожного нового бекапу</sys:String>
+    <sys:String x:Key="Set.KeepAll" xml:space="preserve">усі</sys:String>
+    <sys:String x:Key="H.Calibration" xml:space="preserve">Калібрування і тест</sys:String>
+    <sys:String x:Key="Ed.TestVibration" xml:space="preserve">Перевірити вібрацію</sys:String>
+    <sys:String x:Key="Ed.TestVibrationTip" xml:space="preserve">Короткий імпульс вибраної сили (налаштування слоту в геймпаді не змінюється)</sys:String>
+    <sys:String x:Key="Ed.VibrationOff" xml:space="preserve">Сила вібрації 0 (вимкнено) — нічого перевіряти.</sys:String>
+    <sys:String x:Key="Ed.ResetDefaults" xml:space="preserve">Скинути до стандартних</sys:String>
+    <sys:String x:Key="Ed.ResetDefaultsTip" xml:space="preserve">Стандартні налаштування Razer для Wolverine V3 Pro (назва зберігається)</sys:String>
+    <sys:String x:Key="M.ResetDefaultsConfirm" xml:space="preserve">Скинути всі налаштування «{0}» до стандартних Razer?&#10;&#10;Назва лишиться. У геймпад нічого не запишеться, поки не збережеш профіль і не запишеш його в слот.</sys:String>
+    <sys:String x:Key="Cal.Title" xml:space="preserve">Калібрування і тест вводу</sys:String>
+    <sys:String x:Key="Cal.Hint" xml:space="preserve">Бажано по кабелю: поклади геймпад на стіл і не чіпай інші елементи під час калібрування. Поточне калібрування зберігається перед кожною зміною, і його можна відновити.</sys:String>
+    <sys:String x:Key="Cal.Live" xml:space="preserve">Вхід наживо (як бачать ігри)</sys:String>
+    <sys:String x:Key="Cal.LeftStick" xml:space="preserve">Лівий стік</sys:String>
+    <sys:String x:Key="Cal.RightStick" xml:space="preserve">Правий стік</sys:String>
+    <sys:String x:Key="Cal.LeftTrigger" xml:space="preserve">Лівий тригер</sys:String>
+    <sys:String x:Key="Cal.RightTrigger" xml:space="preserve">Правий тригер</sys:String>
+    <sys:String x:Key="Cal.Raw" xml:space="preserve">датчик {0} / {1}</sys:String>
+    <sys:String x:Key="Cal.RawTrig" xml:space="preserve">датчик {0}</sys:String>
+    <sys:String x:Key="Cal.ButtonsNote" xml:space="preserve">M1–M6 підсвічують кнопки, на які вони перепризначені.</sys:String>
+    <sys:String x:Key="Cal.Current" xml:space="preserve">Поточне калібрування (сирі значення датчиків)</sys:String>
+    <sys:String x:Key="Cal.RestoreFactory" xml:space="preserve">Відновити оригінальне</sys:String>
+    <sys:String x:Key="Cal.RestorePrevious" xml:space="preserve">Скасувати останню зміну</sys:String>
+    <sys:String x:Key="Cal.FactoryNote" xml:space="preserve">Оригінальне = калібрування, прочитане при першому відкритті цього вікна, до будь-яких змін Wolverine Tool.</sys:String>
+    <sys:String x:Key="Cal.Calibrate" xml:space="preserve">Калібрувати</sys:String>
+    <sys:String x:Key="Cal.WizardTitle" xml:space="preserve">Калібрування: {0}</sys:String>
+    <sys:String x:Key="Cal.DirRight" xml:space="preserve">вправо</sys:String>
+    <sys:String x:Key="Cal.DirUp" xml:space="preserve">вгору</sys:String>
+    <sys:String x:Key="Cal.DirLeft" xml:space="preserve">вліво</sys:String>
+    <sys:String x:Key="Cal.DirDown" xml:space="preserve">вниз</sys:String>
+    <sys:String x:Key="Cal.StickPush" xml:space="preserve">Відведи стік до упору {0} і відпусти, щоб він сам повернувся в центр ({1}/{2})</sys:String>
+    <sys:String x:Key="Cal.StickWait" xml:space="preserve">Відпусти стік і не чіпай його…</sys:String>
+    <sys:String x:Key="Cal.StickRotate" xml:space="preserve">Тепер повільно обертай стік по зовнішньому краю — повних кіл: {0}/{1}</sys:String>
+    <sys:String x:Key="Cal.TrigRelease" xml:space="preserve">Відпусти тригер і не чіпай його…</sys:String>
+    <sys:String x:Key="Cal.TrigPress" xml:space="preserve">Натисни тригер до упору</sys:String>
+    <sys:String x:Key="Cal.TrigHold" xml:space="preserve">Тримай натиснутим до упору…</sys:String>
+    <sys:String x:Key="Cal.TrigLetGo" xml:space="preserve">Відпусти тригер</sys:String>
+    <sys:String x:Key="Cal.Done" xml:space="preserve">Готово. Виміряно: {0}. Натисни «Зберегти в геймпад», щоб застосувати.</sys:String>
+    <sys:String x:Key="Cal.Before" xml:space="preserve">Зараз у геймпаді: {0}</sys:String>
+    <sys:String x:Key="Cal.Save" xml:space="preserve">Зберегти в геймпад</sys:String>
+    <sys:String x:Key="Cal.StartOver" xml:space="preserve">Почати заново</sys:String>
+    <sys:String x:Key="Cal.CancelWizard" xml:space="preserve">Скасувати</sys:String>
+    <sys:String x:Key="Cal.Saved" xml:space="preserve">Калібрування збережено і перевірено.</sys:String>
+    <sys:String x:Key="Cal.SaveFailed" xml:space="preserve">Геймпад не підтвердив нове калібрування (зворотне читання відрізняється). Попереднє калібрування збережено — за потреби натисни «Скасувати останню зміну».</sys:String>
+    <sys:String x:Key="Cal.ErrCenterUnstable" xml:space="preserve">Центр стіка надто відрізнявся між відведеннями (стік може залипати або дрейфувати). Почни заново і щоразу відпускай стік повністю.</sys:String>
+    <sys:String x:Key="Cal.ErrRange" xml:space="preserve">Виміряний діапазон замалий або некоректний — доводь до самого краю. Почни заново.</sys:String>
+    <sys:String x:Key="Cal.RestoreConfirm" xml:space="preserve">Записати {0} калібрування назад у геймпад?&#10;&#10;{1}</sys:String>
+    <sys:String x:Key="Cal.RestoreBtn" xml:space="preserve">Відновити</sys:String>
+    <sys:String x:Key="Cal.FactoryName" xml:space="preserve">оригінальне</sys:String>
+    <sys:String x:Key="Cal.PreviousName" xml:space="preserve">попереднє</sys:String>
+    <sys:String x:Key="Cal.NoBackup" xml:space="preserve">Такої резервної копії ще немає.</sys:String>
+    <sys:String x:Key="Cal.Restored" xml:space="preserve">Калібрування відновлено і перевірено.</sys:String>
+    <sys:String x:Key="Cal.TriggerNA" xml:space="preserve">на цьому геймпаді не налаштовується</sys:String>
+    <sys:String x:Key="Cal.TriggersNote" xml:space="preserve">Тригери: Wolverine V3 Pro не дає калібрувати тригери (програма Razer для нього теж калібрує лише стіки). Хід тригера налаштовується в профілі через «Діапазон від/до» в редакторі.</sys:String>
+    <sys:String x:Key="S.NeedFocus" xml:space="preserve">Клацни по вікну, щоб продовжити</sys:String>
+    <sys:String x:Key="S.NeedFocusDetail" xml:space="preserve">Windows дозволяє спілкуватися з геймпадом лише застосунку на передньому плані — у фоні Wolverine Tool геймпад не чіпає.</sys:String>
+    <sys:String x:Key="S.Paused" xml:space="preserve">На паузі, поки вікно у фоні</sys:String>
+    <sys:String x:Key="Set.Connection" xml:space="preserve">З'єднання</sys:String>
+    <sys:String x:Key="Set.AutoReconnect" xml:space="preserve">Автоматично перепідключатися, коли з'єднання ламається (застосунок перезапускається)</sys:String>
+    <sys:String x:Key="Set.AutoReconnectHint" xml:space="preserve">За замовчуванням вимкнено: коли з'єднання ламається, застосунок лише повідомляє, а «Перепідключити» натискаєш ти, коли зручно. Для редагування профілів з'єднання не потрібне — лише для читання й запису слотів, калібрування і тестера.</sys:String>
+    <sys:String x:Key="S.ConnProblem" xml:space="preserve">Проблема з з'єднанням — натисни «Перепідключити», коли будеш готовий</sys:String>
+    <sys:String x:Key="S.ConnProblemDetail" xml:space="preserve">Причина: {0}. Запис у геймпад заблоковано до перепідключення; редагувати профілі можна далі.</sys:String>
+    <sys:String x:Key="M.SaveBeforeReconnect" xml:space="preserve">Щоб перепідключитися, Wolverine Tool перезапуститься. У «{0}» є незбережені зміни — спершу зберегти їх у файл?&#10;&#10;Якщо не зберігати, вони лишаться незбереженими змінами і повернуться після перезапуску.</sys:String>
+    <sys:String x:Key="M.SaveAndReconnect" xml:space="preserve">Зберегти й перепідключити</sys:String>
+    <sys:String x:Key="M.ReconnectNoSave" xml:space="preserve">Перепідключити без збереження</sys:String>
+    <sys:String x:Key="Ed.ImageHint" xml:space="preserve">Наведи на рядок кнопки, щоб побачити, де вона</sys:String>
+    <sys:String x:Key="Ed.ImageEditing" xml:space="preserve">Редагується {0}</sys:String>
+    <sys:String x:Key="Opt.View" xml:space="preserve">View (ліва системна кнопка)</sys:String>
+    <sys:String x:Key="Opt.Menu" xml:space="preserve">Menu (права системна кнопка)</sys:String>
+    <sys:String x:Key="Tip.None" xml:space="preserve">Кнопка нічого не робить.</sys:String>
+    <sys:String x:Key="Tip.View" xml:space="preserve">Ліва з двох маленьких кнопок посередині геймпада (два квадратики).&#10;В іграх зазвичай карта, інвентар або таблиця рахунку.</sys:String>
+    <sys:String x:Key="Tip.Menu" xml:space="preserve">Права з двох маленьких кнопок посередині геймпада (три риски).&#10;В іграх зазвичай пауза / меню гри.</sys:String>
+    <sys:String x:Key="Tip.L3" xml:space="preserve">Натискання лівого стіка (клік).</sys:String>
+    <sys:String x:Key="Tip.R3" xml:space="preserve">Натискання правого стіка (клік).</sys:String>
+    <sys:String x:Key="Tip.ClutchL" xml:space="preserve">«Зчеплення» чутливості: поки тримаєш кнопку, лівий стік стає повільнішим і точнішим.&#10;Наскільки повільнішим — «Clutch чутливість, лівий стік» під списком.</sys:String>
+    <sys:String x:Key="Tip.ClutchR" xml:space="preserve">«Зчеплення» чутливості: поки тримаєш кнопку, правий стік стає повільнішим і точнішим (наприклад, для прицілювання снайперкою).&#10;Наскільки повільнішим — «Clutch чутливість, правий стік» під списком.</sys:String>
+    <sys:String x:Key="Tip.ClutchDual" xml:space="preserve">«Зчеплення» чутливості для обох стіків одразу, поки тримаєш кнопку.&#10;Кожен стік використовує своє значення «Clutch чутливість» під списком.</sys:String>
+    <sys:String x:Key="Tip.Volume" xml:space="preserve">Змінює гучність навушників, підключених до 3,5-мм гнізда геймпада.</sys:String>
+    <sys:String x:Key="Tip.A" xml:space="preserve">Нижня кнопка (зелена). В іграх зазвичай стрибок / підтвердити.</sys:String>
+    <sys:String x:Key="Tip.B" xml:space="preserve">Права кнопка (червона). В іграх зазвичай назад / скасувати, присісти або ухил.</sys:String>
+    <sys:String x:Key="Tip.X" xml:space="preserve">Ліва кнопка (синя). В іграх зазвичай перезарядка / взаємодія.</sys:String>
+    <sys:String x:Key="Tip.Y" xml:space="preserve">Верхня кнопка (жовта). В іграх зазвичай зміна зброї / особлива дія.</sys:String>
+    <sys:String x:Key="Tip.LB" xml:space="preserve">Лівий бампер — кнопка над лівим тригером.</sys:String>
+    <sys:String x:Key="Tip.RB" xml:space="preserve">Правий бампер — кнопка над правим тригером.</sys:String>
+    <sys:String x:Key="Tip.LT" xml:space="preserve">Лівий тригер. На додатковій кнопці працює як повне натискання (зазвичай прицілювання).</sys:String>
+    <sys:String x:Key="Tip.RT" xml:space="preserve">Правий тригер. На додатковій кнопці працює як повне натискання (зазвичай постріл / газ).</sys:String>
+    <sys:String x:Key="Tip.Dpad" xml:space="preserve">Напрямок хрестовини (D-pad, хрестик зліва).</sys:String>
+    <sys:String x:Key="Set.Save" xml:space="preserve">Зберегти</sys:String>
+    <sys:String x:Key="Set.DontSave" xml:space="preserve">Не зберігати</sys:String>
+    <sys:String x:Key="Set.Unsaved" xml:space="preserve">Є незбережені зміни</sys:String>
+    <sys:String x:Key="Set.SaveChangesQ" xml:space="preserve">Зберегти змінені налаштування?</sys:String>
+    <sys:String x:Key="Set.KeepBackupsUnit" xml:space="preserve">останніх бекапів</sys:String>
+    <sys:String x:Key="Set.KeepBackupsHint" xml:space="preserve">0 = зберігати всі. Старіші видаляються після кожного нового бекапу.</sys:String>
+    <sys:String x:Key="Set.AutoBackup" xml:space="preserve">Автоматично робити бекап під час запуску</sys:String>
+    <sys:String x:Key="Set.AutoBackupEvery" xml:space="preserve">якщо з останнього бекапу минуло щонайменше</sys:String>
+    <sys:String x:Key="Set.AutoBackupDays" xml:space="preserve">днів</sys:String>
+    <sys:String x:Key="Set.AutoBackupHint" xml:space="preserve">Те саме, що «Створити бекап», але лише якщо з минулого бекапу справді змінилися профілі, призначення слотів, кольори чи калібрування — незмінені дані повторно не бекапляться, тож старі бекапи не витісняються просто так.</sys:String>
+    <sys:String x:Key="Set.LastBackup" xml:space="preserve">Останній бекап: {0}</sys:String>
+    <sys:String x:Key="Set.LastBackupNever" xml:space="preserve">Останній бекап: ще не було</sys:String>
+    <sys:String x:Key="Set.KeepInvalid" xml:space="preserve">Кількість бекапів: введи ціле число від 0 до 9999 (0 = зберігати всі).</sys:String>
+    <sys:String x:Key="Set.DaysInvalid" xml:space="preserve">Інтервал автобекапу: введи кількість днів від 1 до 365.</sys:String>
+    <sys:String x:Key="Set.PathInvalid" xml:space="preserve">Введи повний шлях до папки, наприклад D:\Backups\Wolverine Tool.</sys:String>
+    <sys:String x:Key="Set.CreateFolder" xml:space="preserve">Такої папки немає:&#10;{0}&#10;&#10;Створити її?</sys:String>
+    <sys:String x:Key="Set.CreateFolderBtn" xml:space="preserve">Створити</sys:String>
+    <sys:String x:Key="Set.CreateFolderFailed" xml:space="preserve">Не вдалося створити папку: {0}</sys:String>
+    <sys:String x:Key="Set.NewerAvailable" xml:space="preserve">(у Razer є {0})</sys:String>
+    <sys:String x:Key="Set.LatestFromRazer" xml:space="preserve">Перевірка оновлень Razer</sys:String>
+    <sys:String x:Key="Set.LatestFromRazerValue" xml:space="preserve">{0}</sys:String>
+    <sys:String x:Key="S.Absent" xml:space="preserve">Геймпад не підключено</sys:String>
+    <sys:String x:Key="S.AbsentDetail" xml:space="preserve">Windows не бачить геймпад. Увімкни його (кнопка Xbox) або підключи кабель / донгл — застосунок підхопить його сам.</sys:String>
+    <sys:String x:Key="L.AutoBackupDone" xml:space="preserve">Автоматичний бекап збережено: {0}</sys:String>
+    <sys:String x:Key="H.FwUpdate" xml:space="preserve">● Доступне оновлення прошивки</sys:String>
+    <sys:String x:Key="H.GetUpdater" xml:space="preserve">Сторінка завантаження</sys:String>
+    <sys:String x:Key="H.GetUpdaterTip" xml:space="preserve">Відкриває сторінку підтримки Razer з офіційним оновлювачем прошивки для Wolverine V3 Pro. Перед оновленням закрий Wolverine Tool.</sys:String>
+    <sys:String x:Key="Set.IsLatest" xml:space="preserve">найновіша</sys:String>
+    <sys:String x:Key="S.Off" xml:space="preserve">Геймпад вимкнений</sys:String>
+    <sys:String x:Key="S.OffDetail" xml:space="preserve">Кабель / донгл підключено, але геймпад не відповідає. Натисни кнопку Xbox (потримай, доки геймпад повністю прокинеться) — застосунок підхопить його сам.</sys:String>
+    <sys:String x:Key="Set.CopyDataBtn" xml:space="preserve">Скопіювати</sys:String>
+    <sys:String x:Key="Set.MoveInside" xml:space="preserve">Нова папка не може бути всередині поточної папки даних (або тією самою).</sys:String>
+    <sys:String x:Key="Set.MoveFailed" xml:space="preserve">Переміщення скасовано — копію не вдалося перевірити, нічого не змінено:&#10;{0}</sys:String>
+    <sys:String x:Key="Lib.SearchHint" xml:space="preserve">Пошук (Ctrl+F)</sys:String>
+    <sys:String x:Key="Lib.SearchClear" xml:space="preserve">Очистити (Esc)</sys:String>
+    <sys:String x:Key="Lib.SearchCount" xml:space="preserve">{0} з {1}</sys:String>
+    <sys:String x:Key="Lib.NoResults" xml:space="preserve">Жоден профіль не відповідає пошуку.</sys:String>
 </ResourceDictionary>

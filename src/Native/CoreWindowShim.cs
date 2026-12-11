@@ -1,58 +1,77 @@
 using System.Runtime.InteropServices;
 
-namespace WolverineTool.Native;
+using WolverineTool.Interfaces;
 
-/// <summary>
-/// Gives the current (UI) thread a CoreWindow by initializing UWP XAML Islands
-/// (Windows.UI.Xaml.Hosting.WindowsXamlManager.InitializeForCurrentThread).
-/// Done through raw WinRT activation so we don't need the UWP XAML projection.
-/// </summary>
-internal static class CoreWindowShim
+namespace WolverineTool.Native
 {
-    private static object? _keepAlive;
-
-    [DllImport("combase.dll", PreserveSig = true)]
-    private static extern int WindowsCreateString([MarshalAs(UnmanagedType.LPWStr)] string src, int len, out IntPtr hstring);
-
-    [DllImport("combase.dll", PreserveSig = true)]
-    private static extern int WindowsDeleteString(IntPtr hstring);
-
-    [DllImport("combase.dll", PreserveSig = true)]
-    private static extern int RoGetActivationFactory(IntPtr classId, ref Guid iid, out IntPtr factory);
-
-    [DllImport("user32.dll")]
-    private static extern IntPtr GetForegroundWindow();
-
-    // IWindowsXamlManagerStatics {28258A12-7D82-505B-B210-712B04A58882}
-    private static Guid IID_IWindowsXamlManagerStatics = new("28258A12-7D82-505B-B210-712B04A58882");
-
-    [UnmanagedFunctionPointer(CallingConvention.StdCall)]
-    private delegate int InitializeForCurrentThreadFn(IntPtr @this, out IntPtr result);
-
-    public static void EnsureForCurrentThread(Action<string> log)
+    /// <summary>
+    /// Gives the current (UI) thread a CoreWindow by initializing UWP XAML Islands
+    /// (Windows.UI.Xaml.Hosting.WindowsXamlManager.InitializeForCurrentThread); Razer's ControllerAPIs.Hailey needs one.
+    /// Done through raw WinRT activation so we don't need the UWP XAML projection. It can be created only once per process.
+    /// </summary>
+    internal static partial class CoreWindowShim
     {
-        if (_keepAlive != null) return;
+        private const string XamlManagerClass = "Windows.UI.Xaml.Hosting.WindowsXamlManager";
 
-        const string cls = "Windows.UI.Xaml.Hosting.WindowsXamlManager";
-        WindowsCreateString(cls, cls.Length, out var hs);
-        try
+        /// <summary>vtable: IUnknown (3) + IInspectable (3) → slot 6 = InitializeForCurrentThread.</summary>
+        private const int InitializeForCurrentThreadSlot = 6;
+
+        /// <summary>IWindowsXamlManagerStatics.</summary>
+        private static readonly Guid WindowsXamlManagerStaticsId = new("28258A12-7D82-505B-B210-712B04A58882");
+
+        /// <summary>Keeps the manager (and the CoreWindow) alive for the app lifetime.</summary>
+        private static IntPtr keepAlive;
+
+        [UnmanagedFunctionPointer(CallingConvention.StdCall)]
+        private delegate int InitializeForCurrentThreadFn(IntPtr self, out IntPtr result);
+
+        public static void EnsureForCurrentThread(IAppLog log)
         {
-            int hr = RoGetActivationFactory(hs, ref IID_IWindowsXamlManagerStatics, out var factory);
-            if (hr < 0) { log($"XAML Islands: RoGetActivationFactory hr=0x{hr:X8}"); return; }
+            if (keepAlive != IntPtr.Zero)
+                return;
 
-            // vtable: IUnknown(3) + IInspectable(3) -> slot 6 = InitializeForCurrentThread
-            var vtbl = Marshal.ReadIntPtr(factory);
-            var fn = Marshal.GetDelegateForFunctionPointer<InitializeForCurrentThreadFn>(Marshal.ReadIntPtr(vtbl, 6 * IntPtr.Size));
-            hr = fn(factory, out var manager);
-            Marshal.Release(factory);
-            if (hr < 0) { log($"XAML Islands: InitializeForCurrentThread hr=0x{hr:X8}"); return; }
+            WindowsCreateString(XamlManagerClass, XamlManagerClass.Length, out var className);
 
-            _keepAlive = manager; // keep the manager (and the CoreWindow) alive for the app lifetime
-            log("XAML Islands initialized (CoreWindow available on UI thread)");
+            try
+            {
+                var interfaceId = WindowsXamlManagerStaticsId;
+                var hr = RoGetActivationFactory(className, ref interfaceId, out var factory);
+
+                if (hr < 0)
+                {
+                    log.Write($"XAML Islands: RoGetActivationFactory hr=0x{hr:X8}");
+
+                    return;
+                }
+
+                var vtable = Marshal.ReadIntPtr(factory);
+                var initialize = Marshal.GetDelegateForFunctionPointer<InitializeForCurrentThreadFn>(Marshal.ReadIntPtr(vtable, InitializeForCurrentThreadSlot * IntPtr.Size));
+                hr = initialize(factory, out var manager);
+                Marshal.Release(factory);
+
+                if (hr < 0)
+                {
+                    log.Write($"XAML Islands: InitializeForCurrentThread hr=0x{hr:X8}");
+
+                    return;
+                }
+
+                keepAlive = manager;
+                log.Write("XAML Islands initialized (CoreWindow available on UI thread)");
+            }
+            finally
+            {
+                WindowsDeleteString(className);
+            }
         }
-        finally
-        {
-            WindowsDeleteString(hs);
-        }
+
+        [LibraryImport("combase.dll", StringMarshalling = StringMarshalling.Utf16)]
+        private static partial int WindowsCreateString(string source, int length, out IntPtr hstring);
+
+        [LibraryImport("combase.dll")]
+        private static partial int WindowsDeleteString(IntPtr hstring);
+
+        [LibraryImport("combase.dll")]
+        private static partial int RoGetActivationFactory(IntPtr classId, ref Guid iid, out IntPtr factory);
     }
 }
