@@ -67,8 +67,6 @@
     <sys:String x:Key="Slot.OnController" xml:space="preserve">На геймпаді:</sys:String>
     <sys:String x:Key="Slot.LibraryProfile" xml:space="preserve">Профіль з бібліотеки:</sys:String>
     <sys:String x:Key="Slot.Write" xml:space="preserve">Записати в слот</sys:String>
-    <sys:String x:Key="Slot.Edit" xml:space="preserve">Редагувати</sys:String>
-    <sys:String x:Key="Slot.EditTip" xml:space="preserve">Відкрити призначений профіль у редакторі</sys:String>
     <sys:String x:Key="Slot.Read" xml:space="preserve">Прочитати</sys:String>
     <sys:String x:Key="Slot.ToLibrary" xml:space="preserve">Зберегти як профіль</sys:String>
     <sys:String x:Key="Slot.ToLibraryTip" xml:space="preserve">Скопіювати те, що зараз записано в цьому слоті геймпада, у бібліотеку як новий профіль (корисно, якщо слот налаштовували програмою Razer або кнопками на самому геймпаді).</sys:String>
@@ -215,7 +213,6 @@
     <sys:String x:Key="Dlg.Yes" xml:space="preserve">Так</sys:String>
     <sys:String x:Key="Dlg.No" xml:space="preserve">Ні</sys:String>
     <sys:String x:Key="M.RestartFailed" xml:space="preserve">Не вдалося перезапуститись: {0}</sys:String>
-    <sys:String x:Key="M.NoProfileForSlot" xml:space="preserve">Цьому слоту ще не призначено профіль з бібліотеки.</sys:String>
     <sys:String x:Key="M.PickProfileFirst" xml:space="preserve">Спершу вибери профіль з бібліотеки для цього слоту.</sys:String>
     <sys:String x:Key="M.UnsavedWriteFile" xml:space="preserve">У редакторі є незбережені зміни цього профілю. Записати в геймпад ВЕРСІЮ З ФАЙЛУ (без цих змін)?</sys:String>
     <sys:String x:Key="M.ConfirmWrite" xml:space="preserve">Записати «{0}» у слот {1}?</sys:String>
@@ -318,7 +315,7 @@
     <sys:String x:Key="Set.KeepAll" xml:space="preserve">усі</sys:String>
     <sys:String x:Key="H.Calibration" xml:space="preserve">Калібрування і тест</sys:String>
     <sys:String x:Key="Ed.TestVibration" xml:space="preserve">Перевірити вібрацію</sys:String>
-    <sys:String x:Key="Ed.TestVibrationTip" xml:space="preserve">Короткий імпульс вибраної сили (налаштування слоту в геймпаді не змінюється)</sys:String>
+    <sys:String x:Key="Ed.TestVibrationTip" xml:space="preserve">Короткий імпульс вибраної сили (налаштування слоту в геймпаді не змінюється). У режимі ПК він грає як вібрація з гри, тож зверху діє ще й сила активного слоту.</sys:String>
     <sys:String x:Key="Ed.VibrationOff" xml:space="preserve">Сила вібрації 0 (вимкнено) — нічого перевіряти.</sys:String>
     <sys:String x:Key="Ed.ResetDefaults" xml:space="preserve">Скинути до стандартних</sys:String>
     <sys:String x:Key="Ed.ResetDefaultsTip" xml:space="preserve">Стандартні налаштування Razer для Wolverine V3 Pro (назва зберігається)</sys:String>

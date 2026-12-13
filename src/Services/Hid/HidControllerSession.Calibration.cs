@@ -84,6 +84,27 @@ namespace WolverineTool.Services.Hid
             return Task.FromResult(XInputReader.Read());
         }
 
+        /// <summary>
+        /// Through XInput, as a game rumbles (no Razer command: the firmware's own "play once" is untested). The
+        /// controller's active-slot strength scales it on top.
+        /// </summary>
+        public async Task<bool> VibrateAsync(int level, uint milliseconds = 500)
+        {
+            if (!XInputReader.Vibrate(level))
+                return false;
+
+            try
+            {
+                await Task.Delay((int)milliseconds);
+            }
+            finally
+            {
+                XInputReader.Vibrate(0);
+            }
+
+            return true;
+        }
+
         public static AdcSample? ToSample(byte[] data)
         {
             if (data.Length < 12)

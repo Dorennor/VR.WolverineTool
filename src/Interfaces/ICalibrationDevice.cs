@@ -21,5 +21,8 @@ namespace WolverineTool.Interfaces
 
         /// <summary>Buttons and positions as games see them. Null when not available.</summary>
         Task<InputState?> ReadInputAsync();
+
+        /// <summary>Short rumble on all motors at <paramref name="level"/> % (vibration test).</summary>
+        Task<bool> VibrateAsync(int level, uint milliseconds = 500);
     }
 }

@@ -279,22 +279,6 @@ namespace WolverineTool
             return false;
         }
 
-        private void EditSlotProfile_Click(object sender, RoutedEventArgs e)
-        {
-            if (SlotOf(sender) is not { } slot)
-                return;
-
-            if (this.FindProfile(slot.AssignedId) is not { } profile)
-            {
-                this.Tell(Loc.T("M.NoProfileForSlot"));
-
-                return;
-            }
-
-            this.LibraryList.SelectedItem = profile;
-            this.LibraryList.ScrollIntoView(profile);
-        }
-
         private async void ReadAll_Click(object sender, RoutedEventArgs e)
         {
             await this.ReadAllSlots(snapshotLabel: "manual-read");
@@ -550,15 +534,21 @@ namespace WolverineTool
                 return;
             }
 
-            // Xbox mode only for now.
-            if (this.device is not WolverineDevice xbox || !this.healthy || this.busy)
+            if (this.device is not ICalibrationDevice controller || !this.healthy || this.busy)
+            {
+                this.Log($"vibration test skipped: connected={this.device != null} healthy={this.healthy} busy={this.busy}");
+
                 return;
+            }
+
+            this.Log($"vibration test: {percent}% ({this.device.Mode} mode)");
 
             this.VibrationTestButton.IsEnabled = false;
 
             try
             {
-                await xbox.VibrateAsync(percent, 500);
+                if (!await controller.VibrateAsync(percent, 500))
+                    this.Log("vibration test: the controller didn't take it");
             }
             finally
             {

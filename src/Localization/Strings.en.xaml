@@ -67,8 +67,6 @@
     <sys:String x:Key="Slot.OnController" xml:space="preserve">On controller:</sys:String>
     <sys:String x:Key="Slot.LibraryProfile" xml:space="preserve">Profile from library:</sys:String>
     <sys:String x:Key="Slot.Write" xml:space="preserve">Write to slot</sys:String>
-    <sys:String x:Key="Slot.Edit" xml:space="preserve">Edit</sys:String>
-    <sys:String x:Key="Slot.EditTip" xml:space="preserve">Open the assigned profile in the editor</sys:String>
     <sys:String x:Key="Slot.Read" xml:space="preserve">Read</sys:String>
     <sys:String x:Key="Slot.ToLibrary" xml:space="preserve">Save as profile</sys:String>
     <sys:String x:Key="Slot.ToLibraryTip" xml:space="preserve">Copy what is stored in this slot on the controller right now into the library as a new profile (useful if the slot was set up by Razer&apos;s app or with the controller&apos;s own shortcuts).</sys:String>
@@ -215,7 +213,6 @@
     <sys:String x:Key="Dlg.Yes" xml:space="preserve">Yes</sys:String>
     <sys:String x:Key="Dlg.No" xml:space="preserve">No</sys:String>
     <sys:String x:Key="M.RestartFailed" xml:space="preserve">Couldn't restart: {0}</sys:String>
-    <sys:String x:Key="M.NoProfileForSlot" xml:space="preserve">No library profile is assigned to this slot yet.</sys:String>
     <sys:String x:Key="M.PickProfileFirst" xml:space="preserve">Pick a library profile for this slot first.</sys:String>
     <sys:String x:Key="M.UnsavedWriteFile" xml:space="preserve">The editor has unsaved changes to this profile. Write the FILE VERSION (without these changes) to the controller?</sys:String>
     <sys:String x:Key="M.ConfirmWrite" xml:space="preserve">Write «{0}» to slot {1}?</sys:String>
@@ -318,7 +315,7 @@
     <sys:String x:Key="Set.KeepAll" xml:space="preserve">all</sys:String>
     <sys:String x:Key="H.Calibration" xml:space="preserve">Calibration &amp; test</sys:String>
     <sys:String x:Key="Ed.TestVibration" xml:space="preserve">Test vibration</sys:String>
-    <sys:String x:Key="Ed.TestVibrationTip" xml:space="preserve">Short rumble at the selected strength (the controller's current slot setting is not changed)</sys:String>
+    <sys:String x:Key="Ed.TestVibrationTip" xml:space="preserve">Short rumble at the selected strength (the controller's slot setting is not changed). In PC mode it plays like a game's rumble, so the active slot's own strength applies on top.</sys:String>
     <sys:String x:Key="Ed.VibrationOff" xml:space="preserve">Vibration strength is 0 (off) — nothing to test.</sys:String>
     <sys:String x:Key="Ed.ResetDefaults" xml:space="preserve">Reset to defaults</sys:String>
     <sys:String x:Key="Ed.ResetDefaultsTip" xml:space="preserve">Razer's default settings for the Wolverine V3 Pro (the name is kept)</sys:String>

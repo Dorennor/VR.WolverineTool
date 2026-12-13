@@ -37,6 +37,8 @@ returns zeros. See `docs/razer-app-reference.md` §7a.
 - **Cable or dongle:** both have the same USB id in PC mode; the dongle is recognised by its own firmware answering
   (shown as "2.4 GHz dongle · PC mode"). Plugging the cable in or out while the app runs is followed automatically.
 - **Calibration & test window** in PC mode too (stick and trigger calibration, live input via XInput).
+- **Vibration test** in the editor works in both modes; in PC mode it plays through XInput like a game's rumble, so the
+  active slot's own strength applies on top.
 - Profile names are written to the controller. The controller's own name can't be read or changed in PC mode: the app
   shows the name last read in Xbox mode.
 
@@ -46,7 +48,7 @@ returns zeros. See `docs/razer-app-reference.md` §7a.
 - **Battery** with the charging state ("≈85%", "≈85%, charging", "full"). The controller estimates its charge from the
   voltage, so the value drifts by a few percent and reads high while charging (cable 99–100 %, the same battery on the
   dongle 84–90 %); it is shown rounded to 5 %, the exact value is in the tooltip and the log.
-- Clicking a slot card opens its profile in the library for editing.
+- Clicking a slot card opens its profile in the library for editing (replaces the old Edit button).
 
 - **Library search** (Ctrl+F, Esc clears): case / punctuation-insensitive, words in any order, initials (`gow`,
   `rdr`), one typo per word, wrong keyboard layout (Ukrainian / Russian typed as Latin); the profile open in the editor

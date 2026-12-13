@@ -25,6 +25,21 @@ namespace WolverineTool.Services.Hid
             (0x1000, GamepadButtons.A), (0x2000, GamepadButtons.B), (0x4000, GamepadButtons.X), (0x8000, GamepadButtons.Y),
         ];
 
+        /// <summary>Both motors at <paramref name="percent"/> % on the first connected pad (0 = stop).</summary>
+        public static bool Vibrate(int percent)
+        {
+            var speed = (ushort)(Math.Clamp(percent, 0, 100) * ushort.MaxValue / 100);
+            var vibration = new XInputVibration(speed, speed);
+
+            for (var user = 0; user < MaxUsers; user++)
+            {
+                if (XInputGetState(user, out _) == 0)
+                    return XInputSetState(user, ref vibration) == 0;
+            }
+
+            return false;
+        }
+
         public static InputState? Read()
         {
             for (var user = 0; user < MaxUsers; user++)
@@ -66,5 +81,8 @@ namespace WolverineTool.Services.Hid
 
         [LibraryImport("xinput1_4.dll", EntryPoint = "XInputGetState")]
         private static partial int XInputGetState(int userIndex, out XInputState state);
+
+        [LibraryImport("xinput1_4.dll", EntryPoint = "XInputSetState")]
+        private static partial int XInputSetState(int userIndex, ref XInputVibration vibration);
     }
 }
