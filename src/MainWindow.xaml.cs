@@ -28,6 +28,10 @@ namespace WolverineTool
     /// </summary>
     public partial class MainWindow : Window, INotifyPropertyChanged
     {
+        /// <summary>The on-screen log keeps the last lines only (the file has everything).</summary>
+        private const int MaxLogLines = 3000;
+        private const int KeptLogLines = 2000;
+
         private static readonly SolidColorBrush HealthyBrush = FrozenMedia.Brush(0x3F, 0xB9, 0x50);
         private static readonly SolidColorBrush BadBrush = FrozenMedia.Brush(0xE8, 0x4A, 0x4A);
         private static readonly SolidColorBrush WaitingBrush = FrozenMedia.Brush(0xE0, 0x9A, 0x20);
@@ -41,16 +45,17 @@ namespace WolverineTool
         private readonly IDataMoveService dataMove;
         private readonly IFirmwareUpdateService firmwareUpdates;
         private readonly IDevicePresenceService presenceService;
-        private readonly IWolverineDeviceFactory deviceFactory;
+        private readonly IControllerSessionFactory deviceFactory;
         private readonly IAppRestartService restart;
         private readonly IShellService shell;
         private readonly IWindowFactory windows;
         private readonly List<string> customColors;
         private readonly ListCollectionView libraryView;
 
-        private WolverineDevice? device;
+        private IControllerSession? device;
         private bool healthy;
         private bool busy;
+        private int logLines;
 
         // Status texts are kept as functions so they can be re-rendered when the language changes.
         private ConnectionState statusState = ConnectionState.Starting;
@@ -67,7 +72,7 @@ namespace WolverineTool
             IDataMoveService dataMove,
             IFirmwareUpdateService firmwareUpdates,
             IDevicePresenceService presenceService,
-            IWolverineDeviceFactory deviceFactory,
+            IControllerSessionFactory deviceFactory,
             IAppRestartService restart,
             IShellService shell,
             IWindowFactory windows)
@@ -125,7 +130,7 @@ namespace WolverineTool
 
         public bool CanRead => this.device != null && !this.busy;
 
-        public bool CanWrite => this.device != null && this.healthy && !this.busy;
+        public bool CanWrite => this.device != null && this.device.CanWrite && this.healthy && !this.busy;
 
         /// <summary>
         /// Razer's library talks to the controller ONLY while this process owns the foreground window
@@ -168,9 +173,16 @@ namespace WolverineTool
             this.ReadAllButton.IsEnabled = this.CanRead;
             this.WriteAllButton.IsEnabled = this.CanWrite;
             this.RecheckButton.IsEnabled = this.device != null && !this.busy;
-            this.RenameControllerButton.IsEnabled = this.CanWrite;
-            this.ControllerNameBox.IsEnabled = this.CanWrite;
-            this.CalibrationButton.IsEnabled = this.CanWrite;
+            // The controller name only exists in Xbox mode.
+            this.RenameControllerButton.IsEnabled = this.CanWrite && this.device is WolverineDevice;
+            this.ControllerNameBox.IsEnabled = this.CanWrite && this.device is WolverineDevice;
+
+            if (this.device is { Mode: ControllerMode.Pc })
+                this.ControllerNamePanel.ToolTip = Loc.T("Tip.NameXboxOnly");
+            else
+                this.ControllerNamePanel.ToolTip = null;
+            this.CalibrationButton.IsEnabled = this.CanWrite && this.device is ICalibrationDevice;
+            this.UpdateGlobalPollingCaps();
         }
 
         private void SetBusy(bool value)
@@ -214,6 +226,10 @@ namespace WolverineTool
             if (e.Key != Key.F || Keyboard.Modifiers != ModifierKeys.Control)
                 return;
 
+            // Ctrl+F is being recorded as an M-button binding.
+            if (Keyboard.FocusedElement is FrameworkElement { DataContext: MappingEntry { Capturing: true } })
+                return;
+
             this.LibrarySearchBox.Focus();
             this.LibrarySearchBox.SelectAll();
             e.Handled = true;
@@ -237,12 +253,23 @@ namespace WolverineTool
             this.Dispatcher.BeginInvoke(() =>
             {
                 this.LogBox.AppendText(line + Environment.NewLine);
+                this.logLines++;
 
-                if (this.LogBox.LineCount > 3000)
-                    this.LogBox.Text = string.Join(Environment.NewLine, this.LogBox.Text.Split(Environment.NewLine).TakeLast(2000));
+                // Counted here: the box's own LineCount is -1 while the log panel is collapsed.
+                if (this.logLines > MaxLogLines)
+                {
+                    this.LogBox.Text = string.Join(Environment.NewLine, this.LogBox.Text.Split(Environment.NewLine).TakeLast(KeptLogLines));
+                    this.logLines = KeptLogLines;
+                }
 
                 this.LogBox.ScrollToEnd();
             });
+        }
+
+        /// <summary>A collapsed box can't scroll: jump to the newest line once the panel has been laid out.</summary>
+        private void LogExpander_Expanded(object sender, RoutedEventArgs e)
+        {
+            this.Dispatcher.BeginInvoke(this.LogBox.ScrollToEnd, DispatcherPriority.Loaded);
         }
 
         /// <summary>Runtime language switch: re-render every text that is built in code.</summary>
@@ -286,8 +313,10 @@ namespace WolverineTool
             this.LoadLibrary();
             this.AutoImportIfEmpty();
             this.ApplySessionEditor();
-            this.StartBackgroundChecks();
+
+            // Before the first presence check, which may already show "no controller" or connect in PC mode.
             this.SetStatus(ConnectionState.Waiting, "S.Searching", "S.SearchingDetail");
+            this.StartBackgroundChecks();
 
             try
             {
@@ -298,7 +327,11 @@ namespace WolverineTool
             catch (Exception ex)
             {
                 this.Log("Failed to init Razer library: " + ex);
-                this.SetStatus(ConnectionState.Bad, () => Loc.T("S.LibFailed"), () => ex.Message);
+                this.libraryError = ex.Message;
+
+                // Only Xbox mode needs Razer's library; PresenceTick shows the error if the controller switches to it.
+                if (this.presenceMode != ControllerMode.Pc)
+                    this.SetStatus(ConnectionState.Bad, () => Loc.T("S.LibFailed"), () => ex.Message);
 
                 return;
             }
@@ -325,14 +358,14 @@ namespace WolverineTool
         /// <summary>Calibration &amp; input tester. While it is open the main window doesn't touch the controller.</summary>
         private void Calibration_Click(object sender, RoutedEventArgs e)
         {
-            if (this.device == null || !this.healthy)
+            if (this.device is not ICalibrationDevice calibration || !this.healthy)
                 return;
 
             this.SetBusy(true);
 
             try
             {
-                var window = this.windows.CreateCalibrationWindow(this.device);
+                var window = this.windows.CreateCalibrationWindow(calibration);
                 window.Owner = this;
                 window.ShowDialog();
             }

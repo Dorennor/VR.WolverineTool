@@ -1,0 +1,7 @@
+# name | size | class | id | args (hex)
+Polling period           | 01 | 00 | 85 |
+Profile polling p1       | 02 | 00 | 8E | 01
+Profile polling p2       | 02 | 00 | 8E | 02
+Profile polling p3       | 02 | 00 | 8E | 03
+Profile polling p4       | 02 | 00 | 8E | 04
+Active profile           | 01 | 05 | 84 |

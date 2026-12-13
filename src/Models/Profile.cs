@@ -1,4 +1,4 @@
-using System.Collections.ObjectModel;
+﻿using System.Collections.ObjectModel;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
@@ -23,6 +23,7 @@ namespace WolverineTool.Models
         private bool ignoreDiagonals;
         private int vibrationLevel;
         private int sleepMinutes = 15;
+        private int pollingHz = PollingRates.Global;
         private int? assignedSlot;
 
         public int Version { get; set; } = 1;
@@ -102,6 +103,16 @@ namespace WolverineTool.Models
             set => this.Set(ref this.sleepMinutes, Math.Clamp(value, 0, 240));
         }
 
+        /// <summary>
+        /// Polling rate in PC mode: <see cref="PollingRates.Global"/> (default: follow the controller-wide setting), or an
+        /// override of 250 Hz or 1000 Hz (1000 Hz works on the cable only). Global is never reported as a difference.
+        /// </summary>
+        public int PollingHz
+        {
+            get => this.pollingHz;
+            set => this.Set(ref this.pollingHz, value);
+        }
+
         public Lighting Lighting { get; set; } = new();
 
         /// <summary>UI-only: the controller slot this profile is assigned to (one profile = one slot).</summary>
@@ -151,7 +162,7 @@ namespace WolverineTool.Models
 
         public string GetMapping(string button)
         {
-            return this.Mapping.FirstOrDefault(m => m.Button == button)?.Target ?? Catalog.NoMapping;
+            return this.Mapping.FirstOrDefault(m => m.Button == button)?.DeviceValue ?? Catalog.NoMapping;
         }
 
         public void RefreshTexts()
@@ -183,10 +194,16 @@ namespace WolverineTool.Models
         public void ResetToDefaults()
         {
             foreach (var entry in this.Mapping)
+            {
                 entry.Target = Catalog.NoMapping;
+                entry.Key = null;
+                entry.MediaUsage = null;
+                entry.MouseButton = null;
+            }
 
             this.ClutchLeft = 5;
             this.ClutchRight = 5;
+            this.PollingHz = PollingRates.Global;
             this.LeftTrigger.ResetToDefaults();
             this.RightTrigger.ResetToDefaults();
             this.DeadzoneLeft = 7;
@@ -229,6 +246,9 @@ namespace WolverineTool.Models
             Compare(differences, Loc.T("F.Diagonals"), this.IgnoreDiagonals, other.IgnoreDiagonals);
             Compare(differences, Loc.T("F.Vibration"), this.VibrationLevel, other.VibrationLevel);
             Compare(differences, Loc.T("F.Sleep"), this.SleepMinutes, other.SleepMinutes);
+
+            if (this.PollingHz != PollingRates.Global && other.PollingHz != PollingRates.Global)
+                Compare(differences, Loc.T("F.Polling"), this.PollingHz, other.PollingHz);
 
             // Effect and color can only be read for the active slot; skip them when either side is unknown.
             if (this.Lighting.Effect != Lighting.Unknown && other.Lighting.Effect != Lighting.Unknown)

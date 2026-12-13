@@ -41,10 +41,14 @@ namespace WolverineTool.Views
         private static readonly SolidColorBrush ChipBorderBrush = FrozenMedia.Brush(Color.FromArgb(0x55, 0x80, 0x80, 0x80));
         private static readonly SolidColorBrush FallbackAccent = FrozenMedia.Brush(0x44, 0xD6, 0x2C);
 
-        private readonly WolverineDevice device;
+        private readonly ICalibrationDevice device;
         private readonly ICalibrationStore store;
         private readonly IAppLog log;
         private readonly DispatcherTimer poll = new() { Interval = TimeSpan.FromMilliseconds(40) };
+
+        // Display only: steady sensor numbers at rest (see SensorStabilizer).
+        private readonly SensorStabilizer[] sensors = [new(), new(), new(), new(), new(), new()];
+        private InputState? lastInput;
         private readonly Dictionary<GamepadButtons, Border> chips = [];
         private bool polling;
         private bool saving;
@@ -53,7 +57,7 @@ namespace WolverineTool.Views
         private StickCalibrator? stick;
         private TriggerCalibrator? trigger;
 
-        public CalibrationWindow(WolverineDevice device, ICalibrationStore store, IAppLog log)
+        public CalibrationWindow(ICalibrationDevice device, ICalibrationStore store, IAppLog log)
         {
             this.device = device;
             this.store = store;
@@ -70,6 +74,12 @@ namespace WolverineTool.Views
         }
 
         private string ControllerId => this.device.Id;
+
+        /// <summary>Whole percent (int, so no "-0").</summary>
+        private static int Percent(double value)
+        {
+            return (int)Math.Round(Math.Clamp(value, -1, 1) * 100);
+        }
 
         private static void PlaceDot(FrameworkElement dot, double x, double y)
         {
@@ -219,6 +229,7 @@ namespace WolverineTool.Views
 
         private void RenderInput(InputState input)
         {
+            this.lastInput = input;
             PlaceDot(this.LeftDot, input.LX, input.LY);
             PlaceDot(this.RightDot, input.RX, input.RY);
             this.LtBar.Value = input.LT;
@@ -237,10 +248,28 @@ namespace WolverineTool.Views
 
         private void RenderAdc(AdcSample adc, DateTime now)
         {
-            this.LeftRaw.Text = Loc.F("Cal.Raw", adc.LX, adc.LY);
-            this.RightRaw.Text = Loc.F("Cal.Raw", adc.RX, adc.RY);
-            this.LtRaw.Text = Loc.F("Cal.RawTrig", adc.LT);
-            this.RtRaw.Text = Loc.F("Cal.RawTrig", adc.RT);
+            // Position as games see it (filtered by the firmware, steady at rest), then the raw sensor for calibration.
+            var input = this.lastInput;
+            var leftSensor = Loc.F("Cal.Raw", this.sensors[0].Update(adc.LX), this.sensors[1].Update(adc.LY));
+            var rightSensor = Loc.F("Cal.Raw", this.sensors[2].Update(adc.RX), this.sensors[3].Update(adc.RY));
+            var ltSensor = Loc.F("Cal.RawTrig", this.sensors[4].Update(adc.LT));
+            var rtSensor = Loc.F("Cal.RawTrig", this.sensors[5].Update(adc.RT));
+
+            if (input == null)
+            {
+                this.LeftRaw.Text = leftSensor;
+                this.RightRaw.Text = rightSensor;
+                this.LtRaw.Text = ltSensor;
+                this.RtRaw.Text = rtSensor;
+            }
+            else
+            {
+                // Razer's reading has up = negative Y; shown with up = positive like everywhere else.
+                this.LeftRaw.Text = Loc.F("Cal.Position", Percent(input.LX), Percent(-input.LY)) + "\n" + leftSensor;
+                this.RightRaw.Text = Loc.F("Cal.Position", Percent(input.RX), Percent(-input.RY)) + "\n" + rightSensor;
+                this.LtRaw.Text = Loc.F("Cal.TriggerPosition", Percent(input.LT)) + "\n" + ltSensor;
+                this.RtRaw.Text = Loc.F("Cal.TriggerPosition", Percent(input.RT)) + "\n" + rtSensor;
+            }
 
             switch (this.target)
             {

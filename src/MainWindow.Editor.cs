@@ -3,7 +3,9 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using System.Windows.Threading;
 
+using WolverineTool.Helpers;
 using WolverineTool.Localization;
 using WolverineTool.Models;
 using WolverineTool.Models.Enums;
@@ -240,8 +242,56 @@ namespace WolverineTool
             this.UpdateControllerImage();
         }
 
+        /// <summary>Clicked: wait for the key to bind (clicking again cancels).</summary>
+        private void KeyCapture_Click(object sender, RoutedEventArgs e)
+        {
+            if (sender is not Button { DataContext: MappingEntry entry } button)
+                return;
+
+            entry.Capturing = !entry.Capturing;
+
+            if (entry.Capturing)
+                button.Focus();
+        }
+
+        /// <summary>
+        /// Records the pressed key with the held modifiers. Modifiers alone keep waiting; keys the controller can't send
+        /// are ignored. Every key is swallowed while waiting, so Space / Enter / Tab can be bound too.
+        /// </summary>
+        private void KeyCapture_PreviewKeyDown(object sender, KeyEventArgs e)
+        {
+            if (sender is not Button { DataContext: MappingEntry { Capturing: true } entry })
+                return;
+
+            e.Handled = true;
+            var key = e.Key;
+
+            if (key == Key.System)
+                key = e.SystemKey;
+
+            if (HidKeys.FromKey(key) is not { } usage)
+                return;
+
+            entry.Key = new KeyStroke(HidKeys.FromModifiers(Keyboard.Modifiers), usage);
+            entry.Capturing = false;
+            this.Log($"editor: {entry.Button} = key {entry.Key}");
+        }
+
+        private void KeyCapture_LostFocus(object sender, KeyboardFocusChangedEventArgs e)
+        {
+            if (sender is Button { DataContext: MappingEntry entry })
+                entry.Capturing = false;
+        }
+
         private void MappingCombo_DropDownClosed(object? sender, EventArgs e)
         {
+            // Just picked "Keyboard key": start waiting for the key right away.
+            if (sender is ComboBox { DataContext: MappingEntry { Key.IsSet: false } entry, Parent: Panel row })
+            {
+                entry.Capturing = true;
+                this.Dispatcher.BeginInvoke(() => row.Children.OfType<Button>().FirstOrDefault()?.Focus(), DispatcherPriority.Input);
+            }
+
             // Picked with the mouse: the combo keeps keyboard focus, but that must not pin the picture —
             // from now on the picture follows the mouse again. (Keyboard users get it back on the next Tab.)
             this.openButton = null;

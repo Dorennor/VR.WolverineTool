@@ -1,0 +1,116 @@
+# name | size | class | id | args (hex)
+Polling period | 01 | 00 | 85 |
+Time to sleep | 02 | 07 | 83 |
+PC mode LED behaviour | 01 | 00 | D6 | 00
+p1 polling | 02 | 00 | 8E | 01
+p1 clutch 1 | 03 | 0C | 82 | 01 01
+p1 deadzone 1 | 09 | 0C | 85 | 01 01
+p1 circularity 1 | 03 | 0C | 92 | 01 01
+p1 trigger mode 1 | 03 | 0C | 95 | 01 01
+p1 trigger range 1 | 04 | 0C | 93 | 01 01
+p1 digital trigger 1 | 04 | 0C | 96 | 01 01
+p1 clutch 2 | 03 | 0C | 82 | 01 02
+p1 deadzone 2 | 09 | 0C | 85 | 01 02
+p1 circularity 2 | 03 | 0C | 92 | 01 02
+p1 trigger mode 2 | 03 | 0C | 95 | 01 02
+p1 trigger range 2 | 04 | 0C | 93 | 01 02
+p1 digital trigger 2 | 04 | 0C | 96 | 01 02
+p1 motor 5 | 03 | 0C | 86 | 01 05
+p1 motor 6 | 03 | 0C | 86 | 01 06
+p1 motor 7 | 03 | 0C | 86 | 01 07
+p1 motor 8 | 03 | 0C | 86 | 01 08
+p1 diagonals | 02 | 0C | 97 | 01
+p1 brightness r0 | 03 | 0F | 84 | 01 00
+p1 effect r0 | 50 | 0F | 82 | 01 00
+p1 brightness r1 | 03 | 0F | 84 | 01 01
+p1 effect r1 | 50 | 0F | 82 | 01 01
+p1 button 10 | 50 | 02 | 8C | 01 10 00
+p1 button 11 | 50 | 02 | 8C | 01 11 00
+p1 button 12 | 50 | 02 | 8C | 01 12 00
+p1 button 13 | 50 | 02 | 8C | 01 13 00
+p1 button 14 | 50 | 02 | 8C | 01 14 00
+p1 button 15 | 50 | 02 | 8C | 01 15 00
+p2 polling | 02 | 00 | 8E | 02
+p2 clutch 1 | 03 | 0C | 82 | 02 01
+p2 deadzone 1 | 09 | 0C | 85 | 02 01
+p2 circularity 1 | 03 | 0C | 92 | 02 01
+p2 trigger mode 1 | 03 | 0C | 95 | 02 01
+p2 trigger range 1 | 04 | 0C | 93 | 02 01
+p2 digital trigger 1 | 04 | 0C | 96 | 02 01
+p2 clutch 2 | 03 | 0C | 82 | 02 02
+p2 deadzone 2 | 09 | 0C | 85 | 02 02
+p2 circularity 2 | 03 | 0C | 92 | 02 02
+p2 trigger mode 2 | 03 | 0C | 95 | 02 02
+p2 trigger range 2 | 04 | 0C | 93 | 02 02
+p2 digital trigger 2 | 04 | 0C | 96 | 02 02
+p2 motor 5 | 03 | 0C | 86 | 02 05
+p2 motor 6 | 03 | 0C | 86 | 02 06
+p2 motor 7 | 03 | 0C | 86 | 02 07
+p2 motor 8 | 03 | 0C | 86 | 02 08
+p2 diagonals | 02 | 0C | 97 | 02
+p2 brightness r0 | 03 | 0F | 84 | 02 00
+p2 effect r0 | 50 | 0F | 82 | 02 00
+p2 brightness r1 | 03 | 0F | 84 | 02 01
+p2 effect r1 | 50 | 0F | 82 | 02 01
+p2 button 10 | 50 | 02 | 8C | 02 10 00
+p2 button 11 | 50 | 02 | 8C | 02 11 00
+p2 button 12 | 50 | 02 | 8C | 02 12 00
+p2 button 13 | 50 | 02 | 8C | 02 13 00
+p2 button 14 | 50 | 02 | 8C | 02 14 00
+p2 button 15 | 50 | 02 | 8C | 02 15 00
+p3 polling | 02 | 00 | 8E | 03
+p3 clutch 1 | 03 | 0C | 82 | 03 01
+p3 deadzone 1 | 09 | 0C | 85 | 03 01
+p3 circularity 1 | 03 | 0C | 92 | 03 01
+p3 trigger mode 1 | 03 | 0C | 95 | 03 01
+p3 trigger range 1 | 04 | 0C | 93 | 03 01
+p3 digital trigger 1 | 04 | 0C | 96 | 03 01
+p3 clutch 2 | 03 | 0C | 82 | 03 02
+p3 deadzone 2 | 09 | 0C | 85 | 03 02
+p3 circularity 2 | 03 | 0C | 92 | 03 02
+p3 trigger mode 2 | 03 | 0C | 95 | 03 02
+p3 trigger range 2 | 04 | 0C | 93 | 03 02
+p3 digital trigger 2 | 04 | 0C | 96 | 03 02
+p3 motor 5 | 03 | 0C | 86 | 03 05
+p3 motor 6 | 03 | 0C | 86 | 03 06
+p3 motor 7 | 03 | 0C | 86 | 03 07
+p3 motor 8 | 03 | 0C | 86 | 03 08
+p3 diagonals | 02 | 0C | 97 | 03
+p3 brightness r0 | 03 | 0F | 84 | 03 00
+p3 effect r0 | 50 | 0F | 82 | 03 00
+p3 brightness r1 | 03 | 0F | 84 | 03 01
+p3 effect r1 | 50 | 0F | 82 | 03 01
+p3 button 10 | 50 | 02 | 8C | 03 10 00
+p3 button 11 | 50 | 02 | 8C | 03 11 00
+p3 button 12 | 50 | 02 | 8C | 03 12 00
+p3 button 13 | 50 | 02 | 8C | 03 13 00
+p3 button 14 | 50 | 02 | 8C | 03 14 00
+p3 button 15 | 50 | 02 | 8C | 03 15 00
+p4 polling | 02 | 00 | 8E | 04
+p4 clutch 1 | 03 | 0C | 82 | 04 01
+p4 deadzone 1 | 09 | 0C | 85 | 04 01
+p4 circularity 1 | 03 | 0C | 92 | 04 01
+p4 trigger mode 1 | 03 | 0C | 95 | 04 01
+p4 trigger range 1 | 04 | 0C | 93 | 04 01
+p4 digital trigger 1 | 04 | 0C | 96 | 04 01
+p4 clutch 2 | 03 | 0C | 82 | 04 02
+p4 deadzone 2 | 09 | 0C | 85 | 04 02
+p4 circularity 2 | 03 | 0C | 92 | 04 02
+p4 trigger mode 2 | 03 | 0C | 95 | 04 02
+p4 trigger range 2 | 04 | 0C | 93 | 04 02
+p4 digital trigger 2 | 04 | 0C | 96 | 04 02
+p4 motor 5 | 03 | 0C | 86 | 04 05
+p4 motor 6 | 03 | 0C | 86 | 04 06
+p4 motor 7 | 03 | 0C | 86 | 04 07
+p4 motor 8 | 03 | 0C | 86 | 04 08
+p4 diagonals | 02 | 0C | 97 | 04
+p4 brightness r0 | 03 | 0F | 84 | 04 00
+p4 effect r0 | 50 | 0F | 82 | 04 00
+p4 brightness r1 | 03 | 0F | 84 | 04 01
+p4 effect r1 | 50 | 0F | 82 | 04 01
+p4 button 10 | 50 | 02 | 8C | 04 10 00
+p4 button 11 | 50 | 02 | 8C | 04 11 00
+p4 button 12 | 50 | 02 | 8C | 04 12 00
+p4 button 13 | 50 | 02 | 8C | 04 13 00
+p4 button 14 | 50 | 02 | 8C | 04 14 00
+p4 button 15 | 50 | 02 | 8C | 04 15 00

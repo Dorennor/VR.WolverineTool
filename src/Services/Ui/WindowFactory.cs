@@ -19,7 +19,7 @@ namespace WolverineTool.Services.Ui
             return this.services.GetRequiredService<SettingsWindow>();
         }
 
-        public CalibrationWindow CreateCalibrationWindow(WolverineDevice device)
+        public CalibrationWindow CreateCalibrationWindow(ICalibrationDevice device)
         {
             return ActivatorUtilities.CreateInstance<CalibrationWindow>(this.services, device);
         }

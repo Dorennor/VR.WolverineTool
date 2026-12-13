@@ -1,0 +1,15 @@
+# name | size | class | id | args (hex)
+Trigger mode L           | 03 | 0C | 95 | 01 01
+Trigger mode R           | 03 | 0C | 95 | 01 02
+Trigger range L          | 04 | 0C | 93 | 01 01
+Trigger range R          | 04 | 0C | 93 | 01 02
+Digital trigger L        | 04 | 0C | 96 | 01 01
+Digital trigger R        | 04 | 0C | 96 | 01 02
+Trigger mode L p2        | 03 | 0C | 95 | 02 01
+Digital trigger L p2     | 04 | 0C | 96 | 02 01
+Deadzone L p2            | 09 | 0C | 85 | 02 01
+Vibration motor 5 p2     | 03 | 0C | 86 | 02 05
+D-pad diagonals p2       | 02 | 0C | 97 | 02
+Chroma effect p2         | 50 | 0F | 82 | 02 00
+Chroma brightness p2     | 03 | 0F | 84 | 02 00
+Clutch sens L p2         | 03 | 0C | 82 | 02 01

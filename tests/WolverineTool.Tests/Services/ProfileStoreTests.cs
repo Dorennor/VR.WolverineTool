@@ -46,6 +46,25 @@ namespace WolverineTool.Tests.Services
         }
 
         [Test]
+        public void SaveAndLoad_KeepsKeyboardAndMediaKeys()
+        {
+            var profile = new Profile { Name = "Dark Souls" };
+            profile.Mapping[0].Choice = MappingEntry.KeyChoice;
+            profile.Mapping[0].Key = new KeyStroke(0, 0x16);
+            profile.Mapping[1].Choice = MappingEntry.MediaChoice(0xCD);
+            this.store.Save(profile.Clone());
+
+            var loaded = new ProfileStore(this.environment.Paths).LoadAll().Single();
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(loaded.Mapping[0].Key, Is.EqualTo(new KeyStroke(0, 0x16)), "S");
+                Assert.That(loaded.Mapping[0].Choice, Is.EqualTo(MappingEntry.KeyChoice));
+                Assert.That(loaded.Mapping[1].MediaUsage, Is.EqualTo(0xCD));
+            });
+        }
+
+        [Test]
         public void Save_Rename_ReplacesTheOldFile()
         {
             var profile = new Profile { Name = "Old" };

@@ -42,6 +42,9 @@ namespace WolverineTool.Models.Settings
         /// <summary>Fingerprint of the data the last backup contained.</summary>
         public string? LastBackupHash { get; set; }
 
+        /// <summary>The controller's own name as last read in Xbox mode: PC mode can't read it, so it is shown from here.</summary>
+        public string? LastControllerName { get; set; }
+
         /// <summary>Latest firmware versions published by Razer (last successful check).</summary>
         public FirmwareRecord? LatestFirmware { get; set; }
 

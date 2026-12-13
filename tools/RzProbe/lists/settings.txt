@@ -1,0 +1,31 @@
+# name | size | class | id | args (hex)
+# Vibration motors 5-8 are motor ids, not trigger ids; trigger and stick ids are 1 (left) and 2 (right).
+Device mode              | 02 | 00 | 84 |
+Polling period           | 01 | 00 | 85 |
+USB high speed polling   | 02 | 00 | C0 |
+PC mode LED behaviour    | 01 | 00 | D6 | 00
+Battery level            | 02 | 07 | 80 |
+Charging status          | 02 | 07 | 84 |
+Time to sleep            | 02 | 07 | 83 |
+Profile 1 name           | 50 | 05 | 88 | 01 00 00 00 40
+Profile 2 name           | 50 | 05 | 88 | 02 00 00 00 40
+Control ID list          | 50 | 0C | 80 |
+Deadzone L               | 09 | 0C | 85 | 01 01
+Deadzone R               | 09 | 0C | 85 | 01 02
+Clutch sens L            | 03 | 0C | 82 | 01 01
+Clutch sens R            | 03 | 0C | 82 | 01 02
+Circularity L            | 03 | 0C | 92 | 01 01
+Circularity R            | 03 | 0C | 92 | 01 02
+Vibration motor 5        | 03 | 0C | 86 | 01 05
+Vibration motor 6        | 03 | 0C | 86 | 01 06
+Vibration motor 7        | 03 | 0C | 86 | 01 07
+D-pad ignore diagonals   | 02 | 0C | 97 | 01
+SOCD cleaning            | 02 | 0C | 9B | 01
+Controller mode switch   | 02 | 0C | 9C | 00
+Raw analog data          | 50 | 0C | 98 |
+Calibration L stick      | 33 | 0C | 99 | 01
+Calibration R stick      | 33 | 0C | 99 | 02
+Chroma brightness r0     | 03 | 0F | 84 | 01 00
+Chroma brightness r1     | 03 | 0F | 84 | 01 01
+Chroma effect r0         | 50 | 0F | 82 | 01 00
+Chroma effect r1         | 50 | 0F | 82 | 01 01

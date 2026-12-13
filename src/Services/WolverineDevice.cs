@@ -9,6 +9,7 @@ using WolverineTool.Interfaces;
 using WolverineTool.Localization;
 using WolverineTool.Models;
 using WolverineTool.Models.Device;
+using WolverineTool.Models.Enums;
 
 namespace WolverineTool.Services
 {
@@ -18,7 +19,7 @@ namespace WolverineTool.Services
     ///  - every read is repeated until two consecutive VALID reads agree;
     ///  - every write is verified by reading back; nothing is written from an unverified read.
     /// </summary>
-    public partial class WolverineDevice : IDisposable
+    public partial class WolverineDevice : IControllerSession, ICalibrationDevice
     {
         private const int MaxReadAttempts = 5;
         private const int MaxWriteAttempts = 3;
@@ -44,6 +45,12 @@ namespace WolverineTool.Services
         }
 
         public string Id { get; }
+
+        public ControllerMode Mode => ControllerMode.Xbox;
+
+        public bool NeedsForeground => true;
+
+        public bool CanWrite => true;
 
         public static bool IsSaneName(string? name)
         {
@@ -211,7 +218,9 @@ namespace WolverineTool.Services
                 this.SafeCall(this.controller.GetOBMActiveProfile, -1, "GetOBMActiveProfile"),
                 this.SafeCall(this.controller.getConnectionType, -1, "getConnectionType"),
                 this.SafeCall(() => this.controller.getDockFWVer(true), 0u, "getDockFWVer"),
-                FirmwareVersion.Format(this.SafeCall(() => this.controller.getRFFWVer(true), 0, "getRFFWVer")));
+                FirmwareVersion.Format(this.SafeCall(() => this.controller.getRFFWVer(true), 0, "getRFFWVer")),
+                Serial: this.SafeCall(this.controller.getSerialNumber, string.Empty, "getSerialNumber") ?? string.Empty,
+                Charging: this.SafeCall(this.controller.GetChargingStatus, BatteryText.Unknown, "GetChargingStatus"));
         }
 
         private HealthCheckResult HealthCheck()
@@ -322,6 +331,9 @@ namespace WolverineTool.Services
 
                 var sleepSeconds = this.SafeCall(this.controller.GetTimeToSleep, 0, "GetTimeToSleep");
                 profile.SleepMinutes = sleepSeconds / 60;
+
+                // Xbox mode has no polling setting.
+                profile.PollingHz = PollingRates.Global;
 
                 var ignoreDiagonals = false;
                 this.SafeCall(() => this.controller.GetDPadIgnoreDiagonals(out ignoreDiagonals), false, "GetDPadIgnoreDiagonals");
@@ -471,6 +483,12 @@ namespace WolverineTool.Services
 
             if (name.Length == 0)
                 return [Loc.T("E.EmptyProfileName")];
+
+            // Keyboard / media keys exist only in PC mode: writing would silently drop them.
+            var pcOnly = profile.Mapping.Where(m => m.NeedsPcMode).Select(m => m.Button).ToList();
+
+            if (pcOnly.Count > 0)
+                return [Loc.F("E.XboxCantStore", string.Join(", ", pcOnly))];
 
             List<string> differences = ["not verified"];
 

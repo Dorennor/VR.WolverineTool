@@ -1,9 +1,10 @@
 using WolverineTool.Helpers;
 using WolverineTool.Localization;
+using WolverineTool.Models.Enums;
 
 namespace WolverineTool.Models.Device
 {
-    public record DeviceInfo(string Id, string Name, string Firmware, int Battery, int ActiveSlot, int ConnectionTypeRaw = -1, uint DockFwRaw = 0, string RadioFirmware = FirmwareVersion.Zero)
+    public record DeviceInfo(string Id, string Name, string Firmware, int Battery, int ActiveSlot, int ConnectionTypeRaw = -1, uint DockFwRaw = 0, string RadioFirmware = FirmwareVersion.Zero, ControllerMode Mode = ControllerMode.Xbox, string Serial = "", int Charging = BatteryText.Unknown)
     {
         /// <summary>Dongle firmware value when no dongle is in the path.</summary>
         public const uint NoDongle = 0xFFFFFFFF;
@@ -32,6 +33,18 @@ namespace WolverineTool.Models.Device
                     return Loc.T("Conn.Unknown");
 
                 return Loc.T("Conn.Dongle");
+            }
+        }
+
+        /// <summary>"USB cable · PC mode".</summary>
+        public string ConnectionAndMode
+        {
+            get
+            {
+                if (this.Mode == ControllerMode.Pc)
+                    return $"{this.Connection} · {Loc.T("Conn.PcMode")}";
+
+                return $"{this.Connection} · {Loc.T("Conn.XboxMode")}";
             }
         }
 

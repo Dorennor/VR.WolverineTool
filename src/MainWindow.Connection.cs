@@ -40,10 +40,25 @@ namespace WolverineTool
         private int refreshRetries;
         private bool firmwareChecked;
         private Presence? presence;
+        private ControllerMode? presenceMode;
+        private string? libraryError;
+        private int pcReconnects;
         private DeviceInfo? lastInfo;
 
         /// <summary>No cable / dongle, or the controller is off: nothing to wait for.</summary>
         private bool ControllerUnavailable => this.presence is Presence.Absent or Presence.Off && this.device == null;
+
+        /// <summary>Only Razer's Xbox-mode library has the foreground rule; PC mode works in the background too.</summary>
+        private bool NeedsFocus
+        {
+            get
+            {
+                if (this.device != null)
+                    return this.device.NeedsForeground;
+
+                return this.presenceMode != ControllerMode.Pc;
+            }
+        }
 
         private void OnControllerAdding()
         {
@@ -60,8 +75,8 @@ namespace WolverineTool
                 return;
             }
 
-            // The status is shown by PresenceTick.
-            if (this.ControllerUnavailable)
+            // The status is shown by PresenceTick; in PC mode Razer's library has nothing to find.
+            if (this.ControllerUnavailable || this.presenceMode == ControllerMode.Pc)
             {
                 this.watchStarted = DateTime.Now;
 
@@ -114,7 +129,7 @@ namespace WolverineTool
             if (this.device != null)
                 return;
 
-            this.device = this.deviceFactory.Create(controller);
+            this.device = this.deviceFactory.CreateXbox(controller);
             this.Log($"controller added: {this.device.Id}");
             this.RaiseCaps();
 
@@ -159,11 +174,21 @@ namespace WolverineTool
         private void PresenceTick()
         {
             // Query failed: don't guess.
-            if (this.presenceService.Check() is not { } result || result.State == this.presence)
+            if (this.presenceService.Check() is not { } result)
+                return;
+
+            this.FollowPcConnection(result);
+
+            // Switched to the other mode, or a PC-mode controller went away (Razer's library reports Xbox-mode removals itself).
+            if (this.device != null && (result.Mode != this.device.Mode || (result.Mode == ControllerMode.Pc && result.State != Presence.On)))
+                this.OnControllerRemoved(this.device.Id);
+
+            if (result.State == this.presence && result.Mode == this.presenceMode)
                 return;
 
             var first = this.presence == null;
             this.presence = result.State;
+            this.presenceMode = result.Mode;
 
             switch (result.State)
             {
@@ -177,7 +202,7 @@ namespace WolverineTool
                     break;
 
                 case Presence.Off:
-                    this.Log($"cable / dongle connected, controller not answering (off): {string.Join(", ", result.Ids)}");
+                    this.Log($"cable / dongle connected, controller not answering (off, {result.Mode} mode): {string.Join(", ", result.Ids)}");
 
                     // The library tells us itself if a connected controller goes away; only update the status.
                     if (this.device == null)
@@ -186,9 +211,13 @@ namespace WolverineTool
                     break;
 
                 case Presence.On:
-                    this.Log($"controller is on: {string.Join(", ", result.Ids)}");
+                    this.Log($"controller is on ({result.Mode} mode): {string.Join(", ", result.Ids)}");
 
-                    if (!first && this.device == null)
+                    if (result.Mode == ControllerMode.Pc)
+                        this.ConnectPc(this.ChoosePcPath(result));
+                    else if (this.libraryError is { } error)
+                        this.SetStatus(ConnectionState.Bad, () => Loc.T("S.LibFailed"), () => error);
+                    else if (!first && this.device == null)
                         this.OnControllerPoweredOn();
 
                     break;
@@ -196,6 +225,54 @@ namespace WolverineTool
                 default:
                     break;
             }
+        }
+
+        /// <summary>PC mode: open the HID configuration interface ourselves (no Razer library, no foreground rule).</summary>
+        private async void ConnectPc(string? configPath)
+        {
+            if (this.device != null || configPath == null)
+                return;
+
+            try
+            {
+                this.device = this.deviceFactory.CreatePc(configPath);
+                this.pcPath = configPath;
+            }
+            catch (Exception ex)
+            {
+                this.Log("PC mode: can't open the controller: " + ex.Message);
+                this.SetStatus(ConnectionState.Bad, () => Loc.T("S.PcOpenFailed"), () => ex.Message);
+
+                return;
+            }
+
+            this.Log($"controller connected in PC mode: {this.device.Id}");
+            this.RaiseCaps();
+            await this.RunHealthCheck(initial: true);
+        }
+
+        /// <summary>PC mode needs no app restart: drop the session and let the next presence check open a new one.</summary>
+        private void ReconnectPc(string reason)
+        {
+            if (this.pcReconnects >= MaxAutoReconnects)
+            {
+                this.Log($"PC mode: gave up reconnecting after {this.pcReconnects} attempts: {reason}");
+                this.ShowConnectionProblem(reason);
+
+                return;
+            }
+
+            this.pcReconnects++;
+            this.Log($"PC mode: reconnect {this.pcReconnects}/{MaxAutoReconnects}: {reason}");
+
+            // Cable and dongle both plugged in: when this one doesn't work, the other may be the one that reaches the controller.
+            if (!this.healthy)
+                this.nextPcPath = this.seenPcPaths.FirstOrDefault(p => !string.Equals(p, this.pcPath, StringComparison.OrdinalIgnoreCase));
+
+            if (this.device != null)
+                this.OnControllerRemoved(this.device.Id);
+
+            this.presence = null;
         }
 
         /// <summary>Turned on / plugged in: the Razer library picks it up (while the app is in front).</summary>
@@ -298,7 +375,7 @@ namespace WolverineTool
             }
 
             if (this.healthy && this.statusState == ConnectionState.Waiting)
-                this.SetStatus(ConnectionState.Healthy, "S.Healthy", "S.HealthyDetail");
+                this.ShowHealthy();
 
             if (this.refreshWaitingForFocus)
             {
@@ -311,7 +388,7 @@ namespace WolverineTool
         {
             this.lastDeactivated = DateTime.Now;
 
-            if (this.healthy && !this.busy)
+            if (this.healthy && !this.busy && this.NeedsFocus)
                 this.SetStatus(ConnectionState.Waiting, "S.Paused", "S.NeedFocusDetail");
         }
 
@@ -321,6 +398,7 @@ namespace WolverineTool
             this.device?.Dispose();
             this.device = null;
             this.healthy = false;
+            this.pollingAvailable = false;
 
             foreach (var slot in this.Slots)
             {
@@ -342,7 +420,8 @@ namespace WolverineTool
             this.SetBusy(true);
             this.SetStatus(ConnectionState.Checking, "S.Checking", "S.CheckingDetail");
 
-            if (initial)
+            // Razer's library needs a moment after it reports the controller.
+            if (initial && this.device.NeedsForeground)
                 await Task.Delay(2500);
 
             var reason = string.Empty;
@@ -353,7 +432,7 @@ namespace WolverineTool
                 var result = await this.device.HealthCheckAsync();
                 info = result.Info;
                 reason = result.Reason;
-                this.Log($"health check #{attempt}: {DescribeHealth(result)}  name='{info.Name}' fw={info.Firmware} battery={info.Battery} active={info.ActiveSlot}");
+                this.Log($"health check #{attempt}: {DescribeHealth(result)}  name='{info.Name}' fw={info.Firmware} battery={info.Battery} charging={info.Charging} active={info.ActiveSlot}");
 
                 if (result.Healthy)
                 {
@@ -379,15 +458,25 @@ namespace WolverineTool
                 return;
             }
 
-            this.SetStatus(ConnectionState.Healthy, "S.Healthy", "S.HealthyDetail");
+            this.ShowHealthy();
             this.RaiseCaps();
+            await this.LoadGlobalPolling();
 
             if (await this.ReadAllSlots(snapshotLabel: "on-connect"))
             {
                 this.ResetAutoReconnect();
+                this.pcReconnects = 0;
                 await this.CheckInterruptedWrite();
                 this.CheckFirmware();
             }
+        }
+
+        private void ShowHealthy()
+        {
+            if (this.device is { Mode: ControllerMode.Pc })
+                this.SetStatus(ConnectionState.Healthy, "S.HealthyPc", "S.HealthyPcDetail");
+            else
+                this.SetStatus(ConnectionState.Healthy, "S.Healthy", "S.HealthyDetail");
         }
 
         private static string DescribeHealth(HealthCheckResult result)
@@ -402,10 +491,17 @@ namespace WolverineTool
         {
             this.lastInfo = info;
             this.RenderDeviceInfo();
-            this.Log($"connection: {info.Connection} ({info.ConnectionDebug})");
+            this.Log($"connection: {info.Connection} ({info.ConnectionDebug}), serial '{info.Serial}'");
 
             if (WolverineDevice.IsSaneName(info.Name))
+            {
                 this.ControllerNameBox.Text = info.Name;
+                this.RememberControllerName(info.Name);
+            }
+            else if (info.Mode == ControllerMode.Pc && this.settings.Current.LastControllerName is { } known)
+            {
+                this.ControllerNameBox.Text = known;
+            }
 
             foreach (var slot in this.Slots)
                 slot.IsActive = slot.Slot == info.ActiveSlot;
@@ -420,14 +516,24 @@ namespace WolverineTool
             if (this.lastInfo is not { } info)
                 return;
 
-            var battery = "?";
+            var battery = BatteryText.Format(info.Battery, info.Charging, info.DockFwRaw == DeviceInfo.NoDongle);
+            this.DeviceInfoText.Text = Loc.F("H.DeviceInfo", info.Firmware, battery);
 
             if (info.Battery >= 0)
-                battery = info.Battery + "%";
+                this.DeviceInfoText.ToolTip = Loc.F("Tip.Battery", info.Battery);
+            else
+                this.DeviceInfoText.ToolTip = null;
+            this.SerialBox.Text = info.Serial;
 
-            this.DeviceInfoText.Text = Loc.F("H.DeviceInfo", info.Firmware, battery);
-            this.ConnectionText.Text = info.Connection;
+            if (string.IsNullOrWhiteSpace(info.Serial))
+                this.SerialPanel.Visibility = Visibility.Collapsed;
+            else
+                this.SerialPanel.Visibility = Visibility.Visible;
+            this.ConnectionText.Text = info.ConnectionAndMode;
             this.ConnectionText.ToolTip = info.ConnectionDebug;
+
+            // Cable <-> dongle changes which polling rates are offered.
+            this.UpdateGlobalPollingCaps();
         }
 
         /// <summary>
@@ -437,7 +543,8 @@ namespace WolverineTool
         /// </summary>
         private void CheckFirmware()
         {
-            if (this.firmwareChecked || this.lastInfo is not { } info || this.device == null)
+            // Firmware records are keyed by the Xbox-mode id; PC mode reports the plain serial (linking them is still open).
+            if (this.firmwareChecked || this.lastInfo is not { } info || this.device is not { Mode: ControllerMode.Xbox })
                 return;
 
             this.firmwareChecked = true;
@@ -607,7 +714,7 @@ namespace WolverineTool
             }
 
             // Resumes on activation.
-            if (!AppInForeground)
+            if (this.NeedsFocus && !AppInForeground)
             {
                 this.refreshWaitingForFocus = true;
 
@@ -661,7 +768,7 @@ namespace WolverineTool
 
             // Reads that ran while the app was (even briefly) in the background return garbage — that is
             // the foreground rule, not a broken session: check again once the app is in front.
-            if (!AppInForeground || DateTime.Now - this.lastDeactivated < FocusLossGrace)
+            if (this.NeedsFocus && (!AppInForeground || DateTime.Now - this.lastDeactivated < FocusLossGrace))
             {
                 this.Log($"reads failed while the app was in the background ({reason}) — re-checking when it is active");
                 this.RaiseCaps();
@@ -703,6 +810,13 @@ namespace WolverineTool
         /// </summary>
         private async void AutoReconnect(string reason)
         {
+            if (this.presenceMode == ControllerMode.Pc)
+            {
+                this.ReconnectPc(reason);
+
+                return;
+            }
+
             if (!AppInForeground)
             {
                 this.Log($"auto-reconnect deferred (app in background): {reason}");
@@ -842,6 +956,14 @@ namespace WolverineTool
 
         private void Reconnect_Click(object sender, RoutedEventArgs e)
         {
+            if (this.presenceMode == ControllerMode.Pc)
+            {
+                this.pcReconnects = 0;
+                this.ReconnectPc("manual reconnect");
+
+                return;
+            }
+
             // Razer's library can't be re-created in the same process and can't live in a helper process
             // (foreground rule), so a clean reconnect = restart the app; the session is carried over.
             if (!this.ConfirmRestartWithEdits())
@@ -850,6 +972,16 @@ namespace WolverineTool
             // A manual reconnect starts a fresh series of auto attempts.
             this.ResetAutoReconnect();
             this.restart.Restart();
+        }
+
+        /// <summary>PC mode can't read the controller's name: keep the one from Xbox mode to show there.</summary>
+        private void RememberControllerName(string name)
+        {
+            if (this.settings.Current.LastControllerName == name)
+                return;
+
+            this.settings.Current.LastControllerName = name;
+            this.settings.Save();
         }
 
         private async void RenameController_Click(object sender, RoutedEventArgs e)
@@ -864,6 +996,7 @@ namespace WolverineTool
             if (error == null)
             {
                 this.Log($"controller renamed to '{this.ControllerNameBox.Text}'");
+                this.RememberControllerName(this.ControllerNameBox.Text);
                 this.Tell(Loc.T("M.Renamed"), DialogKind.Success);
             }
             else

@@ -7,14 +7,23 @@
     <sys:String x:Key="H.Starting" xml:space="preserve">Starting…</sys:String>
     <sys:String x:Key="H.Controller" xml:space="preserve">Controller:</sys:String>
     <sys:String x:Key="H.Rename" xml:space="preserve">Rename</sys:String>
+    <sys:String x:Key="Tip.NameXboxOnly" xml:space="preserve">PC mode can't read the controller's own name: this is the name last read in Xbox mode. It can be changed only in Xbox mode.</sys:String>
     <sys:String x:Key="H.Connection" xml:space="preserve">Connection:</sys:String>
     <sys:String x:Key="H.Recheck" xml:space="preserve">Check connection</sys:String>
     <sys:String x:Key="H.Reconnect" xml:space="preserve">Reconnect</sys:String>
     <sys:String x:Key="H.Settings" xml:space="preserve">Settings</sys:String>
     <sys:String x:Key="H.DeviceInfo" xml:space="preserve">FW {0} · battery {1}</sys:String>
+    <sys:String x:Key="Bat.Full" xml:space="preserve">full</sys:String>
+    <sys:String x:Key="Bat.Charging" xml:space="preserve">{0}, charging</sys:String>
+    <sys:String x:Key="Tip.Battery" xml:space="preserve">The controller reports {0}%. It estimates the charge from the battery voltage: the value drifts by a few percent and reads high while charging, so it is shown rounded to 5%.</sys:String>
+    <sys:String x:Key="H.Serial" xml:space="preserve"> · S/N</sys:String>
+    <sys:String x:Key="H.CopySerial" xml:space="preserve">Copy the serial number</sys:String>
+    <sys:String x:Key="H.Copied" xml:space="preserve">Copied</sys:String>
     <sys:String x:Key="Conn.Cable" xml:space="preserve">USB cable</sys:String>
     <sys:String x:Key="Conn.Dongle" xml:space="preserve">2.4 GHz dongle</sys:String>
     <sys:String x:Key="Conn.Unknown" xml:space="preserve">unknown</sys:String>
+    <sys:String x:Key="Conn.XboxMode" xml:space="preserve">Xbox mode</sys:String>
+    <sys:String x:Key="Conn.PcMode" xml:space="preserve">PC mode</sys:String>
 
     <!--  status  -->
     <sys:String x:Key="S.Searching" xml:space="preserve">Looking for the controller…</sys:String>
@@ -29,6 +38,9 @@
     <sys:String x:Key="S.CheckingDetail" xml:space="preserve">Right after connecting, the controller needs a few seconds to warm up.</sys:String>
     <sys:String x:Key="S.Healthy" xml:space="preserve">Connected, connection is stable</sys:String>
     <sys:String x:Key="S.HealthyDetail" xml:space="preserve">Reading and writing are allowed.</sys:String>
+    <sys:String x:Key="S.HealthyPc" xml:space="preserve">Connected in PC mode</sys:String>
+    <sys:String x:Key="S.HealthyPcDetail" xml:space="preserve">Reading and writing are allowed. The controller's own name can only be changed in Xbox mode for now.</sys:String>
+    <sys:String x:Key="S.PcOpenFailed" xml:space="preserve">Can't open the controller in PC mode</sys:String>
     <sys:String x:Key="S.Bad" xml:space="preserve">Bad connection — writing is blocked</sys:String>
     <sys:String x:Key="S.BadDetail" xml:space="preserve">Reason: {0}. Press «Reconnect» (and move a stick) until it turns green.</sys:String>
     <sys:String x:Key="S.Degraded" xml:space="preserve">Connection degraded — writing is blocked</sys:String>
@@ -45,11 +57,13 @@
     <sys:String x:Key="R.BadName" xml:space="preserve">controller name reads garbled ('{0}')</sys:String>
     <sys:String x:Key="R.SlotUnstable" xml:space="preserve">slot {0} name is unstable ('{1}' / '{2}')</sys:String>
     <sys:String x:Key="R.SlotEmpty" xml:space="preserve">slot {0} name is empty</sys:String>
+    <sys:String x:Key="R.PcProfiles" xml:space="preserve">the controller didn't list its 4 profiles</sys:String>
+    <sys:String x:Key="R.PcActiveSlot" xml:space="preserve">active profile reads as {0}</sys:String>
 
     <!--  slots  -->
     <sys:String x:Key="Slots.Title" xml:space="preserve">Controller slots</sys:String>
     <sys:String x:Key="Slot.Header" xml:space="preserve">Slot {0}</sys:String>
-    <sys:String x:Key="Slot.Active" xml:space="preserve">● active</sys:String>
+    <sys:String x:Key="Slot.Active" xml:space="preserve">✓ ACTIVE</sys:String>
     <sys:String x:Key="Slot.OnController" xml:space="preserve">On controller:</sys:String>
     <sys:String x:Key="Slot.LibraryProfile" xml:space="preserve">Profile from library:</sys:String>
     <sys:String x:Key="Slot.Write" xml:space="preserve">Write to slot</sys:String>
@@ -118,6 +132,28 @@
     <sys:String x:Key="Ed.AddCustom" xml:space="preserve">Add custom color</sys:String>
     <sys:String x:Key="Ed.RemoveCustom" xml:space="preserve">Remove selected ★</sys:String>
     <sys:String x:Key="Ed.SpectrumSpeed" xml:space="preserve">Spectrum speed:</sys:String>
+    <sys:String x:Key="Ed.KeyboardKey" xml:space="preserve">Keyboard key</sys:String>
+    <sys:String x:Key="Ed.PcOnlyLabel" xml:space="preserve">{0} · PC mode</sys:String>
+    <sys:String x:Key="Ed.PressKey" xml:space="preserve">Press a key…</sys:String>
+    <sys:String x:Key="Ed.KeyNotSet" xml:space="preserve">Click to set key</sys:String>
+    <sys:String x:Key="Ed.KeyValue" xml:space="preserve">key {0}</sys:String>
+    <sys:String x:Key="Tip.PcOnly" xml:space="preserve">Works only in PC mode: the controller itself sends this key, even with no app running. Xbox mode can't store it, so a profile with it can only be written in PC mode.</sys:String>
+    <sys:String x:Key="Tip.KeyCapture" xml:space="preserve">Click, then press the key or combination (Ctrl, Shift, Alt, Win + key). Click again to cancel.</sys:String>
+    <sys:String x:Key="Media.PlayPause" xml:space="preserve">Play / Pause</sys:String>
+    <sys:String x:Key="Media.Next" xml:space="preserve">Next track</sys:String>
+    <sys:String x:Key="Media.Previous" xml:space="preserve">Previous track</sys:String>
+    <sys:String x:Key="Media.Stop" xml:space="preserve">Stop</sys:String>
+    <sys:String x:Key="Media.Mute" xml:space="preserve">Mute</sys:String>
+    <sys:String x:Key="Media.Other" xml:space="preserve">Media key {0}</sys:String>
+    <sys:String x:Key="Mouse.Left" xml:space="preserve">Mouse left click</sys:String>
+    <sys:String x:Key="Mouse.Right" xml:space="preserve">Mouse right click</sys:String>
+    <sys:String x:Key="Mouse.Middle" xml:space="preserve">Mouse middle click</sys:String>
+    <sys:String x:Key="Mouse.Back" xml:space="preserve">Mouse back</sys:String>
+    <sys:String x:Key="Mouse.Forward" xml:space="preserve">Mouse forward</sys:String>
+    <sys:String x:Key="Mouse.ScrollUp" xml:space="preserve">Mouse scroll up</sys:String>
+    <sys:String x:Key="Mouse.ScrollDown" xml:space="preserve">Mouse scroll down</sys:String>
+    <sys:String x:Key="Mouse.Other" xml:space="preserve">Mouse button {0}</sys:String>
+    <sys:String x:Key="Tip.Mouse" xml:space="preserve">PC mode only, experimental: the controller can store mouse buttons, but Razer's own app doesn't offer them for this model. If it does nothing in a game, pick something else.</sys:String>
     <sys:String x:Key="Ed.Brightness" xml:space="preserve">Brightness: </sys:String>
     <sys:String x:Key="Ed.FileInfo" xml:space="preserve">File modified: {0}</sys:String>
     <sys:String x:Key="Ed.Source" xml:space="preserve"> · source: {0}</sys:String>
@@ -160,6 +196,15 @@
     <sys:String x:Key="F.Diagonals" xml:space="preserve">Ignore diagonals</sys:String>
     <sys:String x:Key="F.Vibration" xml:space="preserve">Vibration</sys:String>
     <sys:String x:Key="F.Sleep" xml:space="preserve">Sleep</sys:String>
+    <sys:String x:Key="F.Polling" xml:space="preserve">Polling rate</sys:String>
+    <sys:String x:Key="Ed.Polling" xml:space="preserve">Polling rate (PC mode, cable)</sys:String>
+    <sys:String x:Key="H.Polling" xml:space="preserve">Polling:</sys:String>
+    <sys:String x:Key="Opt.Hz1000" xml:space="preserve">1000 Hz (cable only)</sys:String>
+    <sys:String x:Key="Opt.Hz250" xml:space="preserve">250 Hz (standard)</sys:String>
+    <sys:String x:Key="Opt.PollingGlobal" xml:space="preserve">Global (controller setting)</sys:String>
+    <sys:String x:Key="Tip.Polling" xml:space="preserve">How often the controller reports to the PC while this profile is active (PC mode). «Global» follows the controller-wide setting at the top. 250 Hz and 1000 Hz override it for this profile; 1000 Hz works only on the cable, on the dongle the controller always uses 250 Hz.</sys:String>
+    <sys:String x:Key="Tip.GlobalPolling" xml:space="preserve">The controller's polling setting for all profiles that use «Global». Changed on the controller right away. 1000 Hz works only on the cable, so on the dongle only 250 Hz is offered.</sys:String>
+    <sys:String x:Key="E.PollingFailed" xml:space="preserve">The controller didn't confirm the polling rate {0} Hz. The current value has been read again.</sys:String>
     <sys:String x:Key="F.Effect" xml:space="preserve">Lighting effect</sys:String>
     <sys:String x:Key="F.Color" xml:space="preserve">Color</sys:String>
     <sys:String x:Key="F.Brightness" xml:space="preserve">Brightness</sys:String>
@@ -201,6 +246,9 @@
     <sys:String x:Key="E.EmptyProfileName" xml:space="preserve">empty profile name — not writing</sys:String>
     <sys:String x:Key="E.ControllerNameRule" xml:space="preserve">the name must be 3–24 Latin characters</sys:String>
     <sys:String x:Key="E.ControllerRejected" xml:space="preserve">the controller rejected the write</sys:String>
+    <sys:String x:Key="E.PcNoRename" xml:space="preserve">the controller name can only be changed in Xbox mode</sys:String>
+    <sys:String x:Key="E.PcCantStore" xml:space="preserve">{0}: PC mode can't store {1}</sys:String>
+    <sys:String x:Key="E.XboxCantStore" xml:space="preserve">{0}: keyboard and media keys work only in PC mode. Switch the controller to PC mode to write this profile.</sys:String>
     <sys:String x:Key="E.NameReadsAs" xml:space="preserve">after writing, the name reads as '{0}'</sys:String>
 
     <!--  settings  -->
@@ -284,6 +332,8 @@
     <sys:String x:Key="Cal.RightTrigger" xml:space="preserve">Right trigger</sys:String>
     <sys:String x:Key="Cal.Raw" xml:space="preserve">sensor {0} / {1}</sys:String>
     <sys:String x:Key="Cal.RawTrig" xml:space="preserve">sensor {0}</sys:String>
+    <sys:String x:Key="Cal.Position" xml:space="preserve">X {0}% · Y {1}%</sys:String>
+    <sys:String x:Key="Cal.TriggerPosition" xml:space="preserve">{0}%</sys:String>
     <sys:String x:Key="Cal.ButtonsNote" xml:space="preserve">M1–M6 light up the buttons they are mapped to.</sys:String>
     <sys:String x:Key="Cal.Current" xml:space="preserve">Current calibration (raw sensor values)</sys:String>
     <sys:String x:Key="Cal.RestoreFactory" xml:space="preserve">Restore original</sys:String>

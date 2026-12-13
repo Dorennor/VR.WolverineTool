@@ -1,4 +1,3 @@
-using WolverineTool.Services;
 using WolverineTool.Views;
 
 namespace WolverineTool.Interfaces
@@ -8,6 +7,6 @@ namespace WolverineTool.Interfaces
     {
         SettingsWindow CreateSettingsWindow();
 
-        CalibrationWindow CreateCalibrationWindow(WolverineDevice device);
+        CalibrationWindow CreateCalibrationWindow(ICalibrationDevice device);
     }
 }

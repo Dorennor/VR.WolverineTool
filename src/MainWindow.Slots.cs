@@ -1,7 +1,11 @@
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Input;
+using System.Windows.Media;
 
+using WolverineTool.Interfaces;
 using WolverineTool.Localization;
 using WolverineTool.Models;
 using WolverineTool.Models.Enums;
@@ -251,6 +255,30 @@ namespace WolverineTool
         }
 
         /// <summary>Open the profile assigned to this slot in the editor.</summary>
+        /// <summary>A click on a slot card (not on its buttons or lists) opens the slot's profile in the library.</summary>
+        private void SlotCard_Click(object sender, MouseButtonEventArgs e)
+        {
+            if (SlotOf(sender) is not { } slot || IsInsideControl(e.OriginalSource as DependencyObject, sender))
+                return;
+
+            if (this.FindProfile(slot.AssignedId) is { } profile)
+            {
+                this.LibraryList.SelectedItem = profile;
+                this.LibraryList.ScrollIntoView(profile);
+            }
+        }
+
+        private static bool IsInsideControl(DependencyObject? source, object card)
+        {
+            for (var node = source; node != null && !ReferenceEquals(node, card); node = VisualTreeHelper.GetParent(node) ?? LogicalTreeHelper.GetParent(node))
+            {
+                if (node is ButtonBase or ComboBox or TextBoxBase)
+                    return true;
+            }
+
+            return false;
+        }
+
         private void EditSlotProfile_Click(object sender, RoutedEventArgs e)
         {
             if (SlotOf(sender) is not { } slot)
@@ -348,7 +376,7 @@ namespace WolverineTool
             }
         }
 
-        private async Task WriteSlotsCore(WolverineDevice target, List<(SlotViewModel Slot, Profile Profile)> jobs)
+        private async Task WriteSlotsCore(IControllerSession target, List<(SlotViewModel Slot, Profile Profile)> jobs)
         {
             var failures = new List<string>();
             var colors = this.customColors.Select(Catalog.HexToBgr).ToList();
@@ -392,7 +420,8 @@ namespace WolverineTool
         /// </summary>
         private async Task CheckInterruptedWrite()
         {
-            if (this.journalChecked)
+            // A read-only connection can't finish the write; check again on the next connection that can.
+            if (this.journalChecked || this.device is not { CanWrite: true })
                 return;
 
             this.journalChecked = true;
@@ -521,14 +550,15 @@ namespace WolverineTool
                 return;
             }
 
-            if (this.device == null || !this.healthy || this.busy)
+            // Xbox mode only for now.
+            if (this.device is not WolverineDevice xbox || !this.healthy || this.busy)
                 return;
 
             this.VibrationTestButton.IsEnabled = false;
 
             try
             {
-                await this.device.VibrateAsync(percent, 500);
+                await xbox.VibrateAsync(percent, 500);
             }
             finally
             {

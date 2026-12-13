@@ -67,7 +67,7 @@ namespace WolverineTool
             services.AddSingleton<IDataMoveService, DataMoveService>();
             services.AddSingleton<IFirmwareUpdateService, FirmwareUpdateService>();
             services.AddSingleton<IDevicePresenceService, DevicePresenceService>();
-            services.AddSingleton<IWolverineDeviceFactory, WolverineDeviceFactory>();
+            services.AddSingleton<IControllerSessionFactory, ControllerSessionFactory>();
             services.AddSingleton<IAppRestartService, AppRestartService>();
             services.AddSingleton<IThemeService, ThemeService>();
             services.AddSingleton<IShellService, ShellService>();

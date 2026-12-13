@@ -1,7 +1,14 @@
 # Wolverine Tool
 
-A stable desktop replacement for Razer's "Razer Controller Setup for Xbox" app,
-for the **Razer Wolverine V3 Pro** (Xbox mode, PID `0x0A3F`, cable or HyperSpeed dongle).
+A stable desktop replacement for Razer's "Razer Controller Setup for Xbox" app and Razer Synapse,
+for the **Razer Wolverine V3 Pro** in both of its modes, on the cable or the HyperSpeed dongle:
+
+- **Xbox mode** (PID `0x0A3F`) through Razer's own WinRT library;
+- **PC mode** (PID `0x0A4C`) through the controller's HID configuration interface, with no Razer software at all
+  (Synapse can be uninstalled: on-board settings keep working without it).
+
+The controller keeps its four on-board profiles in both modes (the same slots), so a profile written in one mode is
+there in the other.
 
 ## Why
 
@@ -15,6 +22,31 @@ process owns the foreground window.** In the background, connecting stalls and e
 returns zeros. See `docs/razer-app-reference.md` §7a.
 
 ## What it does
+
+### PC mode (no Razer software needed)
+
+- Everything the Xbox-mode editor offers, read and written over the HID configuration interface (`MI_01&COL04`,
+  feature report 4, Razer's packet format; whitelisted set commands only, every write read back). Protocol notes:
+  `docs/pc-mode-protocol.md`.
+- **M1–M6 bindings beyond controller buttons:** keyboard keys with modifiers (captured by pressing them), media keys
+  (volume, mute, play/pause, next/previous) and mouse buttons (left, right, middle, back, forward, wheel up / down).
+  These work in PC mode only; in Xbox mode such a binding does nothing.
+- **Polling rate:** a controller-wide setting (250 Hz, or 1000 Hz on the cable) and one per profile: *Global* (the
+  default: follows the controller-wide setting), 250 Hz or 1000 Hz. On the dongle the controller always runs at
+  250 Hz, so 1000 Hz is shown greyed out there.
+- **Cable or dongle:** both have the same USB id in PC mode; the dongle is recognised by its own firmware answering
+  (shown as "2.4 GHz dongle · PC mode"). Plugging the cable in or out while the app runs is followed automatically.
+- **Calibration & test window** in PC mode too (stick and trigger calibration, live input via XInput).
+- Profile names are written to the controller. The controller's own name can't be read or changed in PC mode: the app
+  shows the name last read in Xbox mode.
+
+### Both modes
+
+- **Serial number** next to the firmware version, selectable, with a copy button.
+- **Battery** with the charging state ("≈85%", "≈85%, charging", "full"). The controller estimates its charge from the
+  voltage, so the value drifts by a few percent and reads high while charging (cable 99–100 %, the same battery on the
+  dongle 84–90 %); it is shown rounded to 5 %, the exact value is in the tooltip and the log.
+- Clicking a slot card opens its profile in the library for editing.
 
 - **Library search** (Ctrl+F, Esc clears): case / punctuation-insensitive, words in any order, initials (`gow`,
   `rdr`), one typo per word, wrong keyboard layout (Ukrainian / Russian typed as Latin); the profile open in the editor
@@ -31,7 +63,7 @@ returns zeros. See `docs/razer-app-reference.md` §7a.
   Reads that fail within 30 s of the window losing focus are re-checked instead of marking the
   session bad. (A "focus gate" that blocked every call until the app was in front was tried and dropped:
   connects stalled far more often with it.)
-- **Reconnect = app restart** (Razer's library can't be re-created in-process), but the restart keeps
+- **Reconnect = app restart** in Xbox mode (Razer's library can't be re-created in-process; PC mode reconnects in place), but the restart keeps
   your place: window placement, selected profile, editor scroll, log panel and **unsaved edits** (as a
   draft). With unsaved edits it asks first (save and reconnect / reconnect without saving / cancel).
   Automatic reconnect is an option (⚙ → Connection), **off by default**.
@@ -42,9 +74,10 @@ returns zeros. See `docs/razer-app-reference.md` §7a.
   prevent double deadzone, circularity, ignore diagonals), vibration, lighting (static preset /
   custom colors, spectrum, brightness), sleep timer; reset to defaults.
 - **Presence** (Plug and Play, independent of Razer's library): red "Controller not connected" when there is no
-  `USB\VID_1532&PID_0A3F` device (no cable / dongle); red "Controller is turned off" when the device exists but has no
-  Xbox game-controller child (`USB\VID_045E&PID_02FF&IG_00`) — the cable powers the controller, so the USB device is
-  there even while it sleeps; it is picked up automatically when it wakes. Verified on cable; dongle assumed the same.
+  `USB\VID_1532&PID_0A3F` / `PID_0A4C` device (no cable / dongle); red "Controller is turned off" when the device
+  exists but the controller doesn't answer (Xbox mode: no game-controller child `USB\VID_045E&PID_02FF&IG_00`; PC mode:
+  no configuration interface) — the cable powers the controller, so the USB device is there even while it sleeps; it is
+  picked up automatically when it wakes. The mode is detected the same way, and switching modes is followed.
 - **Controller sync:** active profile switched with the controller's hotkeys is picked up live
   (device notifications).
 - **Calibration & test window:** input tester, stick calibration wizard (factory calibration is saved
@@ -83,14 +116,15 @@ logs/                    app logs: app_yyyy-MM-dd.log, one per day, older than t
 config.json              language, theme, paths, settings, known firmware
 ```
 
-Close Razer's own app while using Wolverine Tool.
+Close Razer's own apps (Controller Setup for Xbox, Synapse) while using Wolverine Tool.
 
 ## Repository layout
 
 ```
 src/                 WPF app (.NET 10); MainWindow is split into partials (Connection, Slots, Library, Editor, Session)
   Interfaces/        service contracts, registered in App.xaml.cs (Microsoft.Extensions.DependencyInjection)
-  Services/          controller wrapper (WolverineDevice), stores, backup, data move, firmware check, log, settings
+  Services/          Xbox-mode controller wrapper (WolverineDevice), stores, backup, data move, firmware check, log, settings
+    Hid/             PC mode: HID transport, Razer packets, HidControllerSession (reads, writes, calibration, polling)
     Calibration/     stick / trigger calibration wizards (pure logic, fed with ADC samples)
     Ui/              theme, shell, restart, window factory
   Models/            profile, catalog, records and enums (one type per file)
@@ -100,12 +134,16 @@ src/                 WPF app (.NET 10); MainWindow is split into partials (Conne
   Localization/      Strings.en.xaml, Strings.uk.xaml (English is the default)
   Assets/controller/ controller pictures (M1–M6 highlighted)
 tests/
-  WolverineTool.Tests/  NUnit tests: models, helpers, calibration wizards, stores, backup, data move, settings
+  WolverineTool.Tests/  NUnit tests: models, helpers, calibration wizards, stores, backup, data move, settings,
+                        PC-mode session against a fake controller (bytes captured from the real one)
 native/              Razer's WinRT DLLs (ControllerAPIs, HaileyGameController) — used as-is
 package/             AppxManifest + assets for loose-file registration
 installer/           Inno Setup script + registration script
-tools/               build-layout, build-release, make-icons, razer-backup
-docs/                razer-app-reference.md — everything known about Razer's app and the protocol
+tools/               build-layout, build-release, make-icons, razer-backup;
+  RzProbe/           read-only PC-mode probe (sends only get commands from a list file)
+docs/                razer-app-reference.md — everything known about Razer's Xbox app and its protocol
+                     pc-mode-protocol.md — PC-mode (Synapse) protocol: every command used, with verified bytes
+                     pc-mode-plan.md — how PC-mode support was built, step by step
 reference/           local copy of Razer's app (git-ignored, never published)
 ```
 
@@ -128,10 +166,12 @@ reference/           local copy of Razer's app (git-ignored, never published)
 
 - Razer's `ControllerAPIs.Hailey` needs a `CoreWindow`; XAML Islands provides one (`src/Native/CoreWindowShim.cs`).
   It can be created only once per process.
-- Only M1–M6 can be remapped; firmware has no mapping for main buttons in Xbox mode.
+- Only M1–M6 can be remapped, in both modes; the firmware has no mapping for the main buttons.
 - `SetStaticEx` needs `mode = 1` with a continuous index (0–7 preset, 8–15 custom); palette is BGR.
 - `GetEffect()` returns the **active** slot's color for every slot → color is verified only for the active slot.
 - Wireless sessions are flakier than cable — prefer cable when writing settings.
 - UI icons are vector paths (`src/Helpers/MappingTargetIcons.cs`), not font glyphs — symbol glyphs
   rendered as empty squares on some systems.
+- PC mode: the controller has no Hypershift layer, macros or Razer-key bindings for controllers (Synapse doesn't offer
+  them either), so the app doesn't either.
 - Tested with controller FW 2.4.0.0, radio 2.0.2.0, dongle 2.0.3.0.

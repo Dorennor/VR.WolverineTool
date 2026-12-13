@@ -14,7 +14,7 @@
     <!-- CS0108: CsWinRT-generated ControllerAPIs.cs (HaileyMappingInfo.GetType hides object.GetType). -->
     <NoWarn>$(NoWarn);WPF0001;CS0108</NoWarn>
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
-    <Version>0.8.0</Version>
+    <Version>0.9.0</Version>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
 
     <!-- C# projection for Razer's WinRT components -->

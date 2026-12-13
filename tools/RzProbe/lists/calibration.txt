@@ -1,0 +1,8 @@
+# name | size | class | id | args (hex) — read-only: raw sensors and calibration (ids 1 LS, 2 RS, 4 LT, 8 RT)
+Raw analog              | 50 | 0C | 98 |
+Raw analog again        | 50 | 0C | 98 |
+Calibration LS          | 33 | 0C | 99 | 01
+Calibration RS          | 33 | 0C | 99 | 02
+Calibration LT          | 33 | 0C | 99 | 04
+Calibration RT          | 33 | 0C | 99 | 08
+Calibration none        | 33 | 0C | 99 | 00

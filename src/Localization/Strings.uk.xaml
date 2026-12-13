@@ -7,14 +7,23 @@
     <sys:String x:Key="H.Starting" xml:space="preserve">Запуск…</sys:String>
     <sys:String x:Key="H.Controller" xml:space="preserve">Геймпад:</sys:String>
     <sys:String x:Key="H.Rename" xml:space="preserve">Перейменувати</sys:String>
+    <sys:String x:Key="Tip.NameXboxOnly" xml:space="preserve">Режим ПК не читає власну назву геймпада: тут назва, прочитана востаннє в режимі Xbox. Змінити її можна лише в режимі Xbox.</sys:String>
     <sys:String x:Key="H.Connection" xml:space="preserve">Підключення:</sys:String>
     <sys:String x:Key="H.Recheck" xml:space="preserve">Перевірити з'єднання</sys:String>
     <sys:String x:Key="H.Reconnect" xml:space="preserve">Перепідключити</sys:String>
     <sys:String x:Key="H.Settings" xml:space="preserve">Налаштування</sys:String>
     <sys:String x:Key="H.DeviceInfo" xml:space="preserve">FW {0} · батарея {1}</sys:String>
+    <sys:String x:Key="Bat.Full" xml:space="preserve">повна</sys:String>
+    <sys:String x:Key="Bat.Charging" xml:space="preserve">{0}, заряджається</sys:String>
+    <sys:String x:Key="Tip.Battery" xml:space="preserve">Геймпад повідомляє {0}%. Він оцінює заряд за напругою батареї: значення гуляє на кілька відсотків і завищене під час зарядки, тому показується з округленням до 5%.</sys:String>
+    <sys:String x:Key="H.Serial" xml:space="preserve"> · S/N</sys:String>
+    <sys:String x:Key="H.CopySerial" xml:space="preserve">Скопіювати серійний номер</sys:String>
+    <sys:String x:Key="H.Copied" xml:space="preserve">Скопійовано</sys:String>
     <sys:String x:Key="Conn.Cable" xml:space="preserve">кабель USB</sys:String>
     <sys:String x:Key="Conn.Dongle" xml:space="preserve">донгл 2.4 ГГц</sys:String>
     <sys:String x:Key="Conn.Unknown" xml:space="preserve">невідомо</sys:String>
+    <sys:String x:Key="Conn.XboxMode" xml:space="preserve">режим Xbox</sys:String>
+    <sys:String x:Key="Conn.PcMode" xml:space="preserve">режим PC</sys:String>
 
     <!--  status  -->
     <sys:String x:Key="S.Searching" xml:space="preserve">Шукаю геймпад…</sys:String>
@@ -29,6 +38,9 @@
     <sys:String x:Key="S.CheckingDetail" xml:space="preserve">Після підключення геймпаду потрібно кілька секунд, щоб «прогрітися».</sys:String>
     <sys:String x:Key="S.Healthy" xml:space="preserve">Підключено, з'єднання стабільне</sys:String>
     <sys:String x:Key="S.HealthyDetail" xml:space="preserve">Можна читати й записувати.</sys:String>
+    <sys:String x:Key="S.HealthyPc" xml:space="preserve">Підключено в режимі PC</sys:String>
+    <sys:String x:Key="S.HealthyPcDetail" xml:space="preserve">Можна читати й записувати. Назву самого геймпада поки можна змінити лише в режимі Xbox.</sys:String>
+    <sys:String x:Key="S.PcOpenFailed" xml:space="preserve">Не вдалося відкрити геймпад у режимі PC</sys:String>
     <sys:String x:Key="S.Bad" xml:space="preserve">З'єднання погане — запис заблоковано</sys:String>
     <sys:String x:Key="S.BadDetail" xml:space="preserve">Причина: {0}. Натисни «Перепідключити» (і поворуши стік), поки не стане зеленим.</sys:String>
     <sys:String x:Key="S.Degraded" xml:space="preserve">З'єднання деградувало — запис заблоковано</sys:String>
@@ -45,11 +57,13 @@
     <sys:String x:Key="R.BadName" xml:space="preserve">ім'я геймпада читається криво ('{0}')</sys:String>
     <sys:String x:Key="R.SlotUnstable" xml:space="preserve">ім'я слоту {0} читається нестабільно ('{1}' / '{2}')</sys:String>
     <sys:String x:Key="R.SlotEmpty" xml:space="preserve">ім'я слоту {0} порожнє</sys:String>
+    <sys:String x:Key="R.PcProfiles" xml:space="preserve">геймпад не показав свої 4 профілі</sys:String>
+    <sys:String x:Key="R.PcActiveSlot" xml:space="preserve">активний профіль читається як {0}</sys:String>
 
     <!--  slots  -->
     <sys:String x:Key="Slots.Title" xml:space="preserve">Слоти геймпада</sys:String>
     <sys:String x:Key="Slot.Header" xml:space="preserve">Слот {0}</sys:String>
-    <sys:String x:Key="Slot.Active" xml:space="preserve">● активний</sys:String>
+    <sys:String x:Key="Slot.Active" xml:space="preserve">✓ АКТИВНИЙ</sys:String>
     <sys:String x:Key="Slot.OnController" xml:space="preserve">На геймпаді:</sys:String>
     <sys:String x:Key="Slot.LibraryProfile" xml:space="preserve">Профіль з бібліотеки:</sys:String>
     <sys:String x:Key="Slot.Write" xml:space="preserve">Записати в слот</sys:String>
@@ -118,6 +132,28 @@
     <sys:String x:Key="Ed.AddCustom" xml:space="preserve">Додати власний колір</sys:String>
     <sys:String x:Key="Ed.RemoveCustom" xml:space="preserve">Видалити вибраний ★</sys:String>
     <sys:String x:Key="Ed.SpectrumSpeed" xml:space="preserve">Швидкість спектра:</sys:String>
+    <sys:String x:Key="Ed.KeyboardKey" xml:space="preserve">Клавіша клавіатури</sys:String>
+    <sys:String x:Key="Ed.PcOnlyLabel" xml:space="preserve">{0} · режим PC</sys:String>
+    <sys:String x:Key="Ed.PressKey" xml:space="preserve">Натисніть клавішу…</sys:String>
+    <sys:String x:Key="Ed.KeyNotSet" xml:space="preserve">Клацніть, щоб задати</sys:String>
+    <sys:String x:Key="Ed.KeyValue" xml:space="preserve">клавіша {0}</sys:String>
+    <sys:String x:Key="Tip.PcOnly" xml:space="preserve">Працює лише в режимі PC: геймпад сам надсилає цю клавішу, навіть без запущених програм. Режим Xbox не може її зберегти, тож профіль із нею записується лише в режимі PC.</sys:String>
+    <sys:String x:Key="Tip.KeyCapture" xml:space="preserve">Клацніть і натисніть клавішу або комбінацію (Ctrl, Shift, Alt, Win + клавіша). Клацніть ще раз, щоб скасувати.</sys:String>
+    <sys:String x:Key="Media.PlayPause" xml:space="preserve">Відтворення / пауза</sys:String>
+    <sys:String x:Key="Media.Next" xml:space="preserve">Наступний трек</sys:String>
+    <sys:String x:Key="Media.Previous" xml:space="preserve">Попередній трек</sys:String>
+    <sys:String x:Key="Media.Stop" xml:space="preserve">Стоп</sys:String>
+    <sys:String x:Key="Media.Mute" xml:space="preserve">Вимкнути звук</sys:String>
+    <sys:String x:Key="Media.Other" xml:space="preserve">Медіаклавіша {0}</sys:String>
+    <sys:String x:Key="Mouse.Left" xml:space="preserve">Ліва кнопка миші</sys:String>
+    <sys:String x:Key="Mouse.Right" xml:space="preserve">Права кнопка миші</sys:String>
+    <sys:String x:Key="Mouse.Middle" xml:space="preserve">Середня кнопка миші</sys:String>
+    <sys:String x:Key="Mouse.Back" xml:space="preserve">Миша: назад</sys:String>
+    <sys:String x:Key="Mouse.Forward" xml:space="preserve">Миша: вперед</sys:String>
+    <sys:String x:Key="Mouse.ScrollUp" xml:space="preserve">Прокрутка миші вгору</sys:String>
+    <sys:String x:Key="Mouse.ScrollDown" xml:space="preserve">Прокрутка миші вниз</sys:String>
+    <sys:String x:Key="Mouse.Other" xml:space="preserve">Кнопка миші {0}</sys:String>
+    <sys:String x:Key="Tip.Mouse" xml:space="preserve">Лише режим ПК, експериментально: геймпад може зберігати кнопки миші, але власний застосунок Razer не пропонує їх для цієї моделі. Якщо в грі нічого не відбувається — виберіть інше.</sys:String>
     <sys:String x:Key="Ed.Brightness" xml:space="preserve">Яскравість: </sys:String>
     <sys:String x:Key="Ed.FileInfo" xml:space="preserve">Файл змінено: {0}</sys:String>
     <sys:String x:Key="Ed.Source" xml:space="preserve"> · джерело: {0}</sys:String>
@@ -160,6 +196,15 @@
     <sys:String x:Key="F.Diagonals" xml:space="preserve">Діагоналі D-pad</sys:String>
     <sys:String x:Key="F.Vibration" xml:space="preserve">Вібрація</sys:String>
     <sys:String x:Key="F.Sleep" xml:space="preserve">Сон</sys:String>
+    <sys:String x:Key="F.Polling" xml:space="preserve">Частота опитування</sys:String>
+    <sys:String x:Key="Ed.Polling" xml:space="preserve">Частота опитування (режим ПК, кабель)</sys:String>
+    <sys:String x:Key="H.Polling" xml:space="preserve">Опитування:</sys:String>
+    <sys:String x:Key="Opt.Hz1000" xml:space="preserve">1000 Гц (лише кабель)</sys:String>
+    <sys:String x:Key="Opt.Hz250" xml:space="preserve">250 Гц (стандарт)</sys:String>
+    <sys:String x:Key="Opt.PollingGlobal" xml:space="preserve">Глобальна (налаштування геймпада)</sys:String>
+    <sys:String x:Key="Tip.Polling" xml:space="preserve">Як часто геймпад передає дані на ПК, поки активний цей профіль (режим ПК). «Глобальна» — за спільним налаштуванням угорі. 250 Гц і 1000 Гц перевизначають його для цього профілю; 1000 Гц працює лише через кабель, через донгл геймпад завжди використовує 250 Гц.</sys:String>
+    <sys:String x:Key="Tip.GlobalPolling" xml:space="preserve">Частота геймпада для всіх профілів із «Глобальною». Змінюється на геймпаді одразу. 1000 Гц працює лише через кабель, тож через донгл пропонується лише 250 Гц.</sys:String>
+    <sys:String x:Key="E.PollingFailed" xml:space="preserve">Геймпад не підтвердив частоту опитування {0} Гц. Поточне значення прочитано знову.</sys:String>
     <sys:String x:Key="F.Effect" xml:space="preserve">Ефект підсвітки</sys:String>
     <sys:String x:Key="F.Color" xml:space="preserve">Колір</sys:String>
     <sys:String x:Key="F.Brightness" xml:space="preserve">Яскравість</sys:String>
@@ -201,6 +246,9 @@
     <sys:String x:Key="E.EmptyProfileName" xml:space="preserve">порожнє ім'я профілю — не записую</sys:String>
     <sys:String x:Key="E.ControllerNameRule" xml:space="preserve">ім'я має містити 3–24 латинських символи</sys:String>
     <sys:String x:Key="E.ControllerRejected" xml:space="preserve">геймпад відхилив запис</sys:String>
+    <sys:String x:Key="E.PcNoRename" xml:space="preserve">назву геймпада можна змінити лише в режимі Xbox</sys:String>
+    <sys:String x:Key="E.PcCantStore" xml:space="preserve">{0}: режим PC не може зберегти {1}</sys:String>
+    <sys:String x:Key="E.XboxCantStore" xml:space="preserve">{0}: клавіші клавіатури й медіаклавіші працюють лише в режимі PC. Перемкніть геймпад у режим PC, щоб записати цей профіль.</sys:String>
     <sys:String x:Key="E.NameReadsAs" xml:space="preserve">після запису ім'я читається як '{0}'</sys:String>
 
     <!--  settings  -->
@@ -284,6 +332,8 @@
     <sys:String x:Key="Cal.RightTrigger" xml:space="preserve">Правий тригер</sys:String>
     <sys:String x:Key="Cal.Raw" xml:space="preserve">датчик {0} / {1}</sys:String>
     <sys:String x:Key="Cal.RawTrig" xml:space="preserve">датчик {0}</sys:String>
+    <sys:String x:Key="Cal.Position" xml:space="preserve">X {0}% · Y {1}%</sys:String>
+    <sys:String x:Key="Cal.TriggerPosition" xml:space="preserve">{0}%</sys:String>
     <sys:String x:Key="Cal.ButtonsNote" xml:space="preserve">M1–M6 підсвічують кнопки, на які вони перепризначені.</sys:String>
     <sys:String x:Key="Cal.Current" xml:space="preserve">Поточне калібрування (сирі значення датчиків)</sys:String>
     <sys:String x:Key="Cal.RestoreFactory" xml:space="preserve">Відновити оригінальне</sys:String>

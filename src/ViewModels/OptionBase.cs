@@ -45,6 +45,9 @@ namespace WolverineTool.ViewModels
         /// <summary>Dark letter for the colored face buttons.</summary>
         public string? IconTextDark { get; init; }
 
+        /// <summary>Shown but not selectable (e.g. 1000 Hz on the dongle).</summary>
+        public bool IsEnabled { get; init; } = true;
+
         /// <summary>Optional explanation shown as a tooltip.</summary>
         public Func<string>? TipText { get; init; }
 

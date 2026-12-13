@@ -1,0 +1,8 @@
+# name | size | class | id | args (hex) — read-only: dongle detection (Synapse: dock extended FW answers only through the dongle)
+Dock firmware           | 02 | 00 | 91 |
+Dock serial             | 16 | 00 | 92 |
+Dock extended firmware  | 04 | 00 | 93 |
+Firmware                | 02 | 00 | 81 |
+Polling period          | 01 | 00 | 85 |
+Profile polling p1      | 02 | 00 | 8E | 01
+Profile polling p2      | 02 | 00 | 8E | 02

@@ -1,0 +1,9 @@
+# name | size | class | id | args
+p1 static mode1 | 50 | 0F | 82 | 01 00 0D 00 01
+p1 static mode0 | 50 | 0F | 82 | 01 00 0D 00 00
+p2 static mode1 | 50 | 0F | 82 | 02 00 0D 00 01
+p2 static mode0 | 50 | 0F | 82 | 02 00 0D 00 00
+p3 static mode1 | 50 | 0F | 82 | 03 00 0D 00 01
+p3 static mode0 | 50 | 0F | 82 | 03 00 0D 00 00
+p4 static mode1 | 50 | 0F | 82 | 04 00 0D 00 01
+p4 static mode0 | 50 | 0F | 82 | 04 00 0D 00 00

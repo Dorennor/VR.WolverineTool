@@ -13,6 +13,7 @@
     WindowStartupLocation="CenterScreen">
     <Window.Resources>
         <conv:TakenByOtherSlotOpacityConverter x:Key="TakenOpacity" />
+        <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
         <!--  M1–M6 target: optional icon + label; the explanation (if any) as a tooltip  -->
         <DataTemplate x:Key="MappingTargetTemplate">
             <StackPanel
@@ -148,14 +149,19 @@
                             ToolTip="{DynamicResource H.GetUpdaterTip}" />
                     </StackPanel>
                     <WrapPanel VerticalAlignment="Center">
-                        <StackPanel Margin="0,0,24,0" Orientation="Horizontal">
+                        <!--  the controller's own name: read and changed in Xbox mode; PC mode shows the last one read  -->
+                        <StackPanel
+                            x:Name="ControllerNamePanel"
+                            Margin="0,0,24,0"
+                            Orientation="Horizontal"
+                            ToolTipService.ShowOnDisabled="True">
                             <TextBlock
                                 Margin="0,0,8,0"
                                 Style="{StaticResource Muted}"
                                 Text="{DynamicResource H.Controller}" />
                             <TextBox
                                 x:Name="ControllerNameBox"
-                                Width="220"
+                                Width="170"
                                 IsEnabled="False"
                                 MaxLength="24" />
                             <Button
@@ -179,10 +185,74 @@
                                 FontWeight="SemiBold"
                                 Text="—" />
                         </StackPanel>
-                        <TextBlock
-                            x:Name="DeviceInfoText"
+                        <!--  PC mode only: the controller-wide polling rate  -->
+                        <StackPanel
+                            x:Name="GlobalPollingPanel"
+                            Margin="0,0,24,0"
                             VerticalAlignment="Center"
-                            Style="{StaticResource Muted}" />
+                            Orientation="Horizontal"
+                            ToolTip="{DynamicResource Tip.GlobalPolling}"
+                            Visibility="Collapsed">
+                            <TextBlock
+                                Margin="0,0,8,0"
+                                VerticalAlignment="Center"
+                                Style="{StaticResource Muted}"
+                                Text="{DynamicResource H.Polling}" />
+                            <!--  items set in code: 1000 Hz only on the cable  -->
+                            <ComboBox
+                                x:Name="GlobalPollingCombo"
+                                Width="190"
+                                DisplayMemberPath="Label"
+                                IsEnabled="False"
+                                SelectedValuePath="Key"
+                                SelectionChanged="GlobalPolling_Changed">
+                                <!--  on the dongle 1000 Hz is listed but greyed out  -->
+                                <ComboBox.ItemContainerStyle>
+                                    <Style BasedOn="{StaticResource {x:Type ComboBoxItem}}" TargetType="ComboBoxItem">
+                                        <Setter Property="IsEnabled" Value="{Binding IsEnabled}" />
+                                    </Style>
+                                </ComboBox.ItemContainerStyle>
+                            </ComboBox>
+                        </StackPanel>
+                        <!--  firmware, battery and serial wrap as one group  -->
+                        <StackPanel VerticalAlignment="Center" Orientation="Horizontal">
+                            <TextBlock
+                                x:Name="DeviceInfoText"
+                                VerticalAlignment="Center"
+                                Style="{StaticResource Muted}" />
+                            <!--  serial: selectable read-only text + copy  -->
+                            <StackPanel
+                                x:Name="SerialPanel"
+                                VerticalAlignment="Center"
+                                Orientation="Horizontal"
+                                Visibility="Collapsed">
+                                <TextBlock
+                                    Margin="0,0,4,0"
+                                    VerticalAlignment="Center"
+                                    Style="{StaticResource Muted}"
+                                    Text="{DynamicResource H.Serial}" />
+                                <TextBox
+                                    x:Name="SerialBox"
+                                    MinHeight="0"
+                                    Margin="0"
+                                    Padding="0"
+                                    VerticalAlignment="Center"
+                                    VerticalContentAlignment="Center"
+                                    Background="Transparent"
+                                    BorderThickness="0"
+                                    IsReadOnly="True"
+                                    IsReadOnlyCaretVisible="False" />
+                                <Button
+                                    x:Name="CopySerialButton"
+                                    Margin="6,0,0,0"
+                                    Padding="6,3"
+                                    VerticalAlignment="Center"
+                                    Click="CopySerial_Click"
+                                    Content="&#xE8C8;"
+                                    FontFamily="{StaticResource IconFont}"
+                                    ToolTip="{DynamicResource H.CopySerial}" />
+                            </StackPanel>
+                        </StackPanel>
                     </WrapPanel>
                 </DockPanel>
             </StackPanel>
@@ -253,10 +323,24 @@
                         ToolTip="{DynamicResource Slots.WriteAllTip}" />
                 </StackPanel>
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
-                    <ItemsControl x:Name="SlotsList">
+                    <ItemsControl x:Name="SlotsList" Margin="0,0,12,0">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate DataType="{x:Type vm:SlotViewModel}">
-                                <Border Style="{StaticResource Card}">
+                                <!--  the active slot gets a green frame, visible at a glance; a click opens its profile  -->
+                                <Border MouseLeftButtonUp="SlotCard_Click" Tag="{Binding}">
+                                    <Border.Style>
+                                        <Style BasedOn="{StaticResource Card}" TargetType="Border">
+                                            <Style.Triggers>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Setter Property="Background" Value="{DynamicResource CardBackgroundFillColorSecondaryBrush}" />
+                                                </Trigger>
+                                                <DataTrigger Binding="{Binding IsActive}" Value="True">
+                                                    <Setter Property="BorderBrush" Value="#3FB950" />
+                                                    <Setter Property="BorderThickness" Value="1.5" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Border.Style>
                                     <StackPanel>
                                         <DockPanel>
                                             <TextBlock
@@ -267,13 +351,15 @@
                                                 Margin="8,0,0,0"
                                                 Style="{StaticResource Muted}"
                                                 Text="{Binding Shortcut}" />
-                                            <TextBlock
-                                                Margin="8,0,0,0"
+                                            <Border
+                                                Margin="10,0,0,0"
+                                                Padding="9,2,9,3"
+                                                HorizontalAlignment="Left"
                                                 VerticalAlignment="Center"
-                                                Foreground="#3FB950"
-                                                Text="{DynamicResource Slot.Active}">
-                                                <TextBlock.Style>
-                                                    <Style TargetType="TextBlock">
+                                                Background="#3FB950"
+                                                CornerRadius="10">
+                                                <Border.Style>
+                                                    <Style TargetType="Border">
                                                         <Setter Property="Visibility" Value="Collapsed" />
                                                         <Style.Triggers>
                                                             <DataTrigger Binding="{Binding IsActive}" Value="True">
@@ -281,8 +367,13 @@
                                                             </DataTrigger>
                                                         </Style.Triggers>
                                                     </Style>
-                                                </TextBlock.Style>
-                                            </TextBlock>
+                                                </Border.Style>
+                                                <TextBlock
+                                                    FontSize="13"
+                                                    FontWeight="Bold"
+                                                    Foreground="#0D1117"
+                                                    Text="{DynamicResource Slot.Active}" />
+                                            </Border>
                                         </DockPanel>
                                         <StackPanel Margin="0,6,0,0" Orientation="Horizontal">
                                             <TextBlock Style="{StaticResource Muted}" Text="{DynamicResource Slot.OnController}" />
@@ -356,12 +447,23 @@
                                                 Content="{DynamicResource Slot.ToLibrary}"
                                                 Tag="{Binding}"
                                                 ToolTip="{DynamicResource Slot.ToLibraryTip}" />
+                                            <!--  hidden on the slot that is already active  -->
                                             <Button
                                                 Margin="0,0,6,6"
                                                 Click="ActivateSlot_Click"
                                                 Content="{DynamicResource Slot.Activate}"
                                                 IsEnabled="{Binding DataContext.CanWrite, RelativeSource={RelativeSource AncestorType=Window}}"
-                                                Tag="{Binding}" />
+                                                Tag="{Binding}">
+                                                <Button.Style>
+                                                    <Style BasedOn="{StaticResource {x:Type Button}}" TargetType="Button">
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsActive}" Value="True">
+                                                                <Setter Property="Visibility" Value="Collapsed" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Button.Style>
+                                            </Button>
                                         </WrapPanel>
                                     </StackPanel>
                                 </Border>
@@ -576,6 +678,17 @@
                                                 VerticalAlignment="Center"
                                                 FontWeight="SemiBold"
                                                 Text="{Binding Button}" />
+                                            <!--  keyboard key: click, then press the key (PC mode only)  -->
+                                            <Button
+                                                MinWidth="120"
+                                                Margin="6,0,0,0"
+                                                Click="KeyCapture_Click"
+                                                Content="{Binding KeyText}"
+                                                DockPanel.Dock="Right"
+                                                LostKeyboardFocus="KeyCapture_LostFocus"
+                                                PreviewKeyDown="KeyCapture_PreviewKeyDown"
+                                                ToolTip="{DynamicResource Tip.KeyCapture}"
+                                                Visibility="{Binding IsKey, Converter={StaticResource BoolToVisibility}}" />
                                             <ComboBox
                                                 DropDownClosed="MappingCombo_DropDownClosed"
                                                 DropDownOpened="MappingCombo_DropDownOpened"
@@ -583,7 +696,7 @@
                                                 ItemTemplate="{StaticResource MappingTargetTemplate}"
                                                 ItemsSource="{x:Static vm:EditorOptions.MappingTargets}"
                                                 LostKeyboardFocus="MappingCombo_LostFocus"
-                                                SelectedValue="{Binding Target, Mode=TwoWay}"
+                                                SelectedValue="{Binding Choice, Mode=TwoWay}"
                                                 SelectedValuePath="Key"
                                                 Tag="{Binding Button}"
                                                 ToolTip="{Binding SelectedItem.Tip, RelativeSource={RelativeSource Self}}"
@@ -791,6 +904,16 @@
                                     Value="{Binding SleepMinutes}" />
                             </StackPanel>
                         </Grid>
+                        <StackPanel Margin="0,10,0,0" ToolTip="{DynamicResource Tip.Polling}">
+                            <TextBlock Style="{StaticResource Muted}" Text="{DynamicResource Ed.Polling}" />
+                            <ComboBox
+                                Width="190"
+                                HorizontalAlignment="Left"
+                                DisplayMemberPath="Label"
+                                ItemsSource="{x:Static vm:EditorOptions.ProfilePollingRates}"
+                                SelectedValue="{Binding PollingHz}"
+                                SelectedValuePath="Key" />
+                        </StackPanel>
 
                         <TextBlock Style="{StaticResource SectionTitle}" Text="{DynamicResource Ed.Lighting}" />
                         <StackPanel DataContext="{Binding Lighting}">
@@ -924,6 +1047,7 @@
         <!--  log  -->
         <Expander
             x:Name="LogExpander"
+            Expanded="LogExpander_Expanded"
             Grid.Row="2"
             Margin="0,12,0,0"
             Header="{DynamicResource Log.Title}"
