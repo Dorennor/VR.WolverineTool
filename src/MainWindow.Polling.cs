@@ -52,10 +52,10 @@ namespace WolverineTool
             try
             {
                 var ok = await polling.WriteGlobalPollingAsync(hz);
-                this.Log($"global polling set to {hz} Hz: {(ok ? "verified" : "FAILED")}");
 
                 if (ok)
                 {
+                    this.Log($"global polling set to {hz} Hz: verified");
                     this.globalPolling = hz;
 
                     // Slots whose profile follows the global rate (or has no profile assigned) follow it on the controller too.
@@ -68,6 +68,7 @@ namespace WolverineTool
                 }
                 else
                 {
+                    this.Log($"global polling set to {hz} Hz: FAILED");
                     this.Tell(Loc.F("E.PollingFailed", hz), DialogKind.Warning);
                     await this.LoadGlobalPolling();
                 }

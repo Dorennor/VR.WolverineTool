@@ -30,6 +30,7 @@ namespace WolverineTool
     {
         /// <summary>The on-screen log keeps the last lines only (the file has everything).</summary>
         private const int MaxLogLines = 3000;
+
         private const int KeptLogLines = 2000;
 
         private static readonly SolidColorBrush HealthyBrush = FrozenMedia.Brush(0x3F, 0xB9, 0x50);

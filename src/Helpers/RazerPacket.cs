@@ -15,6 +15,7 @@ namespace WolverineTool.Helpers
 
         // Offsets in the report (packet offset + 1 for the report id).
         private const int StatusOffset = 1;
+
         private const int TransactionOffset = 2;
         private const int SizeOffset = 6;
         private const int ClassOffset = 7;

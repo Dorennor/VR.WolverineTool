@@ -1041,9 +1041,9 @@
         <!--  log  -->
         <Expander
             x:Name="LogExpander"
-            Expanded="LogExpander_Expanded"
             Grid.Row="2"
             Margin="0,12,0,0"
+            Expanded="LogExpander_Expanded"
             Header="{DynamicResource Log.Title}"
             IsExpanded="False">
             <TextBox

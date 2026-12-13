@@ -20,6 +20,7 @@ namespace WolverineTool.Services.Hid
 
         // Value positions in the calibration record (16-bit big-endian, after the analog id).
         private const int LeftStickField = 0;
+
         private const int RightStickField = 6;
         private const int LeftTriggerField = 12;
         private const int RightTriggerField = 14;

@@ -10,7 +10,6 @@ using WolverineTool.Interfaces;
 using WolverineTool.Localization;
 using WolverineTool.Models.Calibration;
 using WolverineTool.Models.Enums;
-using WolverineTool.Services;
 using WolverineTool.Services.Calibration;
 
 namespace WolverineTool.Views
@@ -48,6 +47,7 @@ namespace WolverineTool.Views
 
         // Display only: steady sensor numbers at rest (see SensorStabilizer).
         private readonly SensorStabilizer[] sensors = [new(), new(), new(), new(), new(), new()];
+
         private InputState? lastInput;
         private readonly Dictionary<GamepadButtons, Border> chips = [];
         private bool polling;

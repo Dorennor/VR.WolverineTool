@@ -16,6 +16,7 @@ namespace WolverineTool.Helpers
 
         /// <summary>Consumer usages the Xbox-mode targets VOLUMEPLUS / VOLUMEMINUS stand for.</summary>
         public const int VolumeUp = 0xE9;
+
         public const int VolumeDown = 0xEA;
 
         /// <summary>M1..M6 = button ids 16..21 (the only ids the firmware lets us remap).</summary>

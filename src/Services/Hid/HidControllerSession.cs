@@ -41,6 +41,7 @@ namespace WolverineTool.Services.Hid
 
         /// <summary>Connected through the HyperSpeed dongle (from the last info read): no 1000 Hz there.</summary>
         private bool onDongle;
+
         private bool disposed;
 
         public HidControllerSession(IRazerTransport transport, IAppLog log)

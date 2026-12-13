@@ -1,4 +1,3 @@
-using WolverineTool.Models.Device;
 using WolverineTool.Models.Enums;
 using WolverineTool.Services;
 

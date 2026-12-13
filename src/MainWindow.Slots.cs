@@ -10,7 +10,6 @@ using WolverineTool.Localization;
 using WolverineTool.Models;
 using WolverineTool.Models.Enums;
 using WolverineTool.Models.Storage;
-using WolverineTool.Services;
 using WolverineTool.ViewModels;
 
 namespace WolverineTool
