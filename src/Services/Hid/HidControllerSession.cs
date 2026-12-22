@@ -31,6 +31,7 @@ namespace WolverineTool.Services.Hid
         private const byte LightingRegion = 0;
         private const byte StaticEffect = 0x0D;
         private const int NameBytes = 64;
+        private const int NameHeaderBytes = 5;
 
         private readonly IRazerTransport transport;
         private readonly RazerProtocol protocol;
@@ -168,13 +169,9 @@ namespace WolverineTool.Services.Hid
             return (int)Math.Round(value * 100 / 255.0);
         }
 
-        private static string? DecodeName(byte[] reply)
+        /// <summary>UTF-16LE text, zero-terminated.</summary>
+        private static string DecodeName(ReadOnlySpan<byte> text)
         {
-            // Profile, offset (2), size (2), then UTF-16LE text, zero-terminated.
-            if (reply.Length < 5)
-                return null;
-
-            var text = reply.AsSpan(5);
             var length = 0;
 
             while (length + 1 < text.Length && (text[length] != 0 || text[length + 1] != 0))
@@ -182,6 +179,12 @@ namespace WolverineTool.Services.Hid
 
             return Encoding.Unicode.GetString(text[..length]);
         }
+
+        /// <summary>
+        /// Name bytes in one packet (whole UTF-16 characters): 64 in PC mode, 44 in Xbox mode. Always a single packet: the
+        /// firmware ignores the offset and answers with the start of the name again (seen 2026-12-23).
+        /// </summary>
+        private int NameBlock => Math.Min(NameBytes, (this.transport.MaxData - NameHeaderBytes) / 2 * 2);
 
         private T Locked<T>(Func<T> action)
         {
@@ -327,10 +330,11 @@ namespace WolverineTool.Services.Hid
         {
             var data = this.Get(RazerCommands.ProfileName, (byte)slot, 0, 0, 0, NameBytes);
 
-            if (data == null)
+            // Profile, offset (2), size (2), then the text.
+            if (data == null || data.Length < NameHeaderBytes)
                 return null;
 
-            return DecodeName(data);
+            return DecodeName(data.AsSpan(NameHeaderBytes, Math.Min(data.Length - NameHeaderBytes, this.NameBlock)));
         }
 
         private SlotRead ReadSlotStable(int slot)
@@ -637,7 +641,9 @@ namespace WolverineTool.Services.Hid
         private List<string> WriteSlotOnce(byte profileId, Profile profile, IList<uint> customColorsBgr)
         {
             var refused = new List<string>();
-            this.WriteName(profileId, Profile.Sanitize(profile.Name));
+
+            if (!this.WriteName(profileId, Profile.Sanitize(profile.Name)))
+                refused.Add(Loc.F("E.XboxNameTooLong", this.NameBlock / 2));
 
             foreach (var entry in profile.Mapping)
             {
@@ -675,17 +681,24 @@ namespace WolverineTool.Services.Hid
 
         /// <summary>
         /// UTF-16LE like Xbox mode and Synapse (05/08: profile, offset, total size, bytes). Written as one zero-padded
-        /// 64-byte block so no letters of a longer old name remain. Names are at most 24 ASCII characters.
+        /// block so no letters of a longer old name remain. Names are at most 24 ASCII characters.
+        /// False when the name doesn't fit the packet (nothing is written then).
         /// </summary>
-        private void WriteName(byte profileId, string name)
+        private bool WriteName(byte profileId, string name)
         {
             if (this.ReadName(profileId) == name)
-                return;
+                return true;
 
             var text = Encoding.Unicode.GetBytes(name);
-            var block = new byte[NameBytes];
-            text.AsSpan(0, Math.Min(text.Length, NameBytes - 2)).CopyTo(block);
+            var block = new byte[this.NameBlock];
+
+            if (text.Length > block.Length)
+                return false;
+
+            text.CopyTo(block, 0);
             this.Set(RazerCommands.SetProfileName, [profileId, 0, 0, 0, NameBytes, .. block]);
+
+            return true;
         }
 
         private void WriteStick(byte profileId, byte stick, int deadzone, int clutch, Profile profile)

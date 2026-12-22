@@ -3,6 +3,7 @@ using System.Runtime.InteropServices;
 
 using Microsoft.Win32.SafeHandles;
 
+using WolverineTool.Helpers;
 using WolverineTool.Interfaces;
 
 namespace WolverineTool.Services.Hid
@@ -25,6 +26,8 @@ namespace WolverineTool.Services.Hid
             if (this.handle.IsInvalid)
                 throw new IOException($"can't open the controller's HID interface (error {Marshal.GetLastPInvokeError()})");
         }
+
+        public int MaxData => RazerPacket.MaxData;
 
         public bool SetFeature(byte[] report)
         {

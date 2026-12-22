@@ -241,6 +241,7 @@
 
     <!--  device errors  -->
     <sys:String x:Key="E.EmptyProfileName" xml:space="preserve">порожнє ім'я профілю — не записую</sys:String>
+    <sys:String x:Key="E.XboxNameTooLong" xml:space="preserve">У режимі Xbox назва профілю може мати щонайбільше {0} символи.</sys:String>
     <sys:String x:Key="E.ControllerNameRule" xml:space="preserve">ім'я має містити 3–24 латинських символи</sys:String>
     <sys:String x:Key="E.ControllerRejected" xml:space="preserve">геймпад відхилив запис</sys:String>
     <sys:String x:Key="E.PcNoRename" xml:space="preserve">назву геймпада можна змінити лише в режимі Xbox</sys:String>

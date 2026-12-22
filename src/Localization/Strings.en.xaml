@@ -241,6 +241,7 @@
 
     <!--  device errors  -->
     <sys:String x:Key="E.EmptyProfileName" xml:space="preserve">empty profile name — not writing</sys:String>
+    <sys:String x:Key="E.XboxNameTooLong" xml:space="preserve">In Xbox mode a profile name can have at most {0} characters.</sys:String>
     <sys:String x:Key="E.ControllerNameRule" xml:space="preserve">the name must be 3–24 Latin characters</sys:String>
     <sys:String x:Key="E.ControllerRejected" xml:space="preserve">the controller rejected the write</sys:String>
     <sys:String x:Key="E.PcNoRename" xml:space="preserve">the controller name can only be changed in Xbox mode</sys:String>

@@ -16,6 +16,8 @@ namespace WolverineTool.Tests.Fakes
 
         public List<byte[]> Requests { get; } = [];
 
+        public int MaxData { get; set; } = RazerPacket.MaxData;
+
         public int BusyReplies { get; set; }
 
         /// <summary>The set requests: class, id, then the payload.</summary>
