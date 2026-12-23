@@ -1,9 +1,9 @@
 using System.Windows;
 using System.Windows.Threading;
 
-using WolverineTool.Localization;
+using VR.WolverineTool.Localization;
 
-namespace WolverineTool
+namespace VR.WolverineTool
 {
     /// <summary>The controller's serial number in the controller row: selectable, with a copy button.</summary>
     public partial class MainWindow

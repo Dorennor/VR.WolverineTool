@@ -1,4 +1,4 @@
-namespace WolverineTool.Models.Storage
+namespace VR.WolverineTool.Models.Storage
 {
     public record WriteJournalEntry(int Slot, string ProfileId, string ProfileName);
 }

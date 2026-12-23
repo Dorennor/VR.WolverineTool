@@ -1,6 +1,6 @@
-using WolverineTool.Models;
+using VR.WolverineTool.Models;
 
-namespace WolverineTool.Helpers
+namespace VR.WolverineTool.Helpers
 {
     /// <summary>
     /// M1–M6 bindings in PC mode (command 02/8C): function id + data. Button codes are Synapse's controller ids

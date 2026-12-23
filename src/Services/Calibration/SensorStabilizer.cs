@@ -1,4 +1,4 @@
-namespace WolverineTool.Services.Calibration
+namespace VR.WolverineTool.Services.Calibration
 {
     /// <summary>
     /// Display-only hysteresis for a raw sensor value: Hall sensors wobble by a few counts at rest, which looked like

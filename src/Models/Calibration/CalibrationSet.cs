@@ -1,4 +1,4 @@
-namespace WolverineTool.Models.Calibration
+namespace VR.WolverineTool.Models.Calibration
 {
     /// <remarks>
     /// Trigger calibration is NOT readable on the Wolverine V3 Pro: GetTriggerCalibrationData(1|2)

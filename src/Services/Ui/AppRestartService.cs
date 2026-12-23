@@ -2,14 +2,12 @@ using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Windows;
 
-using Windows.ApplicationModel;
+using VR.WolverineTool.Interfaces;
+using VR.WolverineTool.Localization;
+using VR.WolverineTool.Models.Enums;
+using VR.WolverineTool.Views;
 
-using WolverineTool.Interfaces;
-using WolverineTool.Localization;
-using WolverineTool.Models.Enums;
-using WolverineTool.Views;
-
-namespace WolverineTool.Services.Ui
+namespace VR.WolverineTool.Services.Ui
 {
     public partial class AppRestartService : IAppRestartService
     {
@@ -37,21 +35,20 @@ namespace WolverineTool.Services.Ui
         }
 
         /// <remarks>
-        /// The new instance starts ~3 s after this one has exited (ping as a portable sleep): launching it while the old
-        /// process still holds the controller makes the new connection stall.
+        /// The new instance starts ~3 s after this one has exited (ping as a portable sleep), when its log and session files are closed.
         /// </remarks>
         public void Restart()
         {
             try
             {
-                var familyName = Package.Current.Id.FamilyName;
+                var executable = Environment.ProcessPath ?? throw new InvalidOperationException("unknown program path");
                 this.log.Write("restarting app");
                 this.saveSession?.Invoke();
 
                 // The new instance must come to the front: the controller only talks to the foreground app.
                 AllowSetForegroundWindow(AnyProcess);
 
-                var start = new ProcessStartInfo("cmd.exe", $"/c ping -n 4 127.0.0.1 >nul & start \"\" explorer.exe shell:AppsFolder\\{familyName}!App")
+                var start = new ProcessStartInfo("cmd.exe", $"/c ping -n 4 127.0.0.1 >nul & start \"\" \"{executable}\"")
                 {
                     CreateNoWindow = true,
                     UseShellExecute = false,

@@ -1,7 +1,8 @@
-using WolverineTool.Models.Calibration;
-using WolverineTool.Models.Enums;
+using VR.WolverineTool.Helpers;
+using VR.WolverineTool.Models.Calibration;
+using VR.WolverineTool.Models.Enums;
 
-namespace WolverineTool.Services.Calibration
+namespace VR.WolverineTool.Services.Calibration
 {
     /// <summary>
     /// Trigger calibration wizard (Razer's method): measure the released value, then fully press
@@ -213,7 +214,7 @@ namespace WolverineTool.Services.Calibration
 
         private static int ClampToAdc(double value)
         {
-            return (int)Math.Clamp(Math.Round(value), 0, WolverineDevice.AdcMax);
+            return (int)Math.Clamp(Math.Round(value), 0, AdcRange.Max);
         }
     }
 }

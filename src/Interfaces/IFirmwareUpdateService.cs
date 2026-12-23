@@ -1,6 +1,6 @@
-using WolverineTool.Models.Device;
+using VR.WolverineTool.Models.Device;
 
-namespace WolverineTool.Interfaces
+namespace VR.WolverineTool.Interfaces
 {
     /// <summary>
     /// Asks Razer's public firmware manifests (the same ones Razer's app uses) for the latest versions.

@@ -1,4 +1,4 @@
-namespace WolverineTool.ViewModels
+namespace VR.WolverineTool.ViewModels
 {
     public class Option : OptionBase<string>
     {

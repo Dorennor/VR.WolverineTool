@@ -1,10 +1,11 @@
 using System.Globalization;
 using System.Text.Json;
 
-using WolverineTool.Services.Gip;
-using WolverineTool.Services.Hid;
+using VR.WolverineTool.Models.Device;
+using VR.WolverineTool.Models.Enums;
+using VR.WolverineTool.Services.Device;
 
-namespace WolverineTool.Tools.GipProbe
+namespace VR.WolverineTool.Tools.GipProbe
 {
     /// <summary>The driver answers only the foreground process, so the probe needs a window. Reads (or "write-test SLOT BACKUPFILE"), then closes itself.</summary>
     public class ProbeWindow : Form
@@ -12,6 +13,8 @@ namespace WolverineTool.Tools.GipProbe
         private const int SlotCount = 4;
         private const int FocusWaitSteps = 250;
         private const int FocusStepMs = 100;
+
+        private static readonly RazerCommand[] ExtraCommands = [new(8, 0x00, 0x87), new(2, 0x00, 0x86), new(2, 0x00, 0x91), new(4, 0x00, 0x93)];
 
         private readonly ProbeLog log = new();
         private readonly string[] arguments;
@@ -42,6 +45,7 @@ namespace WolverineTool.Tools.GipProbe
                 else
                 {
                     await this.ReadEverythingAsync();
+                    await this.ReadExtraAsync();
                 }
             }
             catch (Exception exception)
@@ -74,7 +78,7 @@ namespace WolverineTool.Tools.GipProbe
 
         private async Task ReadEverythingAsync()
         {
-            using var session = new HidControllerSession(await Task.Run(() => new GipTransport()), this.log, TimeSpan.Zero, TimeSpan.FromMilliseconds(300));
+            using var session = new ControllerSession(await Task.Run(() => new GipTransport()), this.log, ControllerMode.Xbox, TimeSpan.Zero, TimeSpan.FromMilliseconds(300));
             var health = await session.HealthCheckAsync();
             this.log.Write($"### health ok={health.Healthy} {health.Reason} {health.Info}");
 
@@ -86,6 +90,19 @@ namespace WolverineTool.Tools.GipProbe
 
             this.log.Write($"### calibration {await session.ReadCalibrationAsync()}");
             this.log.Write($"### adc {await session.ReadAdcAsync()}");
+        }
+
+        /// <summary>Commands the app itself does not use.</summary>
+        private async Task ReadExtraAsync()
+        {
+            using var transport = await Task.Run(() => new GipTransport());
+            var protocol = new RazerProtocol(transport, TimeSpan.Zero);
+
+            foreach (var command in ExtraCommands)
+            {
+                var reply = protocol.Get(command);
+                this.log.Write($"### {command}: {reply?.StatusText ?? "no answer"} {Convert.ToHexString(reply?.Data ?? [])}");
+            }
         }
     }
 }

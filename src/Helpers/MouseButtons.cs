@@ -1,6 +1,6 @@
-using WolverineTool.Localization;
+using VR.WolverineTool.Localization;
 
-namespace WolverineTool.Helpers
+namespace VR.WolverineTool.Helpers
 {
     /// <summary>
     /// Mouse bindings in PC mode (function 0x01 "ButtonCode", one byte; Synapse's button ids). Synapse's controller engine

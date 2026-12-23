@@ -2,10 +2,10 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-using WolverineTool.Helpers;
-using WolverineTool.Localization;
+using VR.WolverineTool.Helpers;
+using VR.WolverineTool.Localization;
 
-namespace WolverineTool.Models
+namespace VR.WolverineTool.Models
 {
     /// <summary>
     /// One on-board profile: everything the controller stores per slot.

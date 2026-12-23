@@ -1,18 +1,18 @@
 using System.Windows;
 using System.Windows.Controls;
 
-using WolverineTool.Helpers;
-using WolverineTool.Interfaces;
-using WolverineTool.Localization;
-using WolverineTool.Models.Device;
-using WolverineTool.Models.Enums;
-using WolverineTool.ViewModels;
+using VR.WolverineTool.Helpers;
+using VR.WolverineTool.Interfaces;
+using VR.WolverineTool.Localization;
+using VR.WolverineTool.Models.Device;
+using VR.WolverineTool.Models.Enums;
+using VR.WolverineTool.ViewModels;
 
-namespace WolverineTool
+namespace VR.WolverineTool
 {
     /// <summary>
-    /// The controller-wide polling rate (PC mode; Xbox mode when Razer's library reports it). Profiles also carry their own
-    /// (PC mode). 1000 Hz is the cable-only mode: on the dongle (or an unknown connection) only 250 Hz is offered.
+    /// The controller-wide polling rate. Profiles also carry their own.
+    /// 1000 Hz is the cable-only mode: on the dongle (or an unknown connection) only 250 Hz is offered.
     /// </summary>
     public partial class MainWindow
     {
@@ -25,7 +25,7 @@ namespace WolverineTool
         private int? globalPolling;
 
         /// <summary>Only a confirmed cable connection gets the 1000 Hz option.</summary>
-        private bool OnCable => this.lastInfo is { DockFwRaw: DeviceInfo.NoDongle };
+        private bool OnCable => this.lastInfo is { Path: ConnectionPath.Cable };
 
         private async Task LoadGlobalPolling()
         {

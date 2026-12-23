@@ -1,5 +1,5 @@
 <Window
-    x:Class="WolverineTool.Views.CalibrationWindow"
+    x:Class="VR.WolverineTool.Views.CalibrationWindow"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     Title="{DynamicResource Cal.Title}"

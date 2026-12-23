@@ -1,4 +1,4 @@
-namespace WolverineTool.Models.Enums
+namespace VR.WolverineTool.Models.Enums
 {
     /// <summary>What Windows (Plug and Play) knows about the controller.</summary>
     public enum Presence

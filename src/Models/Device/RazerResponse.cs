@@ -1,4 +1,4 @@
-namespace WolverineTool.Models.Device
+namespace VR.WolverineTool.Models.Device
 {
     /// <summary>A reply to a <see cref="RazerCommand"/>: the controller's status and the data bytes it returned.</summary>
     public record RazerResponse(byte Status, byte[] Data)

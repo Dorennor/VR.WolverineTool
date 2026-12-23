@@ -1,6 +1,6 @@
-using WolverineTool.Models.Calibration;
+using VR.WolverineTool.Models.Calibration;
 
-namespace WolverineTool.Interfaces
+namespace VR.WolverineTool.Interfaces
 {
     /// <summary>What the calibration &amp; test window needs from a controller connection (Xbox or PC mode).</summary>
     public interface ICalibrationDevice

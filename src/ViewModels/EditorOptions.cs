@@ -1,10 +1,10 @@
 using System.Windows.Media;
 
-using WolverineTool.Helpers;
-using WolverineTool.Localization;
-using WolverineTool.Models;
+using VR.WolverineTool.Helpers;
+using VR.WolverineTool.Localization;
+using VR.WolverineTool.Models;
 
-namespace WolverineTool.ViewModels
+namespace VR.WolverineTool.ViewModels
 {
     /// <summary>Choice lists for the editor (labels follow the current language).</summary>
     public static class EditorOptions

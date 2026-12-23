@@ -2,10 +2,10 @@ using System.Globalization;
 using System.IO;
 using System.Text.RegularExpressions;
 
-using WolverineTool.Interfaces;
-using WolverineTool.Models.Settings;
+using VR.WolverineTool.Interfaces;
+using VR.WolverineTool.Models.Settings;
 
-namespace WolverineTool.Services
+namespace VR.WolverineTool.Services
 {
     /// <summary>Files older than the LogRetentionDays setting are deleted (today counts as day 1).</summary>
     public partial class AppLog : IAppLog

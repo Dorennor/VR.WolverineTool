@@ -1,6 +1,5 @@
 ﻿using System.Collections.ObjectModel;
 using System.ComponentModel;
-using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Windows;
 using System.Windows.Data;
@@ -8,19 +7,15 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
 
-using ControllerAPIs;
+using VR.WolverineTool.Helpers;
+using VR.WolverineTool.Interfaces;
+using VR.WolverineTool.Localization;
+using VR.WolverineTool.Models;
+using VR.WolverineTool.Models.Enums;
+using VR.WolverineTool.ViewModels;
+using VR.WolverineTool.Views;
 
-using WolverineTool.Helpers;
-using WolverineTool.Interfaces;
-using WolverineTool.Localization;
-using WolverineTool.Models;
-using WolverineTool.Models.Enums;
-using WolverineTool.Native;
-using WolverineTool.Services;
-using WolverineTool.ViewModels;
-using WolverineTool.Views;
-
-namespace WolverineTool
+namespace VR.WolverineTool
 {
     /// <summary>
     /// Connection, slots, library and profile editor. Split by area: MainWindow.Connection, .Slots, .Library, .Editor, .Session.
@@ -45,6 +40,7 @@ namespace WolverineTool
         private readonly IBackupService backup;
         private readonly IDataMoveService dataMove;
         private readonly IFirmwareUpdateService firmwareUpdates;
+        private readonly IAppUpdateService appUpdates;
         private readonly IDevicePresenceService presenceService;
         private readonly IControllerSessionFactory deviceFactory;
         private readonly IAppRestartService restart;
@@ -72,6 +68,7 @@ namespace WolverineTool
             IBackupService backup,
             IDataMoveService dataMove,
             IFirmwareUpdateService firmwareUpdates,
+            IAppUpdateService appUpdates,
             IDevicePresenceService presenceService,
             IControllerSessionFactory deviceFactory,
             IAppRestartService restart,
@@ -85,6 +82,7 @@ namespace WolverineTool
             this.backup = backup;
             this.dataMove = dataMove;
             this.firmwareUpdates = firmwareUpdates;
+            this.appUpdates = appUpdates;
             this.presenceService = presenceService;
             this.deviceFactory = deviceFactory;
             this.restart = restart;
@@ -134,10 +132,9 @@ namespace WolverineTool
         public bool CanWrite => this.device != null && this.device.CanWrite && this.healthy && !this.busy;
 
         /// <summary>
-        /// Razer's library talks to the controller ONLY while this process owns the foreground window
-        /// (verified: in the background reads return zeros and connecting stalls). So the controller is
-        /// touched only while a window of the app is active; anything that comes up in the background
-        /// waits until the user comes back.
+        /// In Xbox mode Windows passes the controller's replies on ONLY to the process that owns the foreground window. So the
+        /// controller is touched only while a window of the app is active; anything that comes up in the background waits until
+        /// the user comes back.
         /// </summary>
         private static bool AppInForeground => Application.Current.Windows.OfType<Window>().Any(w => w.IsActive);
 
@@ -174,9 +171,10 @@ namespace WolverineTool
             this.ReadAllButton.IsEnabled = this.CanRead;
             this.WriteAllButton.IsEnabled = this.CanWrite;
             this.RecheckButton.IsEnabled = this.device != null && !this.busy;
+
             // The controller name only exists in Xbox mode.
-            this.RenameControllerButton.IsEnabled = this.CanWrite && this.device is WolverineDevice;
-            this.ControllerNameBox.IsEnabled = this.CanWrite && this.device is WolverineDevice;
+            this.RenameControllerButton.IsEnabled = this.CanWrite && this.device is { Mode: ControllerMode.Xbox };
+            this.ControllerNameBox.IsEnabled = this.CanWrite && this.device is { Mode: ControllerMode.Xbox };
 
             if (this.device is { Mode: ControllerMode.Pc })
                 this.ControllerNamePanel.ToolTip = Loc.T("Tip.NameXboxOnly");
@@ -304,10 +302,8 @@ namespace WolverineTool
 
         private void Startup()
         {
-            // From the assembly, not Package.Current: that throws when started without package identity (F5).
-            var version = Assembly.GetExecutingAssembly().GetName().Version ?? new Version();
             var current = this.settings.Current;
-            this.Log($"Wolverine Tool {version.ToString(3)} started. Data: {this.paths.DataDir}  Language: {Loc.Current}  Theme: {current.Theme}  Verbose: {current.VerboseLogging}");
+            this.Log($"Wolverine Tool {AppVersion.Current} started. Data: {this.paths.DataDir}  Language: {Loc.Current}  Theme: {current.Theme}  Verbose: {current.VerboseLogging}");
 
             // Finish a data-folder move (delete the verified old copy).
             this.dataMove.RunPendingCleanup();
@@ -318,35 +314,6 @@ namespace WolverineTool
             // Before the first presence check, which may already show "no controller" or connect in PC mode.
             this.SetStatus(ConnectionState.Waiting, "S.Searching", "S.SearchingDetail");
             this.StartBackgroundChecks();
-
-            try
-            {
-                // Razer's library needs a CoreWindow on this thread (see CoreWindowShim).
-                CoreWindowShim.EnsureForCurrentThread(this.log);
-                this.hailey = new Hailey();
-            }
-            catch (Exception ex)
-            {
-                this.Log("Failed to init Razer library: " + ex);
-                this.libraryError = ex.Message;
-
-                // Only Xbox mode needs Razer's library; PresenceTick shows the error if the controller switches to it.
-                if (this.presenceMode != ControllerMode.Pc)
-                    this.SetStatus(ConnectionState.Bad, () => Loc.T("S.LibFailed"), () => ex.Message);
-
-                return;
-            }
-
-            this.hailey.haileyAdding += () => this.Dispatcher.BeginInvoke(this.OnControllerAdding);
-            this.hailey.haileyAdded += c => this.Dispatcher.BeginInvoke(() => this.OnControllerAdded(c));
-            this.hailey.haileyRemoved += id => this.Dispatcher.BeginInvoke(() => this.OnControllerRemoved(id));
-            this.hailey.deviceCallback += json => this.Dispatcher.BeginInvoke(() => this.OnDeviceNotification(json));
-
-            // Watchdog: the library sometimes stalls half-way through connecting.
-            this.watchdog = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
-            this.watchStarted = DateTime.Now;
-            this.watchdog.Tick += (_, _) => this.WatchdogTick();
-            this.watchdog.Start();
         }
 
         private void Settings_Click(object sender, RoutedEventArgs e)

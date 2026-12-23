@@ -1,0 +1,20 @@
+Wolverine Tool
+Profiles, calibration and settings for the Razer Wolverine V3 Pro, without Razer's software.
+Copyright 2026 Dorennor. Licensed under the Apache License, Version 2.0 (LICENSE).
+
+This is an unofficial project. It is not made, supported or endorsed by Razer Inc. or Microsoft. Razer, Wolverine and
+Synapse are trademarks of Razer Inc.; Xbox and Windows are trademarks of Microsoft. The names are used only to say which
+controller and which modes the program works with. The pictures of the controller show Razer's product and belong to Razer.
+The program contains no code or libraries of Razer.
+
+With thanks to:
+  TheNathannator - description of Windows' Xbox controller driver interface (XboxGIP)
+    https://gist.github.com/TheNathannator/bcebc77e653f71e77634144940871596
+
+Components (licence texts: Licenses/Third-Party-Licences.txt, shipped next to the program):
+  .NET, its desktop runtime (WPF) and Microsoft.Extensions.DependencyInjection - MIT, (c) .NET Foundation and contributors
+
+Used to build it, not shipped as part of the program:
+  Inno Setup (the installer) - (c) Jordan Russell, portions (c) Martijn Laan, https://jrsoftware.org
+  NUnit, NUnit.Analyzers, NUnit3TestAdapter - MIT, (c) Charlie Poole, Rob Prouse and contributors
+  Microsoft.NET.Test.Sdk, coverlet - MIT, (c) Microsoft; (c) Toni Solarin-Sodara and contributors

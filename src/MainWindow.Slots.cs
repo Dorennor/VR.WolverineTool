@@ -5,14 +5,14 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 
-using WolverineTool.Interfaces;
-using WolverineTool.Localization;
-using WolverineTool.Models;
-using WolverineTool.Models.Enums;
-using WolverineTool.Models.Storage;
-using WolverineTool.ViewModels;
+using VR.WolverineTool.Interfaces;
+using VR.WolverineTool.Localization;
+using VR.WolverineTool.Models;
+using VR.WolverineTool.Models.Enums;
+using VR.WolverineTool.Models.Storage;
+using VR.WolverineTool.ViewModels;
 
-namespace WolverineTool
+namespace VR.WolverineTool
 {
     /// <summary>Slots: reading, writing (with snapshot and journal), assignments and the warning banner.</summary>
     public partial class MainWindow

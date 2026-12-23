@@ -1,7 +1,7 @@
-using WolverineTool.Models.Device;
-using WolverineTool.Models.Enums;
+using VR.WolverineTool.Models.Device;
+using VR.WolverineTool.Models.Enums;
 
-namespace WolverineTool
+namespace VR.WolverineTool
 {
     /// <summary>
     /// PC mode: cable and dongle have the same USB id, and while both are plugged in Windows lists two configuration

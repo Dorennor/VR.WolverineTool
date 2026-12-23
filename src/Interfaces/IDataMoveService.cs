@@ -1,4 +1,4 @@
-namespace WolverineTool.Interfaces
+namespace VR.WolverineTool.Interfaces
 {
     /// <summary>
     /// Moving the data folder safely:
@@ -15,8 +15,5 @@ namespace WolverineTool.Interfaces
 
         /// <summary>On start: finish a move — delete from the old folder every file whose copy is identical.</summary>
         void RunPendingCleanup();
-
-        /// <summary>First run with the data folder: copy profiles from the old project folder if the data folder has none yet.</summary>
-        void MigrateLegacyData();
     }
 }

@@ -1,11 +1,11 @@
 using System.Windows.Media;
 
-using WolverineTool.Helpers;
-using WolverineTool.Localization;
-using WolverineTool.Models;
-using WolverineTool.Models.Enums;
+using VR.WolverineTool.Helpers;
+using VR.WolverineTool.Localization;
+using VR.WolverineTool.Models;
+using VR.WolverineTool.Models.Enums;
 
-namespace WolverineTool.ViewModels
+namespace VR.WolverineTool.ViewModels
 {
     /// <summary>One of the controller's four on-board slots: what it holds and which library profile belongs to it.</summary>
     public class SlotViewModel : Observable

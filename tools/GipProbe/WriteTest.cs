@@ -1,11 +1,12 @@
 using System.Text.Json;
 
-using WolverineTool.Interfaces;
-using WolverineTool.Models;
-using WolverineTool.Models.Device;
-using WolverineTool.Services.Hid;
+using VR.WolverineTool.Interfaces;
+using VR.WolverineTool.Models;
+using VR.WolverineTool.Models.Device;
+using VR.WolverineTool.Models.Enums;
+using VR.WolverineTool.Services.Device;
 
-namespace WolverineTool.Tools.GipProbe
+namespace VR.WolverineTool.Tools.GipProbe
 {
     /// <summary>
     /// Writes one slot over GIP (same values, brightness, name), restores it and compares the raw bytes of every slot
@@ -40,7 +41,7 @@ namespace WolverineTool.Tools.GipProbe
 
             var before = await Task.Run(this.Snapshot);
             this.log.Write($"### snapshot: {before.Count} values");
-            using var session = new HidControllerSession(this.transport, this.log, TimeSpan.Zero, TimeSpan.FromMilliseconds(300));
+            using var session = new ControllerSession(this.transport, this.log, ControllerMode.Xbox, TimeSpan.Zero, TimeSpan.FromMilliseconds(300));
             var health = await session.HealthCheckAsync();
             var original = (await session.ReadSlotAsync(slot)).Settings;
 
@@ -101,7 +102,7 @@ namespace WolverineTool.Tools.GipProbe
             return [.. Enumerable.Range(0, data[5]).Select(i => ColorsOffset + (i * 3)).Select(at => (uint)(data[at] | (data[at + 1] << 8) | (data[at + 2] << 16)))];
         }
 
-        private async Task<bool> WriteAsync(HidControllerSession session, int slot, string title, Profile profile, List<uint> colors)
+        private async Task<bool> WriteAsync(ControllerSession session, int slot, string title, Profile profile, List<uint> colors)
         {
             // Also before a restore: without the focus the controller doesn't answer.
             await this.waitForFocus();

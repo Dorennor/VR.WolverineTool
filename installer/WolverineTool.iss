@@ -1,142 +1,123 @@
-; Wolverine Tool — Inno Setup script.
-; Built by tools\build-release.ps1:  ISCC /DAppVersion=X.Y.Z /DSourceDir=<layout> /DOutputDir=<dist> WolverineTool.iss
+﻿; Wolverine Tool - Inno Setup script.
+; Built by installer\Build-Installer.ps1:  ISCC /DAppVersion=X.Y.Z /DSourceDir=<publish folder> /DOutputDir=<folder> WolverineTool.iss
 ;
-; The app is a loose-file registered package (Razer's WinRT DLLs need package identity),
-; so setup: copies the files, enables Windows Developer Mode (HKLM, needs admin) and
-; registers the package for the ORIGINAL (non-elevated) user. Data in Documents\Wolverine Tool
-; is never touched, neither on install nor on uninstall.
+; .NET is inside the program folder, nothing else has to be installed. Profiles, settings and logs live in Documents\Wolverine Tool
+; and are never touched, neither on install nor on uninstall.
 
 #ifndef AppVersion
   #define AppVersion "0.0.0"
 #endif
 #ifndef SourceDir
-  #define SourceDir "..\dist\stage\app"
+  #define SourceDir "..\dist\publish"
 #endif
 #ifndef OutputDir
   #define OutputDir "..\dist"
 #endif
-#define PackageName "LocalDev.WolverineTool"
-#define PackageFamily "LocalDev.WolverineTool_d8ha3mrf4bp1p"
+#define AppName "Wolverine Tool"
+#define AppExe "WolverineTool.exe"
+#define AppUserModel "Dorennor.WolverineTool"
+
+; Versions up to 0.9.1 were an app package registered from the program folder.
+#define OldPackage "LocalDev.WolverineTool"
 
 [Setup]
 AppId={{9C5F4C1E-6B7A-4E2B-9A31-3D2F6E8B7A10}
-AppName=Wolverine Tool
+AppName={#AppName}
 AppVersion={#AppVersion}
-AppVerName=Wolverine Tool {#AppVersion}
-AppPublisher=LocalDev
+AppVerName={#AppName} {#AppVersion}
+AppPublisher=Dorennor
+AppPublisherURL=https://github.com/Dorennor/VR.WolverineTool
 VersionInfoVersion={#AppVersion}.0
 DefaultDirName={code:GetDefaultDir}
+DisableDirPage=no
 DisableProgramGroupPage=yes
 PrivilegesRequired=admin
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
+MinVersion=10.0.19041
 OutputDir={#OutputDir}
 OutputBaseFilename=WolverineToolSetup-{#AppVersion}
 SetupIconFile=..\src\Assets\app.ico
-UninstallDisplayIcon={app}\app.ico
-UninstallDisplayName=Wolverine Tool
+UninstallDisplayIcon={app}\{#AppExe}
+UninstallDisplayName={#AppName}
+LicenseFile=..\LICENSE
 Compression=lzma2/max
 SolidCompression=yes
 WizardStyle=modern
 ShowLanguageDialog=auto
-CloseApplications=no
 SetupLogging=no
+CloseApplications=yes
 
 [Languages]
-Name: "english"; MessagesFile: "compiler:Default.isl"
-Name: "ukrainian"; MessagesFile: "compiler:Languages\Ukrainian.isl"
+Name: "en"; MessagesFile: "compiler:Default.isl"
+Name: "uk"; MessagesFile: "compiler:Languages\Ukrainian.isl"
 
 [CustomMessages]
-english.LaunchApp=Launch Wolverine Tool
-ukrainian.LaunchApp=Запустити Wolverine Tool
-english.RegisterFailed=Wolverine Tool files were installed, but registering the app with Windows failed:
-ukrainian.RegisterFailed=Файли Wolverine Tool встановлено, але зареєструвати застосунок у Windows не вдалося:
-english.DataNote=Your profiles and settings are kept separately in Documents\Wolverine Tool (you can change this in the app's settings).
-ukrainian.DataNote=Ваші профілі та налаштування зберігаються окремо — у Документи\Wolverine Tool (це можна змінити в налаштуваннях застосунку).
+en.DataNote=Your profiles and settings are kept separately in Documents\Wolverine Tool (you can change this in the app's settings).
+uk.DataNote=Ваші профілі та налаштування зберігаються окремо, у Документи\Wolverine Tool (це можна змінити в налаштуваннях застосунку).
 
 [Tasks]
-Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
+Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"
+
+; Left over from versions up to 0.9.1.
+[InstallDelete]
+Type: files; Name: "{app}\ControllerAPIs.dll"
+Type: files; Name: "{app}\ControllerAPIs.winmd"
+Type: files; Name: "{app}\CustomGameController.winmd"
+Type: files; Name: "{app}\HaileyGameController.dll"
+Type: files; Name: "{app}\Microsoft.Windows.SDK.NET.dll"
+Type: files; Name: "{app}\WinRT.Runtime.dll"
+Type: files; Name: "{app}\AppxManifest.xml"
+Type: files; Name: "{app}\microsoft.system.package.metadata\*"
+Type: dirifempty; Name: "{app}\microsoft.system.package.metadata"
+Type: files; Name: "{app}\app.ico"
+Type: files; Name: "{app}\setup\register.ps1"
+Type: dirifempty; Name: "{app}\setup"
+Type: files; Name: "{app}\Assets\Square150x150Logo.png"
+Type: files; Name: "{app}\Assets\Square44x44Logo.png"
+Type: files; Name: "{app}\Assets\StoreLogo.png"
+Type: dirifempty; Name: "{app}\Assets"
 
 [Files]
-Source: "{#SourceDir}\*"; DestDir: "{app}"; Flags: recursesubdirs createallsubdirs ignoreversion
-Source: "register.ps1"; DestDir: "{app}\setup"; Flags: ignoreversion
-
-[Registry]
-; Developer Mode: lets Windows register an app package from a folder.
-Root: HKLM; Subkey: "SOFTWARE\Microsoft\Windows\CurrentVersion\AppModelUnlock"; ValueType: dword; ValueName: "AllowDevelopmentWithoutDevLicense"; ValueData: 1
+Source: "{#SourceDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
-Name: "{autodesktop}\Wolverine Tool"; Filename: "{win}\explorer.exe"; Parameters: "shell:AppsFolder\{#PackageFamily}!App"; IconFilename: "{app}\app.ico"; Tasks: desktopicon
+Name: "{autoprograms}\{#AppName}"; Filename: "{app}\{#AppExe}"; WorkingDir: "{app}"; AppUserModelID: "{#AppUserModel}"
+Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; WorkingDir: "{app}"; AppUserModelID: "{#AppUserModel}"; Tasks: desktopicon
 
 [Run]
-Filename: "{win}\explorer.exe"; Parameters: "shell:AppsFolder\{#PackageFamily}!App"; Description: "{cm:LaunchApp}"; Flags: postinstall nowait skipifsilent runasoriginaluser
+Filename: "{app}\{#AppExe}"; WorkingDir: "{app}"; Description: "{cm:LaunchProgram,{#AppName}}"; Flags: postinstall nowait skipifsilent runasoriginaluser
+
+; The app updates itself with /SILENT /UPDATE=1 and comes back afterwards.
+Filename: "{app}\{#AppExe}"; WorkingDir: "{app}"; Flags: nowait runasoriginaluser; Check: IsUpdate
 
 [Code]
+function IsUpdate: Boolean;
+begin
+  Result := ExpandConstant('{param:UPDATE|0}') = '1';
+end;
+
 function GetDefaultDir(Param: String): String;
 begin
   if DirExists('D:\Programs') then
-    Result := 'D:\Programs\Wolverine Tool'
+    Result := 'D:\Programs\{#AppName}'
   else
-    Result := ExpandConstant('{autopf}\Wolverine Tool');
+    Result := ExpandConstant('{autopf}\{#AppName}');
 end;
 
-function PsCommand(const Cmd: String): String;
-begin
-  Result := '-NoProfile -ExecutionPolicy Bypass -Command "' + Cmd + '"';
-end;
-
-{ Close the app and drop any previous registration (dev layout or older version) }
+{ Take the old app package out of Windows before its files go; only when the program folder still holds one. }
 function PrepareToInstall(var NeedsRestart: Boolean): String;
 var
-  rc: Integer;
+  Code: Integer;
 begin
-  Exec('taskkill.exe', '/F /IM WolverineTool.exe', '', SW_HIDE, ewWaitUntilTerminated, rc);
-  ExecAsOriginalUser('powershell.exe', PsCommand('Get-AppxPackage {#PackageName} | Remove-AppxPackage'),
-    '', SW_HIDE, ewWaitUntilTerminated, rc);
   Result := '';
-end;
 
-{ Register the package for the original user after files + Developer Mode are in place }
-procedure CurStepChanged(CurStep: TSetupStep);
-var
-  rc: Integer;
-  errFile: String;
-  err: AnsiString;
-  ok: Boolean;
-begin
-  if CurStep = ssPostInstall then
-  begin
-    errFile := ExpandConstant('{tmp}\register-error.txt');
-    ok := ExecAsOriginalUser('powershell.exe',
-      '-NoProfile -ExecutionPolicy Bypass -File "' + ExpandConstant('{app}\setup\register.ps1') +
-      '" -AppDir "' + ExpandConstant('{app}') + '" -ErrorFile "' + errFile + '"',
-      '', SW_HIDE, ewWaitUntilTerminated, rc);
-    if (not ok) or (rc <> 0) then
-    begin
-      if LoadStringFromFile(errFile, err) then
-        MsgBox(CustomMessage('RegisterFailed') + #13#10#13#10 + String(err), mbError, MB_OK)
-      else
-        MsgBox(CustomMessage('RegisterFailed') + ' (exit code ' + IntToStr(rc) + ')', mbError, MB_OK);
-    end;
-  end;
+  if FileExists(ExpandConstant('{app}\AppxManifest.xml')) then
+    ExecAsOriginalUser('powershell.exe', '-NoProfile -ExecutionPolicy Bypass -Command "Get-AppxPackage {#OldPackage} | Remove-AppxPackage"', '', SW_HIDE, ewWaitUntilTerminated, Code);
 end;
 
 procedure CurPageChanged(CurPageID: Integer);
 begin
   if CurPageID = wpFinished then
     WizardForm.FinishedLabel.Caption := WizardForm.FinishedLabel.Caption + #13#10#13#10 + CustomMessage('DataNote');
-end;
-
-{ Uninstall: close the app and unregister the package; data folder stays }
-procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
-var
-  rc: Integer;
-begin
-  if CurUninstallStep = usUninstall then
-  begin
-    Exec('taskkill.exe', '/F /IM WolverineTool.exe', '', SW_HIDE, ewWaitUntilTerminated, rc);
-    Exec('powershell.exe', PsCommand('Get-AppxPackage {#PackageName} | Remove-AppxPackage; ' +
-      'Get-AppxPackage -AllUsers {#PackageName} | Remove-AppxPackage -AllUsers'),
-      '', SW_HIDE, ewWaitUntilTerminated, rc);
-  end;
 end;

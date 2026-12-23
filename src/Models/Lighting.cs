@@ -1,4 +1,4 @@
-namespace WolverineTool.Models
+namespace VR.WolverineTool.Models
 {
     public class Lighting : Observable
     {

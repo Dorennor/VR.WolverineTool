@@ -1,10 +1,10 @@
 using System.Net.Http;
 using System.Text.Json;
 
-using WolverineTool.Interfaces;
-using WolverineTool.Models.Device;
+using VR.WolverineTool.Interfaces;
+using VR.WolverineTool.Models.Device;
 
-namespace WolverineTool.Services
+namespace VR.WolverineTool.Services
 {
     public class FirmwareUpdateService : IFirmwareUpdateService
     {

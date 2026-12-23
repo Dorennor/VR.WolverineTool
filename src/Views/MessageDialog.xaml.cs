@@ -3,11 +3,11 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 
-using WolverineTool.Helpers;
-using WolverineTool.Localization;
-using WolverineTool.Models.Enums;
+using VR.WolverineTool.Helpers;
+using VR.WolverineTool.Localization;
+using VR.WolverineTool.Models.Enums;
 
-namespace WolverineTool.Views
+namespace VR.WolverineTool.Views
 {
     /// <summary>App-styled replacement for MessageBox (follows the app theme and language).</summary>
     public partial class MessageDialog : Window

@@ -1,11 +1,11 @@
 using System.IO;
 using System.Text.Json;
 
-using WolverineTool.Helpers;
-using WolverineTool.Interfaces;
-using WolverineTool.Models.Calibration;
+using VR.WolverineTool.Helpers;
+using VR.WolverineTool.Interfaces;
+using VR.WolverineTool.Models.Calibration;
 
-namespace WolverineTool.Services
+namespace VR.WolverineTool.Services
 {
     public class CalibrationStore : ICalibrationStore
     {

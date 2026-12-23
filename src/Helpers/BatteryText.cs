@@ -1,6 +1,6 @@
-using WolverineTool.Localization;
+using VR.WolverineTool.Localization;
 
-namespace WolverineTool.Helpers
+namespace VR.WolverineTool.Helpers
 {
     /// <summary>
     /// The battery as shown. The controller estimates its charge from the voltage: the value drifts by a few percent

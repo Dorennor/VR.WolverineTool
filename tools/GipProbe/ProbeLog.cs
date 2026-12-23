@@ -1,6 +1,6 @@
-using WolverineTool.Interfaces;
+using VR.WolverineTool.Interfaces;
 
-namespace WolverineTool.Tools.GipProbe
+namespace VR.WolverineTool.Tools.GipProbe
 {
     /// <summary>Verbose log to gip-probe.log next to the exe (rewritten on every run).</summary>
     public class ProbeLog : IAppLog

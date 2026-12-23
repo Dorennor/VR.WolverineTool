@@ -1,7 +1,7 @@
 using System.Globalization;
 using System.Windows.Data;
 
-namespace WolverineTool.Helpers.Converters
+namespace VR.WolverineTool.Helpers.Converters
 {
     /// <summary>
     /// [profile.AssignedSlot, slot.Slot] → opacity for an item in a slot's profile list:

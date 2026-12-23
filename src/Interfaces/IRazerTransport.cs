@@ -1,4 +1,4 @@
-namespace WolverineTool.Interfaces
+namespace VR.WolverineTool.Interfaces
 {
     /// <summary>Raw feature-report access to the controller's configuration channel (PC mode: HID, Xbox mode: GIP).</summary>
     public interface IRazerTransport : IDisposable

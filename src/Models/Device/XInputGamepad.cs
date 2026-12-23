@@ -1,6 +1,6 @@
 using System.Runtime.InteropServices;
 
-namespace WolverineTool.Models.Device
+namespace VR.WolverineTool.Models.Device
 {
     /// <summary>XINPUT_GAMEPAD.</summary>
     [StructLayout(LayoutKind.Sequential)]

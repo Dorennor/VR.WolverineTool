@@ -1,4 +1,4 @@
-namespace WolverineTool.Models.Calibration
+namespace VR.WolverineTool.Models.Calibration
 {
     /// <summary>
     /// Trigger calibration in raw ADC counts. Razer's semantics: Min = value fully pressed and held,

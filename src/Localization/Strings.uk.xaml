@@ -23,38 +23,28 @@
     <sys:String x:Key="Conn.Dongle" xml:space="preserve">донгл 2.4 ГГц</sys:String>
     <sys:String x:Key="Conn.Unknown" xml:space="preserve">невідомо</sys:String>
     <sys:String x:Key="Conn.XboxMode" xml:space="preserve">режим Xbox</sys:String>
-    <sys:String x:Key="Conn.PcMode" xml:space="preserve">режим PC</sys:String>
+    <sys:String x:Key="Conn.PcMode" xml:space="preserve">режим ПК</sys:String>
 
     <!--  status  -->
     <sys:String x:Key="S.Searching" xml:space="preserve">Шукаю геймпад…</sys:String>
     <sys:String x:Key="S.SearchingDetail" xml:space="preserve">Якщо довго не з'являється — поворуши стік або натисни «Перепідключити».</sys:String>
-    <sys:String x:Key="S.LibFailed" xml:space="preserve">Не вдалося завантажити бібліотеку Razer</sys:String>
-    <sys:String x:Key="S.NotFound" xml:space="preserve">Геймпад не підхопився</sys:String>
-    <sys:String x:Key="S.NotFoundDetail" xml:space="preserve">Геймпад наче увімкнений, але бібліотека Razer його не підхопила. Натисни «Перепідключити».</sys:String>
-    <sys:String x:Key="S.Stalled" xml:space="preserve">підключення зависло на півдорозі</sys:String>
     <sys:String x:Key="S.Disconnected" xml:space="preserve">Геймпад відключено</sys:String>
     <sys:String x:Key="S.DisconnectedDetail" xml:space="preserve">Підключи його знову (донгл або кабель).</sys:String>
     <sys:String x:Key="S.Checking" xml:space="preserve">Перевіряю з'єднання…</sys:String>
     <sys:String x:Key="S.CheckingDetail" xml:space="preserve">Після підключення геймпаду потрібно кілька секунд, щоб «прогрітися».</sys:String>
     <sys:String x:Key="S.Healthy" xml:space="preserve">Підключено, з'єднання стабільне</sys:String>
     <sys:String x:Key="S.HealthyDetail" xml:space="preserve">Можна читати й записувати.</sys:String>
-    <sys:String x:Key="S.HealthyPc" xml:space="preserve">Підключено в режимі PC</sys:String>
-    <sys:String x:Key="S.HealthyPcDetail" xml:space="preserve">Можна читати й записувати. Назву самого геймпада поки можна змінити лише в режимі Xbox.</sys:String>
-    <sys:String x:Key="S.PcOpenFailed" xml:space="preserve">Не вдалося відкрити геймпад у режимі PC</sys:String>
+    <sys:String x:Key="S.HealthyPc" xml:space="preserve">Підключено в режимі ПК</sys:String>
+    <sys:String x:Key="S.HealthyPcDetail" xml:space="preserve">Можна читати й записувати. Назву самого геймпада можна змінити лише в режимі Xbox.</sys:String>
     <sys:String x:Key="S.Bad" xml:space="preserve">З'єднання погане — запис заблоковано</sys:String>
     <sys:String x:Key="S.BadDetail" xml:space="preserve">Причина: {0}. Натисни «Перепідключити» (і поворуши стік), поки не стане зеленим.</sys:String>
     <sys:String x:Key="S.Degraded" xml:space="preserve">З'єднання деградувало — запис заблоковано</sys:String>
     <sys:String x:Key="S.DegradedDetail" xml:space="preserve">{0}. Натисни «Перепідключити» (і поворуши стік), поки не стане зеленим. Геймпад не змінено.</sys:String>
-    <sys:String x:Key="S.AutoGaveUp" xml:space="preserve">Автоперепідключення не допомогло ({0} спроби)</sys:String>
-    <sys:String x:Key="S.AutoGaveUpDetail" xml:space="preserve">Вийми й встав донгл або підключи кабель, поворуши стік, потім натисни «Перепідключити».</sys:String>
-    <sys:String x:Key="S.AutoReconnecting" xml:space="preserve">Автоматично перепідключаюсь… (спроба {0}/{1})</sys:String>
-    <sys:String x:Key="S.AutoReconnectingDetail" xml:space="preserve">Причина: {0}. Поворуши стік — це іноді допомагає.</sys:String>
     <sys:String x:Key="S.SlotsStoppedReading" xml:space="preserve">слоти {0} перестали читатися</sys:String>
     <sys:String x:Key="S.SlotStoppedReading" xml:space="preserve">слот {0} перестав читатися</sys:String>
 
     <!--  health check reasons  -->
     <sys:String x:Key="R.FwZero" xml:space="preserve">версія прошивки читається як 0.0.0.0</sys:String>
-    <sys:String x:Key="R.BadName" xml:space="preserve">ім'я геймпада читається криво ('{0}')</sys:String>
     <sys:String x:Key="R.SlotUnstable" xml:space="preserve">ім'я слоту {0} читається нестабільно ('{1}' / '{2}')</sys:String>
     <sys:String x:Key="R.SlotEmpty" xml:space="preserve">ім'я слоту {0} порожнє</sys:String>
     <sys:String x:Key="R.PcProfiles" xml:space="preserve">геймпад не показав свої 4 профілі</sys:String>
@@ -131,11 +121,11 @@
     <sys:String x:Key="Ed.RemoveCustom" xml:space="preserve">Видалити вибраний ★</sys:String>
     <sys:String x:Key="Ed.SpectrumSpeed" xml:space="preserve">Швидкість спектра:</sys:String>
     <sys:String x:Key="Ed.KeyboardKey" xml:space="preserve">Клавіша клавіатури</sys:String>
-    <sys:String x:Key="Ed.PcOnlyLabel" xml:space="preserve">{0} · режим PC</sys:String>
+    <sys:String x:Key="Ed.PcOnlyLabel" xml:space="preserve">{0} · режим ПК</sys:String>
     <sys:String x:Key="Ed.PressKey" xml:space="preserve">Натисніть клавішу…</sys:String>
     <sys:String x:Key="Ed.KeyNotSet" xml:space="preserve">Клацніть, щоб задати</sys:String>
     <sys:String x:Key="Ed.KeyValue" xml:space="preserve">клавіша {0}</sys:String>
-    <sys:String x:Key="Tip.PcOnly" xml:space="preserve">Працює лише в режимі PC: геймпад сам надсилає цю клавішу, навіть без запущених програм. Режим Xbox не може її зберегти, тож профіль із нею записується лише в режимі PC.</sys:String>
+    <sys:String x:Key="Tip.PcOnly" xml:space="preserve">Працює лише в режимі ПК: геймпад сам надсилає цю клавішу, навіть без запущених програм. У режимі Xbox така кнопка нічого не робить.</sys:String>
     <sys:String x:Key="Tip.KeyCapture" xml:space="preserve">Клацніть і натисніть клавішу або комбінацію (Ctrl, Shift, Alt, Win + клавіша). Клацніть ще раз, щоб скасувати.</sys:String>
     <sys:String x:Key="Media.PlayPause" xml:space="preserve">Відтворення / пауза</sys:String>
     <sys:String x:Key="Media.Next" xml:space="preserve">Наступний трек</sys:String>
@@ -151,7 +141,7 @@
     <sys:String x:Key="Mouse.ScrollUp" xml:space="preserve">Прокрутка миші вгору</sys:String>
     <sys:String x:Key="Mouse.ScrollDown" xml:space="preserve">Прокрутка миші вниз</sys:String>
     <sys:String x:Key="Mouse.Other" xml:space="preserve">Кнопка миші {0}</sys:String>
-    <sys:String x:Key="Tip.Mouse" xml:space="preserve">Лише режим ПК, експериментально: геймпад може зберігати кнопки миші, але власний застосунок Razer не пропонує їх для цієї моделі. Якщо в грі нічого не відбувається — виберіть інше.</sys:String>
+    <sys:String x:Key="Tip.Mouse" xml:space="preserve">Лише режим ПК, експериментально: геймпад може зберігати кнопки миші, але власний застосунок Razer не пропонує їх для цієї моделі. Якщо в грі нічого не відбувається — вибери інше.</sys:String>
     <sys:String x:Key="Ed.Brightness" xml:space="preserve">Яскравість: </sys:String>
     <sys:String x:Key="Ed.FileInfo" xml:space="preserve">Файл змінено: {0}</sys:String>
     <sys:String x:Key="Ed.Source" xml:space="preserve"> · джерело: {0}</sys:String>
@@ -195,12 +185,12 @@
     <sys:String x:Key="F.Vibration" xml:space="preserve">Вібрація</sys:String>
     <sys:String x:Key="F.Sleep" xml:space="preserve">Сон</sys:String>
     <sys:String x:Key="F.Polling" xml:space="preserve">Частота опитування</sys:String>
-    <sys:String x:Key="Ed.Polling" xml:space="preserve">Частота опитування (режим ПК, кабель)</sys:String>
+    <sys:String x:Key="Ed.Polling" xml:space="preserve">Частота опитування (кабель)</sys:String>
     <sys:String x:Key="H.Polling" xml:space="preserve">Опитування:</sys:String>
     <sys:String x:Key="Opt.Hz1000" xml:space="preserve">1000 Гц (лише кабель)</sys:String>
     <sys:String x:Key="Opt.Hz250" xml:space="preserve">250 Гц (стандарт)</sys:String>
     <sys:String x:Key="Opt.PollingGlobal" xml:space="preserve">Глобальна (налаштування геймпада)</sys:String>
-    <sys:String x:Key="Tip.Polling" xml:space="preserve">Як часто геймпад передає дані на ПК, поки активний цей профіль (режим ПК). «Глобальна» — за спільним налаштуванням угорі. 250 Гц і 1000 Гц перевизначають його для цього профілю; 1000 Гц працює лише через кабель, через донгл геймпад завжди використовує 250 Гц.</sys:String>
+    <sys:String x:Key="Tip.Polling" xml:space="preserve">Як часто геймпад передає дані на ПК, поки активний цей профіль. «Глобальна» — за спільним налаштуванням угорі. 250 Гц і 1000 Гц перевизначають його для цього профілю; 1000 Гц працює лише через кабель, через донгл геймпад завжди використовує 250 Гц.</sys:String>
     <sys:String x:Key="Tip.GlobalPolling" xml:space="preserve">Частота геймпада для всіх профілів із «Глобальною». Змінюється на геймпаді одразу. 1000 Гц працює лише через кабель, тож через донгл пропонується лише 250 Гц.</sys:String>
     <sys:String x:Key="E.PollingFailed" xml:space="preserve">Геймпад не підтвердив частоту опитування {0} Гц. Поточне значення прочитано знову.</sys:String>
     <sys:String x:Key="F.Effect" xml:space="preserve">Ефект підсвітки</sys:String>
@@ -245,8 +235,7 @@
     <sys:String x:Key="E.ControllerNameRule" xml:space="preserve">ім'я має містити 3–24 латинських символи</sys:String>
     <sys:String x:Key="E.ControllerRejected" xml:space="preserve">геймпад відхилив запис</sys:String>
     <sys:String x:Key="E.PcNoRename" xml:space="preserve">назву геймпада можна змінити лише в режимі Xbox</sys:String>
-    <sys:String x:Key="E.PcCantStore" xml:space="preserve">{0}: режим PC не може зберегти {1}</sys:String>
-    <sys:String x:Key="E.XboxCantStore" xml:space="preserve">{0}: клавіші клавіатури й медіаклавіші працюють лише в режимі PC. Перемкніть геймпад у режим PC, щоб записати цей профіль.</sys:String>
+    <sys:String x:Key="E.PcCantStore" xml:space="preserve">{0}: геймпад не може зберегти {1}</sys:String>
     <sys:String x:Key="E.NameReadsAs" xml:space="preserve">після запису ім'я читається як '{0}'</sys:String>
 
     <!--  settings  -->
@@ -265,9 +254,6 @@
     <sys:String x:Key="Set.LogDaysInvalid" xml:space="preserve">Зберігання логів: введи кількість днів від 1 до 365.</sys:String>
     <sys:String x:Key="Set.OpenLogs" xml:space="preserve">Відкрити папку логів</sys:String>
     <sys:String x:Key="Set.Close" xml:space="preserve">Закрити</sys:String>
-    <sys:String x:Key="Set.RestartForLanguage" xml:space="preserve">Мова зміниться після перезапуску. Перезапустити зараз?</sys:String>
-    <sys:String x:Key="Set.RestartNow" xml:space="preserve">Перезапустити</sys:String>
-    <sys:String x:Key="Set.Later" xml:space="preserve">Пізніше</sys:String>
     <sys:String x:Key="Set.DataFolder" xml:space="preserve">Папка даних</sys:String>
     <sys:String x:Key="Set.DataFolderHint" xml:space="preserve">Профілі, призначення слотів, знімки, власні кольори та логи. За замовчуванням: Документи\Wolverine Tool. При зміні дані можна перемістити (з перевіркою, потім стара копія видаляється) або скопіювати.</sys:String>
     <sys:String x:Key="Set.Browse" xml:space="preserve">Вибрати…</sys:String>
@@ -299,8 +285,6 @@
     <sys:String x:Key="Lib.SlotBadge" xml:space="preserve">слот {0}</sys:String>
     <sys:String x:Key="M.ProfileInOtherSlot" xml:space="preserve">«{0}» вже призначено слоту {1}. Один профіль може бути лише в одному слоті — якщо потрібна копія для іншого слоту, скористайся «Дублювати» в бібліотеці.</sys:String>
     <sys:String x:Key="Set.AppliedLive" xml:space="preserve">Мова й тема змінюються одразу; решта застосовується кнопкою «Зберегти» (або Enter у полі).</sys:String>
-    <sys:String x:Key="Set.About" xml:space="preserve">Про програму</sys:String>
-    <sys:String x:Key="Set.AppVersionLabel" xml:space="preserve">Wolverine Tool</sys:String>
     <sys:String x:Key="Set.ControllerLabel" xml:space="preserve">Геймпад</sys:String>
     <sys:String x:Key="Set.FwController" xml:space="preserve">Прошивка геймпада</sys:String>
     <sys:String x:Key="Set.FwRadio" xml:space="preserve">Прошивка радіо (RF)</sys:String>
@@ -312,8 +296,6 @@
     <sys:String x:Key="M.FirmwareChangeLine" xml:space="preserve">•  {0}: {1} → {2}</sys:String>
     <sys:String x:Key="M.FirmwareChanged" xml:space="preserve">Прошивка геймпада змінилась з минулого підключення:&#10;{0}&#10;&#10;Wolverine Tool перевірено з: геймпад {1}, радіо {2}, донгл {3}. Оновлення прошивки може змінити те, як геймпад працює із застосунком — якщо щось виглядає не так, перевір застосунок перед записом профілів.</sys:String>
     <sys:String x:Key="Set.KeepBackups" xml:space="preserve">Зберігати</sys:String>
-    <sys:String x:Key="Set.KeepBackupsSuffix" xml:space="preserve">бекапів — старіші видаляються після кожного нового бекапу</sys:String>
-    <sys:String x:Key="Set.KeepAll" xml:space="preserve">усі</sys:String>
     <sys:String x:Key="H.Calibration" xml:space="preserve">Калібрування і тест</sys:String>
     <sys:String x:Key="Ed.TestVibration" xml:space="preserve">Перевірити вібрацію</sys:String>
     <sys:String x:Key="Ed.TestVibrationTip" xml:space="preserve">Короткий імпульс вибраної сили (налаштування слоту в геймпаді не змінюється). У режимі ПК він грає як вібрація з гри, тож зверху діє ще й сила активного слоту.</sys:String>
@@ -370,14 +352,8 @@
     <sys:String x:Key="S.NeedFocus" xml:space="preserve">Клацни по вікну, щоб продовжити</sys:String>
     <sys:String x:Key="S.NeedFocusDetail" xml:space="preserve">Windows дозволяє спілкуватися з геймпадом лише застосунку на передньому плані — у фоні Wolverine Tool геймпад не чіпає.</sys:String>
     <sys:String x:Key="S.Paused" xml:space="preserve">На паузі, поки вікно у фоні</sys:String>
-    <sys:String x:Key="Set.Connection" xml:space="preserve">З'єднання</sys:String>
-    <sys:String x:Key="Set.AutoReconnect" xml:space="preserve">Автоматично перепідключатися, коли з'єднання ламається (застосунок перезапускається)</sys:String>
-    <sys:String x:Key="Set.AutoReconnectHint" xml:space="preserve">За замовчуванням вимкнено: коли з'єднання ламається, застосунок лише повідомляє, а «Перепідключити» натискаєш ти, коли зручно. Для редагування профілів з'єднання не потрібне — лише для читання й запису слотів, калібрування і тестера.</sys:String>
     <sys:String x:Key="S.ConnProblem" xml:space="preserve">Проблема з з'єднанням — натисни «Перепідключити», коли будеш готовий</sys:String>
     <sys:String x:Key="S.ConnProblemDetail" xml:space="preserve">Причина: {0}. Запис у геймпад заблоковано до перепідключення; редагувати профілі можна далі.</sys:String>
-    <sys:String x:Key="M.SaveBeforeReconnect" xml:space="preserve">Щоб перепідключитися, Wolverine Tool перезапуститься. У «{0}» є незбережені зміни — спершу зберегти їх у файл?&#10;&#10;Якщо не зберігати, вони лишаться незбереженими змінами і повернуться після перезапуску.</sys:String>
-    <sys:String x:Key="M.SaveAndReconnect" xml:space="preserve">Зберегти й перепідключити</sys:String>
-    <sys:String x:Key="M.ReconnectNoSave" xml:space="preserve">Перепідключити без збереження</sys:String>
     <sys:String x:Key="Ed.ImageHint" xml:space="preserve">Наведи на рядок кнопки, щоб побачити, де вона</sys:String>
     <sys:String x:Key="Ed.ImageEditing" xml:space="preserve">Редагується {0}</sys:String>
     <sys:String x:Key="Opt.View" xml:space="preserve">View (ліва системна кнопка)</sys:String>
@@ -420,7 +396,6 @@
     <sys:String x:Key="Set.CreateFolderFailed" xml:space="preserve">Не вдалося створити папку: {0}</sys:String>
     <sys:String x:Key="Set.NewerAvailable" xml:space="preserve">(у Razer є {0})</sys:String>
     <sys:String x:Key="Set.LatestFromRazer" xml:space="preserve">Перевірка оновлень Razer</sys:String>
-    <sys:String x:Key="Set.LatestFromRazerValue" xml:space="preserve">{0}</sys:String>
     <sys:String x:Key="S.Absent" xml:space="preserve">Геймпад не підключено</sys:String>
     <sys:String x:Key="S.AbsentDetail" xml:space="preserve">Windows не бачить геймпад. Увімкни його (кнопка Xbox) або підключи кабель / донгл — застосунок підхопить його сам.</sys:String>
     <sys:String x:Key="L.AutoBackupDone" xml:space="preserve">Автоматичний бекап збережено: {0}</sys:String>
@@ -437,4 +412,30 @@
     <sys:String x:Key="Lib.SearchClear" xml:space="preserve">Очистити (Esc)</sys:String>
     <sys:String x:Key="Lib.SearchCount" xml:space="preserve">{0} з {1}</sys:String>
     <sys:String x:Key="Lib.NoResults" xml:space="preserve">Жоден профіль не відповідає пошуку.</sys:String>
+    <sys:String x:Key="H.About" xml:space="preserve">Про програму, ліцензії та оновлення</sys:String>
+    <sys:String x:Key="Set.CheckForUpdates" xml:space="preserve">Перевіряти нові версії Wolverine Tool під час запуску</sys:String>
+    <sys:String x:Key="Upd.Button" xml:space="preserve">Оновити до {0}</sys:String>
+    <sys:String x:Key="Upd.Downloading" xml:space="preserve">Завантаження… {0} %</sys:String>
+    <sys:String x:Key="Upd.Install" xml:space="preserve">Оновити зараз</sys:String>
+    <sys:String x:Key="Upd.OpenPage" xml:space="preserve">Відкрити сторінку</sys:String>
+    <sys:String x:Key="Upd.Ask" xml:space="preserve">Доступна версія Wolverine Tool {0}.&#10;&#10;{1}&#10;&#10;Програма завантажить оновлення, закриється і за мить відкриється сама. Windows запитає дозвіл. Профілі, налаштування та незбережені зміни залишаться.</sys:String>
+    <sys:String x:Key="Upd.Manual" xml:space="preserve">Доступна версія Wolverine Tool {0}.&#10;&#10;{1}&#10;&#10;Цю копію встановлено не інсталятором, тому вона не може оновити себе сама. Завантаж інсталятор зі сторінки випуску.</sys:String>
+    <sys:String x:Key="Upd.DownloadFailed" xml:space="preserve">Не вдалося завантажити оновлення: {0}</sys:String>
+    <sys:String x:Key="Upd.InstallFailed" xml:space="preserve">Оновлення не встановлено: інсталятор не запустився або дозвіл не надано. Нічого не змінилося.</sys:String>
+    <sys:String x:Key="About.Title" xml:space="preserve">Про Wolverine Tool</sys:String>
+    <sys:String x:Key="About.Version" xml:space="preserve">Версія {0}</sys:String>
+    <sys:String x:Key="About.Description" xml:space="preserve">Профілі, калібрування й налаштування Razer Wolverine V3 Pro в режимі Xbox і в режимі ПК, без програм Razer.</sys:String>
+    <sys:String x:Key="About.Updates" xml:space="preserve">Нові версії беруться зі сторінки проєкту на GitHub.</sys:String>
+    <sys:String x:Key="About.Check" xml:space="preserve">Перевірити оновлення</sys:String>
+    <sys:String x:Key="About.Checking" xml:space="preserve">Перевіряю…</sys:String>
+    <sys:String x:Key="About.UpToDate" xml:space="preserve">У тебе остання версія.</sys:String>
+    <sys:String x:Key="About.CheckFailed" xml:space="preserve">Не вдалося перевірити: GitHub недоступний або випусків ще немає.</sys:String>
+    <sys:String x:Key="About.Licence" xml:space="preserve">Ліцензія</sys:String>
+    <sys:String x:Key="About.LicenceText" xml:space="preserve">© 2026 Dorennor. Безкоштовна програма з відкритим кодом, ліцензія Apache License 2.0.</sys:String>
+    <sys:String x:Key="About.Credits" xml:space="preserve">Подяки та компоненти</sys:String>
+    <sys:String x:Key="About.CreditsText" xml:space="preserve">TheNathannator за опис драйвера геймпадів Xbox у Windows&#10;.NET і WPF, .NET Foundation та учасники (MIT)&#10;Inno Setup, Jordan Russell і Martijn Laan (інсталятор)</sys:String>
+    <sys:String x:Key="About.OpenLicence" xml:space="preserve">Текст ліцензії</sys:String>
+    <sys:String x:Key="About.OpenNotice" xml:space="preserve">Примітки</sys:String>
+    <sys:String x:Key="About.OpenThirdParty" xml:space="preserve">Сторонні ліцензії</sys:String>
+    <sys:String x:Key="About.Unofficial" xml:space="preserve">Неофіційний проєкт, не створений і не підтримуваний Razer чи Microsoft. Razer, Wolverine і Synapse є торговими марками Razer Inc., Xbox і Windows належать Microsoft. Зображення геймпада належать Razer.</sys:String>
 </ResourceDictionary>

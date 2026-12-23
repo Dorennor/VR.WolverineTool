@@ -1,6 +1,6 @@
 using System.Buffers.Binary;
 
-namespace WolverineTool.Helpers
+namespace VR.WolverineTool.Helpers
 {
     /// <summary>
     /// Xbox mode carries the same Razer packet as PC mode, only shorter: 60 bytes (50 of data) inside a GIP message.

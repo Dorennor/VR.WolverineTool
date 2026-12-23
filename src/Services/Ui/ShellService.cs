@@ -1,9 +1,9 @@
 using System.Diagnostics;
 using System.IO;
 
-using WolverineTool.Interfaces;
+using VR.WolverineTool.Interfaces;
 
-namespace WolverineTool.Services.Ui
+namespace VR.WolverineTool.Services.Ui
 {
     public class ShellService : IShellService
     {

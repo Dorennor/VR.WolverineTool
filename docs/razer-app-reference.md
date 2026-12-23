@@ -1,6 +1,7 @@
 # Razer "Controller Setup for Xbox" — reverse-engineering reference
 
 Everything learned about Razer's official app (v1.7.162.0) while building Wolverine Tool.
+Historical: since 2026-12-23 Wolverine Tool uses none of it and talks to the controller itself (`xbox-mode-protocol.md`).
 Written so the original app can be uninstalled without losing knowledge.
 
 A local copy of the app's code (JS/HTML/manifests/winmd/bundled firmware) is kept in
@@ -41,12 +42,14 @@ JS (WinJS UI, HaileyCore.js, profilemanager.js, devices/2623/*)
 - `new ControllerAPIs.Hailey()` registers the GIP factory and raises `haileyAdding`, `haileyAdded(HaileyControllerObject)`,
   `haileyRemoved(string id)`, `deviceCallback(string json)`.
 - **Hailey's constructor calls `CoreWindow.GetForCurrentThread()`** — crashes (null deref) in a non-UWP process.
-  Wolverine Tool solves it with XAML Islands (`WindowsXamlManager.InitializeForCurrentThread`).
+  Up to 0.9.1 Wolverine Tool solved it with XAML Islands through raw WinRT activation: factory
+  `Windows.UI.Xaml.Hosting.WindowsXamlManager`, `IWindowsXamlManagerStatics` `28258A12-7D82-505B-B210-712B04A58882`,
+  vtable slot 6 = `InitializeForCurrentThread`; once per process, the returned manager must stay referenced.
 - ControllerAPIs uses `Windows.Storage.ApplicationData` → needs package identity (we register a loose package).
 - Native DLLs import `VCRUNTIME140_APP/MSVCP140_APP/CONCRT140_APP/VCAMP140_APP/vccorlib140_app` → need the UWP VCLibs framework.
 - HID/PC mode: `Razer.Gamepad.Manager` (rzgamepadlog.txt) watches HID PIDs and maps them to GIP PIDs:
   `0x0A4C → 0x0A3F` (V3 Pro), `0x0A45 → 0x0A43`, `0x0A74/0x0A75 → 0x0A72`, `0x0A78/0x0A79 → 0x0A76`,
-  `0x0A7C/0x0A7D → 0x0A7A`. In Xbox mode no HID device is found (GIP is used). Wolverine Tool supports GIP only.
+  `0x0A7C/0x0A7D → 0x0A7A`. In Xbox mode no HID device is found (GIP is used).
 - App flow on connect: `checkFirmwareAndNavigate` → firmware/RF/dock version check (network manifests) →
   `profile.html` → `getProfileDataFromFirmware` for slots 1..4 → upload each to the cloud.
 
@@ -89,7 +92,7 @@ the deadzone page (stick "Calibrate") and from the calibration tester (triggers)
 `getControllerIndexBySerialNum`, `Notify(json)`, events above. (Also leftover MS sample methods `GetPrimesOrdered` etc.)
 
 `HaileyControllerObject` (JS uses camelCase of the same names):
-- Info: `getId()` (e.g. `scrambled-id` = serial, used as cloud id), `getName()/setName(name)` (≤24 chars on T1X),
+- Info: `getId()` (e.g. `<scrambled id>` = serial, used as cloud id), `getName()/setName(name)` (≤24 chars on T1X),
   `getSerialNumber()`, `GetPid()/GetVid()`, `getEdition()`, `getConnectionType()` (1 seen on cable),
   `getFWVer(bool fromDevice)`, `getRFFWVer`, `getDockFWVer` (0xFFFFFFFF = no dongle → cable; 0 = read failed),
   `getConsolidatedFWVer`, `GetBatteryLevel()`, `GetChargingStatus()`, `GetBatteryLowLevel/CriticalLevel` (+setters),
@@ -277,3 +280,32 @@ uilog lines of interest: `[Profile] Updating fixed profile {json}`, `[Profile] A
 | Power saving | `js/wirelesspowersaving.js`, `html/wireless_power_saving.html` |
 | Native API | `_projection_ControllerAPIs.cs`, `ControllerAPIs.winmd`, `Razer.Gamepad.winmd` |
 | Product pictures (downloaded by the app at runtime, not in the package) | `_downloaded_images/2623_0/` (`main_with_lines_M1..M6.png` → resized into `src/Assets/controller/`) |
+
+## 13. How Wolverine Tool up to 0.9.1 used the library (removed 2026-12-23)
+
+Worth knowing if anything here is ever compared with Razer's library again:
+- all calls on one dedicated thread, strictly one after another; every read repeated until two valid reads agree
+  (up to 5 tries, 1 s pause after an invalid one, 300 ms otherwise); every write read back (up to 3 tries, 200 ms pause);
+- `ClearTempProfile()` once at the start, in case a crash left the controller in "temporary slot" mode;
+- a session counts as bad if the firmware is 0.0.0.0, the name isn't printable ASCII of 3+ characters, or a slot name is
+  empty or differs between two reads;
+- a slot read is invalid if: empty name, `SetTempProfile` false, brightness -1, `GetEffect` null (active slot), trigger
+  range 0-0, empty mapping, or deadzones and sleep timer all 0;
+- a calibration write needs about 150 ms before it reads back;
+- `Vibrate(15, level, ms)`: 15 = all four motors;
+- `getPollingRate` has no documented unit: 100 and up was taken as Hz, 1..10 as a rate code.
+
+## 14. The Synapse installer that comes back by itself (removed 2026-12-23)
+
+In PC mode Windows Update installs two Razer packages for `VID_1532&PID_0A4C`:
+
+- `RzS4Ext_0A4C.inf` (Extension, on `HID\VID_1532&PID_0A4C&MI_01&Col04`) adds the software component
+  `SWC\VID_RAZER&Razer_LWIWizard_0A4C`.
+- `RzS4LWI_0A4C.inf` (SoftwareComponent) runs `RzS4LWIStub.exe`, which unpacks and starts Razer's installer
+  (`Program Files (x86)\Razer`, `C:\Windows\Installer\Razer`, about 260 MB).
+
+To get rid of it: delete both packages (`pnputil /delete-driver oemNN.inf /uninstall`; find the numbers in
+`pnputil /enum-drivers`), then deny the component, in this order, because the policy also blocks its removal:
+`HKLM\SOFTWARE\Policies\Microsoft\Windows\DeviceInstall\Restrictions`, `DenyDeviceIDs` = 1 (DWORD), and in the subkey
+`DenyDeviceIDs` the string `1` = `SWC\VID_RAZER&Razer_LWIWizard_0A4C`. Never deny the `HID\...Col04` id: that is the
+interface the app talks to. The controller itself uses Microsoft's drivers only.

@@ -9,7 +9,7 @@ layout/
 # runtime noise
 logs/
 reads/
-profiles/deleted/
+profiles/
 
 # IDE
 .vs/

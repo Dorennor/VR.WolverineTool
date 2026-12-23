@@ -1,4 +1,4 @@
-namespace WolverineTool.Models.Storage
+namespace VR.WolverineTool.Models.Storage
 {
     /// <summary>
     /// &lt;data&gt;\session.json, written right before the app restarts itself (reconnect) and read once on the next start:

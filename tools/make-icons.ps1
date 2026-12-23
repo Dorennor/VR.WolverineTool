@@ -1,36 +1,35 @@
-# Generates the app icon set: package logos (PNG) and the window/exe icon (multi-size ICO).
+# Generates the window and exe icon (multi-size ICO).
 # Usage: powershell -ExecutionPolicy Bypass -File tools\make-icons.ps1
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Drawing
 $root = Split-Path -Parent $PSScriptRoot
-$pkgAssets = Join-Path $root 'package\Assets'
 $srcAssets = Join-Path $root 'src\Assets'
-New-Item -ItemType Directory -Force $pkgAssets, $srcAssets | Out-Null
+New-Item -ItemType Directory -Force $srcAssets | Out-Null
 
 function New-IconBitmap([int]$size) {
-    # Solid full-bleed dark square (no transparency: Windows fills transparent areas of
-    # package logos with the system accent color) + green bold "W".
+    # Dark rounded square with a green bold "W".
     $bmp = New-Object System.Drawing.Bitmap $size, $size, ([System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
     $g = [System.Drawing.Graphics]::FromImage($bmp)
     $g.SmoothingMode = 'AntiAlias'
     $g.TextRenderingHint = 'AntiAliasGridFit'
-    $g.Clear([System.Drawing.Color]::FromArgb(255, 24, 24, 24))
+    $g.Clear([System.Drawing.Color]::Transparent)
+    $d = [float][Math]::Max(4, $size * 0.4)
+    $path = New-Object System.Drawing.Drawing2D.GraphicsPath
+    $path.AddArc(0, 0, $d, $d, 180, 90)
+    $path.AddArc($size - $d - 1, 0, $d, $d, 270, 90)
+    $path.AddArc($size - $d - 1, $size - $d - 1, $d, $d, 0, 90)
+    $path.AddArc(0, $size - $d - 1, $d, $d, 90, 90)
+    $path.CloseFigure()
+    $g.FillPath((New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::FromArgb(255, 24, 24, 24))), $path)
 
     $green = [System.Drawing.Color]::FromArgb(255, 68, 214, 44)
-    $font = New-Object System.Drawing.Font 'Segoe UI', ([float]($size * 0.42)), ([System.Drawing.FontStyle]::Bold), ([System.Drawing.GraphicsUnit]::Pixel)
+    $font = New-Object System.Drawing.Font 'Segoe UI', ([float]($size * 0.68)), ([System.Drawing.FontStyle]::Bold), ([System.Drawing.GraphicsUnit]::Pixel)
     $sf = New-Object System.Drawing.StringFormat
     $sf.Alignment = 'Center'; $sf.LineAlignment = 'Center'
     $g.DrawString('W', $font, (New-Object System.Drawing.SolidBrush $green), (New-Object System.Drawing.RectangleF 0, 0, $size, $size), $sf)
     $g.Dispose()
     return $bmp
 }
-
-function Save-Png($bmp, $file) { $bmp.Save($file, [System.Drawing.Imaging.ImageFormat]::Png); $bmp.Dispose() }
-
-# package logos (Start menu / taskbar)
-Save-Png (New-IconBitmap 50)  (Join-Path $pkgAssets 'StoreLogo.png')
-Save-Png (New-IconBitmap 44)  (Join-Path $pkgAssets 'Square44x44Logo.png')
-Save-Png (New-IconBitmap 150) (Join-Path $pkgAssets 'Square150x150Logo.png')
 
 # multi-size ICO (PNG-compressed entries)
 $sizes = 16, 20, 24, 32, 40, 48, 64, 128, 256
@@ -55,4 +54,4 @@ for ($i = 0; $i -lt $sizes.Count; $i++) {
 }
 foreach ($p in $pngs) { $w.Write($p) }
 $w.Close()
-Write-Host "icons written: $pkgAssets, $ico"
+Write-Host "icon written: $ico"

@@ -3,10 +3,10 @@ using System.Text.Json;
 using System.Windows;
 using System.Windows.Threading;
 
-using WolverineTool.Helpers;
-using WolverineTool.Models.Storage;
+using VR.WolverineTool.Helpers;
+using VR.WolverineTool.Models.Storage;
 
-namespace WolverineTool
+namespace VR.WolverineTool
 {
     /// <summary>Session that survives the restart on reconnect.</summary>
     public partial class MainWindow

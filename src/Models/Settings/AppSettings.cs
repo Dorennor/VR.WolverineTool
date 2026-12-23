@@ -1,4 +1,4 @@
-namespace WolverineTool.Models.Settings
+namespace VR.WolverineTool.Models.Settings
 {
     /// <summary>App preferences (not profiles). Stored in Documents\Wolverine Tool\config.json.</summary>
     public class AppSettings
@@ -25,8 +25,8 @@ namespace WolverineTool.Models.Settings
         /// <summary>Where "Backup now" puts zip files (e.g. a Google Drive folder); null = &lt;data&gt;\backups.</summary>
         public string? BackupDir { get; set; }
 
-        /// <summary>Restart the app by itself when the connection breaks (off by default: the user decides).</summary>
-        public bool AutoReconnect { get; set; }
+        /// <summary>Look for a new version of the app on GitHub on every start.</summary>
+        public bool CheckForUpdates { get; set; } = true;
 
         /// <summary>How many backup zips to keep in the backup folder (0 = keep all).</summary>
         public int BackupKeepCount { get; set; } = 5;

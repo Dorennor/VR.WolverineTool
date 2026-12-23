@@ -1,6 +1,6 @@
-using WolverineTool.Helpers;
+using VR.WolverineTool.Helpers;
 
-namespace WolverineTool.Models
+namespace VR.WolverineTool.Models
 {
     /// <summary>
     /// A keyboard key sent by the controller itself (PC mode only): HID modifier bits (Ctrl 01, Shift 02, Alt 04, Win 08;

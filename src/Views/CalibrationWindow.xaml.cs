@@ -3,16 +3,15 @@ using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Threading;
 
-using Windows.Gaming.Input;
 
-using WolverineTool.Helpers;
-using WolverineTool.Interfaces;
-using WolverineTool.Localization;
-using WolverineTool.Models.Calibration;
-using WolverineTool.Models.Enums;
-using WolverineTool.Services.Calibration;
+using VR.WolverineTool.Helpers;
+using VR.WolverineTool.Interfaces;
+using VR.WolverineTool.Localization;
+using VR.WolverineTool.Models.Calibration;
+using VR.WolverineTool.Models.Enums;
+using VR.WolverineTool.Services.Calibration;
 
-namespace WolverineTool.Views
+namespace VR.WolverineTool.Views
 {
     /// <summary>
     /// Calibration &amp; input tester. Modal on purpose: while it is open it polls the analog sensors
@@ -26,12 +25,12 @@ namespace WolverineTool.Views
 
         private const double DotRadius = 8;
 
-        private static readonly (GamepadButtons Button, string Label)[] Buttons =
+        private static readonly (PadButtons Button, string Label)[] Buttons =
         [
-            (GamepadButtons.A, "A"), (GamepadButtons.B, "B"), (GamepadButtons.X, "X"), (GamepadButtons.Y, "Y"),
-            (GamepadButtons.LeftShoulder, "LB"), (GamepadButtons.RightShoulder, "RB"), (GamepadButtons.LeftThumbstick, "L3"), (GamepadButtons.RightThumbstick, "R3"),
-            (GamepadButtons.View, "View"), (GamepadButtons.Menu, "Menu"),
-            (GamepadButtons.DPadUp, "↑"), (GamepadButtons.DPadDown, "↓"), (GamepadButtons.DPadLeft, "←"), (GamepadButtons.DPadRight, "→"),
+            (PadButtons.A, "A"), (PadButtons.B, "B"), (PadButtons.X, "X"), (PadButtons.Y, "Y"),
+            (PadButtons.LeftShoulder, "LB"), (PadButtons.RightShoulder, "RB"), (PadButtons.LeftThumbstick, "L3"), (PadButtons.RightThumbstick, "R3"),
+            (PadButtons.View, "View"), (PadButtons.Menu, "Menu"),
+            (PadButtons.DPadUp, "↑"), (PadButtons.DPadDown, "↓"), (PadButtons.DPadLeft, "←"), (PadButtons.DPadRight, "→"),
         ];
 
         /// <summary>Wizard step texts by number of center captures.</summary>
@@ -49,7 +48,7 @@ namespace WolverineTool.Views
         private readonly SensorStabilizer[] sensors = [new(), new(), new(), new(), new(), new()];
 
         private InputState? lastInput;
-        private readonly Dictionary<GamepadButtons, Border> chips = [];
+        private readonly Dictionary<PadButtons, Border> chips = [];
         private bool polling;
         private bool saving;
         private CalibrationSet? current;

@@ -1,7 +1,7 @@
 using System.Globalization;
 using System.Windows;
 
-namespace WolverineTool.Localization
+namespace VR.WolverineTool.Localization
 {
     /// <summary>
     /// UI strings live in Localization\Strings.&lt;lang&gt;.xaml (one ResourceDictionary per language).

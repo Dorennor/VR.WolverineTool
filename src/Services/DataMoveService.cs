@@ -2,11 +2,11 @@ using System.IO;
 using System.Security.Cryptography;
 using System.Text.Json;
 
-using WolverineTool.Helpers;
-using WolverineTool.Interfaces;
-using WolverineTool.Models.Storage;
+using VR.WolverineTool.Helpers;
+using VR.WolverineTool.Interfaces;
+using VR.WolverineTool.Models.Storage;
 
-namespace WolverineTool.Services
+namespace VR.WolverineTool.Services
 {
     public class DataMoveService : IDataMoveService
     {
@@ -108,24 +108,6 @@ namespace WolverineTool.Services
             catch (Exception ex)
             {
                 this.log.Write("data move cleanup failed (will retry on next start): " + ex.Message);
-            }
-        }
-
-        public void MigrateLegacyData()
-        {
-            try
-            {
-                var legacy = Path.Combine(this.paths.LegacyProjectRoot, "profiles");
-
-                if (Directory.Exists(this.paths.ProfilesDir) || !Directory.Exists(legacy))
-                    return;
-
-                DirectoryCopy.Copy(legacy, this.paths.ProfilesDir);
-                this.log.Write($"migrated profiles from {legacy} to {this.paths.ProfilesDir}");
-            }
-            catch (Exception ex)
-            {
-                this.log.Write("migration failed: " + ex.Message);
             }
         }
 

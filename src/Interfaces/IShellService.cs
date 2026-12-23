@@ -1,4 +1,4 @@
-namespace WolverineTool.Interfaces
+namespace VR.WolverineTool.Interfaces
 {
     public interface IShellService
     {

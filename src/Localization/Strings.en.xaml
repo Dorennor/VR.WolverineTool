@@ -28,10 +28,6 @@
     <!--  status  -->
     <sys:String x:Key="S.Searching" xml:space="preserve">Looking for the controller…</sys:String>
     <sys:String x:Key="S.SearchingDetail" xml:space="preserve">If it takes long, move a stick or press «Reconnect».</sys:String>
-    <sys:String x:Key="S.LibFailed" xml:space="preserve">Failed to load the Razer library</sys:String>
-    <sys:String x:Key="S.NotFound" xml:space="preserve">Controller not picked up</sys:String>
-    <sys:String x:Key="S.NotFoundDetail" xml:space="preserve">The controller seems to be on, but Razer's library didn't pick it up. Press «Reconnect».</sys:String>
-    <sys:String x:Key="S.Stalled" xml:space="preserve">connecting stalled half-way</sys:String>
     <sys:String x:Key="S.Disconnected" xml:space="preserve">Controller disconnected</sys:String>
     <sys:String x:Key="S.DisconnectedDetail" xml:space="preserve">Connect it again (dongle or cable).</sys:String>
     <sys:String x:Key="S.Checking" xml:space="preserve">Checking the connection…</sys:String>
@@ -39,22 +35,16 @@
     <sys:String x:Key="S.Healthy" xml:space="preserve">Connected, connection is stable</sys:String>
     <sys:String x:Key="S.HealthyDetail" xml:space="preserve">Reading and writing are allowed.</sys:String>
     <sys:String x:Key="S.HealthyPc" xml:space="preserve">Connected in PC mode</sys:String>
-    <sys:String x:Key="S.HealthyPcDetail" xml:space="preserve">Reading and writing are allowed. The controller's own name can only be changed in Xbox mode for now.</sys:String>
-    <sys:String x:Key="S.PcOpenFailed" xml:space="preserve">Can't open the controller in PC mode</sys:String>
+    <sys:String x:Key="S.HealthyPcDetail" xml:space="preserve">Reading and writing are allowed. The controller's own name can only be changed in Xbox mode.</sys:String>
     <sys:String x:Key="S.Bad" xml:space="preserve">Bad connection — writing is blocked</sys:String>
     <sys:String x:Key="S.BadDetail" xml:space="preserve">Reason: {0}. Press «Reconnect» (and move a stick) until it turns green.</sys:String>
     <sys:String x:Key="S.Degraded" xml:space="preserve">Connection degraded — writing is blocked</sys:String>
     <sys:String x:Key="S.DegradedDetail" xml:space="preserve">{0}. Press «Reconnect» (and move a stick) until it turns green. The controller was not changed.</sys:String>
-    <sys:String x:Key="S.AutoGaveUp" xml:space="preserve">Auto-reconnect didn't help ({0} attempts)</sys:String>
-    <sys:String x:Key="S.AutoGaveUpDetail" xml:space="preserve">Re-plug the dongle or connect the cable, move a stick, then press «Reconnect».</sys:String>
-    <sys:String x:Key="S.AutoReconnecting" xml:space="preserve">Reconnecting automatically… (attempt {0}/{1})</sys:String>
-    <sys:String x:Key="S.AutoReconnectingDetail" xml:space="preserve">Reason: {0}. Moving a stick sometimes helps.</sys:String>
     <sys:String x:Key="S.SlotsStoppedReading" xml:space="preserve">slots {0} stopped reading</sys:String>
     <sys:String x:Key="S.SlotStoppedReading" xml:space="preserve">slot {0} stopped reading</sys:String>
 
     <!--  health check reasons  -->
     <sys:String x:Key="R.FwZero" xml:space="preserve">firmware version reads as 0.0.0.0</sys:String>
-    <sys:String x:Key="R.BadName" xml:space="preserve">controller name reads garbled ('{0}')</sys:String>
     <sys:String x:Key="R.SlotUnstable" xml:space="preserve">slot {0} name is unstable ('{1}' / '{2}')</sys:String>
     <sys:String x:Key="R.SlotEmpty" xml:space="preserve">slot {0} name is empty</sys:String>
     <sys:String x:Key="R.PcProfiles" xml:space="preserve">the controller didn't list its 4 profiles</sys:String>
@@ -135,7 +125,7 @@
     <sys:String x:Key="Ed.PressKey" xml:space="preserve">Press a key…</sys:String>
     <sys:String x:Key="Ed.KeyNotSet" xml:space="preserve">Click to set key</sys:String>
     <sys:String x:Key="Ed.KeyValue" xml:space="preserve">key {0}</sys:String>
-    <sys:String x:Key="Tip.PcOnly" xml:space="preserve">Works only in PC mode: the controller itself sends this key, even with no app running. Xbox mode can't store it, so a profile with it can only be written in PC mode.</sys:String>
+    <sys:String x:Key="Tip.PcOnly" xml:space="preserve">Works only in PC mode: the controller itself sends this key, even with no app running. In Xbox mode the button does nothing.</sys:String>
     <sys:String x:Key="Tip.KeyCapture" xml:space="preserve">Click, then press the key or combination (Ctrl, Shift, Alt, Win + key). Click again to cancel.</sys:String>
     <sys:String x:Key="Media.PlayPause" xml:space="preserve">Play / Pause</sys:String>
     <sys:String x:Key="Media.Next" xml:space="preserve">Next track</sys:String>
@@ -195,12 +185,12 @@
     <sys:String x:Key="F.Vibration" xml:space="preserve">Vibration</sys:String>
     <sys:String x:Key="F.Sleep" xml:space="preserve">Sleep</sys:String>
     <sys:String x:Key="F.Polling" xml:space="preserve">Polling rate</sys:String>
-    <sys:String x:Key="Ed.Polling" xml:space="preserve">Polling rate (PC mode, cable)</sys:String>
+    <sys:String x:Key="Ed.Polling" xml:space="preserve">Polling rate (cable)</sys:String>
     <sys:String x:Key="H.Polling" xml:space="preserve">Polling:</sys:String>
     <sys:String x:Key="Opt.Hz1000" xml:space="preserve">1000 Hz (cable only)</sys:String>
     <sys:String x:Key="Opt.Hz250" xml:space="preserve">250 Hz (standard)</sys:String>
     <sys:String x:Key="Opt.PollingGlobal" xml:space="preserve">Global (controller setting)</sys:String>
-    <sys:String x:Key="Tip.Polling" xml:space="preserve">How often the controller reports to the PC while this profile is active (PC mode). «Global» follows the controller-wide setting at the top. 250 Hz and 1000 Hz override it for this profile; 1000 Hz works only on the cable, on the dongle the controller always uses 250 Hz.</sys:String>
+    <sys:String x:Key="Tip.Polling" xml:space="preserve">How often the controller reports to the PC while this profile is active. «Global» follows the controller-wide setting at the top. 250 Hz and 1000 Hz override it for this profile; 1000 Hz works only on the cable, on the dongle the controller always uses 250 Hz.</sys:String>
     <sys:String x:Key="Tip.GlobalPolling" xml:space="preserve">The controller's polling setting for all profiles that use «Global». Changed on the controller right away. 1000 Hz works only on the cable, so on the dongle only 250 Hz is offered.</sys:String>
     <sys:String x:Key="E.PollingFailed" xml:space="preserve">The controller didn't confirm the polling rate {0} Hz. The current value has been read again.</sys:String>
     <sys:String x:Key="F.Effect" xml:space="preserve">Lighting effect</sys:String>
@@ -245,8 +235,7 @@
     <sys:String x:Key="E.ControllerNameRule" xml:space="preserve">the name must be 3–24 Latin characters</sys:String>
     <sys:String x:Key="E.ControllerRejected" xml:space="preserve">the controller rejected the write</sys:String>
     <sys:String x:Key="E.PcNoRename" xml:space="preserve">the controller name can only be changed in Xbox mode</sys:String>
-    <sys:String x:Key="E.PcCantStore" xml:space="preserve">{0}: PC mode can't store {1}</sys:String>
-    <sys:String x:Key="E.XboxCantStore" xml:space="preserve">{0}: keyboard and media keys work only in PC mode. Switch the controller to PC mode to write this profile.</sys:String>
+    <sys:String x:Key="E.PcCantStore" xml:space="preserve">{0}: the controller can't store {1}</sys:String>
     <sys:String x:Key="E.NameReadsAs" xml:space="preserve">after writing, the name reads as '{0}'</sys:String>
 
     <!--  settings  -->
@@ -265,9 +254,6 @@
     <sys:String x:Key="Set.LogDaysInvalid" xml:space="preserve">Keep logs: enter a number of days from 1 to 365.</sys:String>
     <sys:String x:Key="Set.OpenLogs" xml:space="preserve">Open logs folder</sys:String>
     <sys:String x:Key="Set.Close" xml:space="preserve">Close</sys:String>
-    <sys:String x:Key="Set.RestartForLanguage" xml:space="preserve">The language will change after a restart. Restart now?</sys:String>
-    <sys:String x:Key="Set.RestartNow" xml:space="preserve">Restart</sys:String>
-    <sys:String x:Key="Set.Later" xml:space="preserve">Later</sys:String>
     <sys:String x:Key="Set.DataFolder" xml:space="preserve">Data folder</sys:String>
     <sys:String x:Key="Set.DataFolderHint" xml:space="preserve">Profiles, slot assignments, snapshots, custom colors and logs. Default: Documents\Wolverine Tool. When you change it, you can move the data (verified, then the old copy is removed) or copy it.</sys:String>
     <sys:String x:Key="Set.Browse" xml:space="preserve">Browse…</sys:String>
@@ -299,8 +285,6 @@
     <sys:String x:Key="Lib.SlotBadge" xml:space="preserve">slot {0}</sys:String>
     <sys:String x:Key="M.ProfileInOtherSlot" xml:space="preserve">«{0}» is already assigned to slot {1}. One profile can be in only one slot — use «Duplicate» in the library if you need a copy for another slot.</sys:String>
     <sys:String x:Key="Set.AppliedLive" xml:space="preserve">Language and theme change immediately; everything else is applied with «Save» (or Enter in a field).</sys:String>
-    <sys:String x:Key="Set.About" xml:space="preserve">About</sys:String>
-    <sys:String x:Key="Set.AppVersionLabel" xml:space="preserve">Wolverine Tool</sys:String>
     <sys:String x:Key="Set.ControllerLabel" xml:space="preserve">Controller</sys:String>
     <sys:String x:Key="Set.FwController" xml:space="preserve">Controller firmware</sys:String>
     <sys:String x:Key="Set.FwRadio" xml:space="preserve">Radio (RF) firmware</sys:String>
@@ -312,8 +296,6 @@
     <sys:String x:Key="M.FirmwareChangeLine" xml:space="preserve">•  {0}: {1} → {2}</sys:String>
     <sys:String x:Key="M.FirmwareChanged" xml:space="preserve">The controller firmware changed since the last connection:&#10;{0}&#10;&#10;Wolverine Tool was tested with controller {1}, radio {2}, dongle {3}. A firmware update can change how the controller works with the app — if something looks wrong, have the app checked before writing profiles.</sys:String>
     <sys:String x:Key="Set.KeepBackups" xml:space="preserve">Keep</sys:String>
-    <sys:String x:Key="Set.KeepBackupsSuffix" xml:space="preserve">backups — older ones are deleted after each new backup</sys:String>
-    <sys:String x:Key="Set.KeepAll" xml:space="preserve">all</sys:String>
     <sys:String x:Key="H.Calibration" xml:space="preserve">Calibration &amp; test</sys:String>
     <sys:String x:Key="Ed.TestVibration" xml:space="preserve">Test vibration</sys:String>
     <sys:String x:Key="Ed.TestVibrationTip" xml:space="preserve">Short rumble at the selected strength (the controller's slot setting is not changed). In PC mode it plays like a game's rumble, so the active slot's own strength applies on top.</sys:String>
@@ -370,14 +352,8 @@
     <sys:String x:Key="S.NeedFocus" xml:space="preserve">Click this window to continue</sys:String>
     <sys:String x:Key="S.NeedFocusDetail" xml:space="preserve">Windows lets only the app in front talk to the controller — Wolverine Tool doesn't touch it while it's in the background.</sys:String>
     <sys:String x:Key="S.Paused" xml:space="preserve">Paused while in the background</sys:String>
-    <sys:String x:Key="Set.Connection" xml:space="preserve">Connection</sys:String>
-    <sys:String x:Key="Set.AutoReconnect" xml:space="preserve">Reconnect automatically when the connection breaks (the app restarts)</sys:String>
-    <sys:String x:Key="Set.AutoReconnectHint" xml:space="preserve">Off by default: when the connection breaks, the app just tells you and you press «Reconnect» when it suits you. Editing profiles never needs a connection — only reading and writing slots, calibration and the tester do.</sys:String>
     <sys:String x:Key="S.ConnProblem" xml:space="preserve">Connection problem — press «Reconnect» when ready</sys:String>
     <sys:String x:Key="S.ConnProblemDetail" xml:space="preserve">Reason: {0}. Writing to the controller is blocked until you reconnect; editing profiles keeps working.</sys:String>
-    <sys:String x:Key="M.SaveBeforeReconnect" xml:space="preserve">To reconnect, Wolverine Tool restarts. «{0}» has unsaved changes — save them to the file first?&#10;&#10;If you don't save, they are kept as unsaved changes and come back after the restart.</sys:String>
-    <sys:String x:Key="M.SaveAndReconnect" xml:space="preserve">Save and reconnect</sys:String>
-    <sys:String x:Key="M.ReconnectNoSave" xml:space="preserve">Reconnect without saving</sys:String>
     <sys:String x:Key="Ed.ImageHint" xml:space="preserve">Point at a button row to see where it is</sys:String>
     <sys:String x:Key="Ed.ImageEditing" xml:space="preserve">Editing {0}</sys:String>
     <sys:String x:Key="Opt.View" xml:space="preserve">View (left system button)</sys:String>
@@ -420,7 +396,6 @@
     <sys:String x:Key="Set.CreateFolderFailed" xml:space="preserve">Can't create the folder: {0}</sys:String>
     <sys:String x:Key="Set.NewerAvailable" xml:space="preserve">(Razer has {0})</sys:String>
     <sys:String x:Key="Set.LatestFromRazer" xml:space="preserve">Razer update check</sys:String>
-    <sys:String x:Key="Set.LatestFromRazerValue" xml:space="preserve">{0}</sys:String>
     <sys:String x:Key="S.Absent" xml:space="preserve">Controller not connected</sys:String>
     <sys:String x:Key="S.AbsentDetail" xml:space="preserve">Windows doesn't see the controller. Turn it on (Xbox button) or connect the cable / dongle — the app picks it up automatically.</sys:String>
     <sys:String x:Key="L.AutoBackupDone" xml:space="preserve">Automatic backup saved: {0}</sys:String>
@@ -437,4 +412,30 @@
     <sys:String x:Key="Lib.SearchClear" xml:space="preserve">Clear (Esc)</sys:String>
     <sys:String x:Key="Lib.SearchCount" xml:space="preserve">{0} of {1}</sys:String>
     <sys:String x:Key="Lib.NoResults" xml:space="preserve">No profiles match the search.</sys:String>
+    <sys:String x:Key="H.About" xml:space="preserve">About, licences and updates</sys:String>
+    <sys:String x:Key="Set.CheckForUpdates" xml:space="preserve">Check for new versions of Wolverine Tool on start</sys:String>
+    <sys:String x:Key="Upd.Button" xml:space="preserve">Update to {0}</sys:String>
+    <sys:String x:Key="Upd.Downloading" xml:space="preserve">Downloading… {0} %</sys:String>
+    <sys:String x:Key="Upd.Install" xml:space="preserve">Update now</sys:String>
+    <sys:String x:Key="Upd.OpenPage" xml:space="preserve">Open the page</sys:String>
+    <sys:String x:Key="Upd.Ask" xml:space="preserve">Wolverine Tool {0} is available.&#10;&#10;{1}&#10;&#10;The app downloads the update, closes, and comes back by itself in a moment. Windows will ask for permission. Profiles, settings and unsaved edits are kept.</sys:String>
+    <sys:String x:Key="Upd.Manual" xml:space="preserve">Wolverine Tool {0} is available.&#10;&#10;{1}&#10;&#10;This copy wasn't installed with the installer, so it can't update itself. Download the installer from the release page.</sys:String>
+    <sys:String x:Key="Upd.DownloadFailed" xml:space="preserve">The update couldn't be downloaded: {0}</sys:String>
+    <sys:String x:Key="Upd.InstallFailed" xml:space="preserve">The update wasn't installed: the installer didn't start or permission wasn't given. Nothing has changed.</sys:String>
+    <sys:String x:Key="About.Title" xml:space="preserve">About Wolverine Tool</sys:String>
+    <sys:String x:Key="About.Version" xml:space="preserve">Version {0}</sys:String>
+    <sys:String x:Key="About.Description" xml:space="preserve">Profiles, calibration and settings for the Razer Wolverine V3 Pro, in Xbox mode and in PC mode, without Razer's software.</sys:String>
+    <sys:String x:Key="About.Updates" xml:space="preserve">New versions come from the project's GitHub page.</sys:String>
+    <sys:String x:Key="About.Check" xml:space="preserve">Check for updates</sys:String>
+    <sys:String x:Key="About.Checking" xml:space="preserve">Checking…</sys:String>
+    <sys:String x:Key="About.UpToDate" xml:space="preserve">You have the latest version.</sys:String>
+    <sys:String x:Key="About.CheckFailed" xml:space="preserve">Couldn't check: GitHub can't be reached or has no release yet.</sys:String>
+    <sys:String x:Key="About.Licence" xml:space="preserve">Licence</sys:String>
+    <sys:String x:Key="About.LicenceText" xml:space="preserve">© 2026 Dorennor. Free and open source under the Apache License 2.0.</sys:String>
+    <sys:String x:Key="About.Credits" xml:space="preserve">Thanks and components</sys:String>
+    <sys:String x:Key="About.CreditsText" xml:space="preserve">TheNathannator, for describing Windows' Xbox controller driver&#10;.NET and WPF by the .NET Foundation and contributors (MIT)&#10;Inno Setup by Jordan Russell and Martijn Laan (installer)</sys:String>
+    <sys:String x:Key="About.OpenLicence" xml:space="preserve">Licence text</sys:String>
+    <sys:String x:Key="About.OpenNotice" xml:space="preserve">Notice</sys:String>
+    <sys:String x:Key="About.OpenThirdParty" xml:space="preserve">Third-party licences</sys:String>
+    <sys:String x:Key="About.Unofficial" xml:space="preserve">An unofficial project, not made or supported by Razer or Microsoft. Razer, Wolverine and Synapse are trademarks of Razer Inc., Xbox and Windows of Microsoft. The controller pictures belong to Razer.</sys:String>
 </ResourceDictionary>

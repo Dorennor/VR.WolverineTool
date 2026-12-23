@@ -1,8 +1,8 @@
 using System.Windows.Media;
 
-using WolverineTool.Localization;
+using VR.WolverineTool.Localization;
 
-namespace WolverineTool.Helpers
+namespace VR.WolverineTool.Helpers
 {
     /// <summary>Label, 16×16 icon parts and tooltip for every mapping target (Xbox-style: colored A/B/X/Y, bumpers, triggers...).</summary>
     public static class MappingTargetIcons

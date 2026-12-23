@@ -6,16 +6,14 @@ using System.Windows.Input;
 
 using Microsoft.Win32;
 
-using Windows.ApplicationModel;
+using VR.WolverineTool.Helpers;
+using VR.WolverineTool.Interfaces;
+using VR.WolverineTool.Localization;
+using VR.WolverineTool.Models.Enums;
+using VR.WolverineTool.Models.Settings;
+using VR.WolverineTool.ViewModels;
 
-using WolverineTool.Helpers;
-using WolverineTool.Interfaces;
-using WolverineTool.Localization;
-using WolverineTool.Models.Enums;
-using WolverineTool.Models.Settings;
-using WolverineTool.ViewModels;
-
-namespace WolverineTool.Views
+namespace VR.WolverineTool.Views
 {
     /// <summary>
     /// Language and theme apply immediately (live preview). Everything else — paths (typed, pasted or
@@ -98,7 +96,7 @@ namespace WolverineTool.Views
         {
             var current = this.settings.Current;
             this.loading = true;
-            this.AutoReconnectCheck.IsChecked = current.AutoReconnect;
+            this.UpdatesCheck.IsChecked = current.CheckForUpdates;
             this.VerboseCheck.IsChecked = current.VerboseLogging;
             this.DataFolderBox.Text = this.paths.DataDir;
             this.BackupFolderBox.Text = this.paths.BackupDir;
@@ -113,10 +111,7 @@ namespace WolverineTool.Views
 
         private void RenderVersion()
         {
-            var version = Package.Current.Id.Version;
-            var app = $"{version.Major}.{version.Minor}.{version.Build}";
-            this.VersionText.Text = Loc.F("Set.Version", app);
-            this.RenderAbout(app);
+            this.VersionText.Text = Loc.F("Set.Version", AppVersion.Current);
             this.RenderLastBackup();
         }
 
@@ -126,66 +121,6 @@ namespace WolverineTool.Views
                 this.LastBackupText.Text = Loc.F("Set.LastBackup", last.ToString("yyyy-MM-dd HH:mm"));
             else
                 this.LastBackupText.Text = Loc.T("Set.LastBackupNever");
-        }
-
-        /// <summary>App + firmware versions (last seen on a healthy connect), latest from Razer, and what the app was tested with.</summary>
-        private void RenderAbout(string appVersion)
-        {
-            this.AboutGrid.Children.Clear();
-            this.AboutGrid.RowDefinitions.Clear();
-            this.AddAboutRow(Loc.T("Set.AppVersionLabel"), appVersion);
-
-            var seen = this.settings.Current.LastSeenFirmware();
-            var latest = this.settings.Current.LatestFirmware;
-
-            if (seen == null)
-            {
-                this.AddAboutRow(Loc.T("Set.ControllerLabel"), Loc.T("Set.NotSeen"));
-            }
-            else
-            {
-                this.AddAboutRow(Loc.T("Set.ControllerLabel"), $"{seen.Name}  ·  {Loc.F("Set.LastSeen", seen.SeenAt.ToString("yyyy-MM-dd HH:mm"))}");
-                this.AddAboutRow(Loc.T("Set.FwController"), DescribeFirmware(seen.Controller, TestedFirmware.Controller, latest?.Controller));
-                this.AddAboutRow(Loc.T("Set.FwRadio"), DescribeFirmware(seen.Radio, TestedFirmware.Radio, latest?.Radio));
-                this.AddAboutRow(Loc.T("Set.FwDongle"), DescribeFirmware(seen.Dongle, TestedFirmware.Dongle, latest?.Dongle));
-            }
-
-            if (latest != null)
-                this.AddAboutRow(Loc.T("Set.LatestFromRazer"), Loc.F("Set.LatestFromRazerValue", latest.SeenAt.ToString("yyyy-MM-dd HH:mm")));
-
-            this.TestedWithText.Text = Loc.F("Set.TestedWith", TestedFirmware.Controller, TestedFirmware.Radio, TestedFirmware.Dongle);
-        }
-
-        /// <summary>"2.4.0.0  ✓  · latest" — tested or not, and how it compares to Razer's latest.</summary>
-        private static string DescribeFirmware(string version, string tested, string? newest)
-        {
-            if (string.IsNullOrEmpty(version))
-                return "—";
-
-            var text = version + "  " + Loc.T("Set.Untested");
-
-            if (version == tested)
-                text = version + "  ✓";
-
-            if (newest != null && FirmwareVersion.IsNewer(newest, version))
-                text += "  " + Loc.F("Set.NewerAvailable", newest);
-            else if (!string.IsNullOrEmpty(newest) && newest == version)
-                text += "  · " + Loc.T("Set.IsLatest");
-
-            return text;
-        }
-
-        private void AddAboutRow(string label, string value)
-        {
-            var row = this.AboutGrid.RowDefinitions.Count;
-            this.AboutGrid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-            var labelBlock = new TextBlock { Text = label, Opacity = 0.7, Margin = new Thickness(0, 2, 0, 2) };
-            var valueBlock = new TextBlock { Text = value, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 2, 0, 2), TextWrapping = TextWrapping.Wrap };
-            Grid.SetRow(labelBlock, row);
-            Grid.SetRow(valueBlock, row);
-            Grid.SetColumn(valueBlock, 1);
-            this.AboutGrid.Children.Add(labelBlock);
-            this.AboutGrid.Children.Add(valueBlock);
         }
 
         private void Language_Changed(object sender, SelectionChangedEventArgs e)
@@ -216,7 +151,7 @@ namespace WolverineTool.Views
         {
             var current = this.settings.Current;
 
-            return this.AutoReconnectCheck.IsChecked != current.AutoReconnect
+            return this.UpdatesCheck.IsChecked != current.CheckForUpdates
                 || this.VerboseCheck.IsChecked != current.VerboseLogging
                 || this.LogDaysBox.Text.Trim() != current.LogRetentionDays.ToString()
                 || this.AutoBackupCheck.IsChecked != current.AutoBackup
@@ -310,7 +245,7 @@ namespace WolverineTool.Views
                 return this.Reject(Loc.T("Set.PathInvalid"), this.DataFolderBox);
 
             var current = this.settings.Current;
-            current.AutoReconnect = this.AutoReconnectCheck.IsChecked == true;
+            current.CheckForUpdates = this.UpdatesCheck.IsChecked == true;
             current.VerboseLogging = this.VerboseCheck.IsChecked == true;
             var logDaysChanged = current.LogRetentionDays != logDays;
             current.LogRetentionDays = logDays;
@@ -322,7 +257,7 @@ namespace WolverineTool.Views
                 current.BackupDir = CustomOrNull(backupDir, this.paths.DefaultBackupDir);
 
             this.settings.Save();
-            this.log.Write($"settings saved: auto-reconnect={current.AutoReconnect}, verbose={current.VerboseLogging}, logs {logDays} d, keep={keep}, auto-backup={current.AutoBackup} every {days} d, backup folder={this.paths.BackupDir}");
+            this.log.Write($"settings saved: updates={current.CheckForUpdates}, verbose={current.VerboseLogging}, logs {logDays} d, keep={keep}, auto-backup={current.AutoBackup} every {days} d, backup folder={this.paths.BackupDir}");
 
             if (logDaysChanged)
                 this.log.ApplyRetention();

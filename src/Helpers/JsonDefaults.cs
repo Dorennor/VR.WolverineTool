@@ -1,7 +1,7 @@
 using System.Text.Encodings.Web;
 using System.Text.Json;
 
-namespace WolverineTool.Helpers
+namespace VR.WolverineTool.Helpers
 {
     /// <summary>JSON settings for every file the app writes: indented, camelCase, non-ASCII kept readable.</summary>
     public static class JsonDefaults

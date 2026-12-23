@@ -1,9 +1,9 @@
 ﻿<Window
-    x:Class="WolverineTool.MainWindow"
+    x:Class="VR.WolverineTool.MainWindow"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:conv="clr-namespace:WolverineTool.Helpers.Converters"
-    xmlns:vm="clr-namespace:WolverineTool.ViewModels"
+    xmlns:conv="clr-namespace:VR.WolverineTool.Helpers.Converters"
+    xmlns:vm="clr-namespace:VR.WolverineTool.ViewModels"
     Title="Wolverine Tool"
     Width="1400"
     Height="860"
@@ -83,6 +83,15 @@
                         FontSize="16"
                         ToolTip="{DynamicResource H.Settings}" />
                     <Button
+                        Margin="8,0,0,0"
+                        VerticalAlignment="Center"
+                        Click="About_Click"
+                        Content="&#xE946;"
+                        DockPanel.Dock="Right"
+                        FontFamily="{StaticResource IconFont}"
+                        FontSize="16"
+                        ToolTip="{DynamicResource H.About}" />
+                    <Button
                         x:Name="ReconnectButton"
                         Margin="8,0,0,0"
                         VerticalAlignment="Center"
@@ -105,6 +114,14 @@
                         Content="{DynamicResource H.Calibration}"
                         DockPanel.Dock="Right"
                         IsEnabled="False" />
+                    <Button
+                        x:Name="UpdateButton"
+                        Margin="8,0,0,0"
+                        VerticalAlignment="Center"
+                        Click="Update_Click"
+                        DockPanel.Dock="Right"
+                        Style="{DynamicResource AccentButtonStyle}"
+                        Visibility="Collapsed" />
                     <Ellipse
                         x:Name="StatusDot"
                         Width="12"
@@ -261,7 +278,7 @@
         <!--  main  -->
         <Grid Grid.Row="1">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="360" />
+                <ColumnDefinition Width="400" />
                 <ColumnDefinition Width="16" />
                 <ColumnDefinition Width="280" />
                 <ColumnDefinition Width="16" />
@@ -344,6 +361,12 @@
                                     <StackPanel>
                                         <DockPanel>
                                             <TextBlock
+                                                Margin="8,0,0,0"
+                                                VerticalAlignment="Center"
+                                                DockPanel.Dock="Right"
+                                                Foreground="{Binding StateBrush}"
+                                                Text="{Binding StateText}" />
+                                            <TextBlock
                                                 FontSize="15"
                                                 FontWeight="SemiBold"
                                                 Text="{Binding Header}" />
@@ -384,19 +407,23 @@
                                         </StackPanel>
                                         <TextBlock
                                             Margin="0,2,0,0"
-                                            Foreground="{Binding StateBrush}"
-                                            Text="{Binding StateText}" />
-                                        <TextBlock
-                                            Margin="0,2,0,0"
                                             FontSize="11"
-                                            Style="{StaticResource Muted}"
                                             Text="{Binding Detail}"
-                                            TextWrapping="Wrap" />
-                                        <TextBlock
-                                            Margin="0,8,0,4"
-                                            Style="{StaticResource Muted}"
-                                            Text="{DynamicResource Slot.LibraryProfile}" />
+                                            TextWrapping="Wrap">
+                                            <TextBlock.Style>
+                                                <Style BasedOn="{StaticResource Muted}" TargetType="TextBlock">
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding Detail}" Value="">
+                                                            <Setter Property="Visibility" Value="Collapsed" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
                                         <ComboBox
+                                            Margin="0,8,0,0"
+                                            AutomationProperties.Name="{DynamicResource Slot.LibraryProfile}"
+                                            ToolTip="{DynamicResource Slot.LibraryProfile}"
                                             IsTextSearchEnabled="False"
                                             ItemsSource="{Binding DataContext.Library, RelativeSource={RelativeSource AncestorType=Window}}"
                                             PreviewTextInput="ProfileCombo_PreviewTextInput"
@@ -425,18 +452,21 @@
                                         <WrapPanel Margin="0,8,0,0">
                                             <Button
                                                 Margin="0,0,6,6"
+                                                Padding="9,5,9,6"
                                                 Click="WriteSlot_Click"
                                                 Content="{DynamicResource Slot.Write}"
                                                 IsEnabled="{Binding DataContext.CanWrite, RelativeSource={RelativeSource AncestorType=Window}}"
                                                 Tag="{Binding}" />
                                             <Button
                                                 Margin="0,0,6,6"
+                                                Padding="9,5,9,6"
                                                 Click="ReadSlot_Click"
                                                 Content="{DynamicResource Slot.Read}"
                                                 IsEnabled="{Binding DataContext.CanRead, RelativeSource={RelativeSource AncestorType=Window}}"
                                                 Tag="{Binding}" />
                                             <Button
                                                 Margin="0,0,6,6"
+                                                Padding="9,5,9,6"
                                                 Click="SlotToLibrary_Click"
                                                 Content="{DynamicResource Slot.ToLibrary}"
                                                 Tag="{Binding}"
@@ -444,6 +474,7 @@
                                             <!--  hidden on the slot that is already active  -->
                                             <Button
                                                 Margin="0,0,6,6"
+                                                Padding="9,5,9,6"
                                                 Click="ActivateSlot_Click"
                                                 Content="{DynamicResource Slot.Activate}"
                                                 IsEnabled="{Binding DataContext.CanWrite, RelativeSource={RelativeSource AncestorType=Window}}"

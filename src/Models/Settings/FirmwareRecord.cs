@@ -1,4 +1,4 @@
-namespace WolverineTool.Models.Settings
+namespace VR.WolverineTool.Models.Settings
 {
     public class FirmwareRecord
     {

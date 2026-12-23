@@ -2,7 +2,7 @@ using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using System.Text.Json.Serialization;
 
-namespace WolverineTool.Models
+namespace VR.WolverineTool.Models
 {
     /// <summary>Property change notifications plus <see cref="Changed"/>, which drives "unsaved changes".</summary>
     public abstract class Observable : INotifyPropertyChanged

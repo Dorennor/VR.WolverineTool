@@ -1,6 +1,6 @@
-namespace WolverineTool.Interfaces
+namespace VR.WolverineTool.Interfaces
 {
-    /// <summary>Reconnecting = restarting the app (Razer's library can't be re-created in-process).</summary>
+    /// <summary>Restarts the app after its data folder changed (moved or restored).</summary>
     public interface IAppRestartService
     {
         /// <summary>Set by the main window.</summary>

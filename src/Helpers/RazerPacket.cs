@@ -1,6 +1,6 @@
-using WolverineTool.Models.Device;
+using VR.WolverineTool.Models.Device;
 
-namespace WolverineTool.Helpers
+namespace VR.WolverineTool.Helpers
 {
     /// <summary>
     /// Razer's 90-byte HID packet, sent as feature report 4 (91 bytes with the report id):

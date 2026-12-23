@@ -1,10 +1,10 @@
-using WolverineTool.Models.Device;
+using VR.WolverineTool.Models.Device;
 
-namespace WolverineTool.Interfaces
+namespace VR.WolverineTool.Interfaces
 {
     /// <summary>
-    /// What Windows (Plug and Play) knows about the controller — independent of Razer's library, which
-    /// only sees the controller while the app is in front (foreground rule).
+    /// What Windows (Plug and Play) knows about the controller — independent of our
+    /// connection, which in Xbox mode works only while the app is in front.
     /// </summary>
     public interface IDevicePresenceService
     {

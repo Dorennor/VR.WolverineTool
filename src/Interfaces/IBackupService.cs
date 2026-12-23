@@ -1,4 +1,4 @@
-namespace WolverineTool.Interfaces
+namespace VR.WolverineTool.Interfaces
 {
     /// <summary>Zip backups of the profiles folder and config.json.</summary>
     public interface IBackupService

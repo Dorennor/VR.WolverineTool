@@ -1,6 +1,6 @@
 using System.Windows.Media;
 
-namespace WolverineTool.Helpers
+namespace VR.WolverineTool.Helpers
 {
     /// <summary>Frozen (thread-safe, cheaper to render) brushes and geometries for static UI data.</summary>
     public static class FrozenMedia

@@ -1,6 +1,6 @@
 using System.IO;
 
-namespace WolverineTool.Helpers
+namespace VR.WolverineTool.Helpers
 {
     public static class PathHelper
     {

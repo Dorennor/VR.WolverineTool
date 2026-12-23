@@ -1,8 +1,8 @@
-using WolverineTool.Models.Device;
-using WolverineTool.Services;
-using WolverineTool.Services.Hid;
+using VR.WolverineTool.Models.Device;
+using VR.WolverineTool.Services;
+using VR.WolverineTool.Services.Device;
 
-namespace WolverineTool.Tools.RzProbe
+namespace VR.WolverineTool.Tools.RzProbe
 {
     /// <summary>
     /// Reads the controller in PC mode and prints the raw replies (docs/pc-mode-protocol.md). Read-only: the shared

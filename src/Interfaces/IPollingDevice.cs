@@ -1,4 +1,4 @@
-namespace WolverineTool.Interfaces
+namespace VR.WolverineTool.Interfaces
 {
     /// <summary>The controller-wide polling rate (PC mode). Each profile can also carry its own, written with the slot.</summary>
     public interface IPollingDevice

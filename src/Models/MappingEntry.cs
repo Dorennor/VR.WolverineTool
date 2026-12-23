@@ -1,9 +1,9 @@
 using System.Text.Json.Serialization;
 
-using WolverineTool.Helpers;
-using WolverineTool.Localization;
+using VR.WolverineTool.Helpers;
+using VR.WolverineTool.Localization;
 
-namespace WolverineTool.Models
+namespace VR.WolverineTool.Models
 {
     /// <summary>
     /// What one extra button (M1..M6) does: an Xbox control (<see cref="Target"/>), or in PC mode a keyboard key
@@ -160,10 +160,6 @@ namespace WolverineTool.Models
             }
         }
 
-        /// <summary>Keyboard, media and mouse bindings exist only in PC mode.</summary>
-        [JsonIgnore]
-        public bool NeedsPcMode => this.Key != null || this.MediaUsage != null || this.MouseButton != null;
-
         /// <summary>The binding as one comparable value, for write verification and slot comparison.</summary>
         [JsonIgnore]
         public string DeviceValue
@@ -201,7 +197,6 @@ namespace WolverineTool.Models
             this.Raise(nameof(this.Choice));
             this.Raise(nameof(this.IsKey));
             this.Raise(nameof(this.KeyText));
-            this.Raise(nameof(this.NeedsPcMode));
         }
     }
 }

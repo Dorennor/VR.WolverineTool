@@ -1,5 +1,5 @@
 <Window
-    x:Class="WolverineTool.Views.SettingsWindow"
+    x:Class="VR.WolverineTool.Views.SettingsWindow"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     Title="{DynamicResource Set.Title}"
@@ -94,22 +94,13 @@
                     </Grid>
                 </Border>
 
-                <!--  connection  -->
+                <!--  app updates  -->
                 <Border Style="{StaticResource Card}">
-                    <StackPanel>
-                        <TextBlock FontWeight="SemiBold" Text="{DynamicResource Set.Connection}" />
-                        <CheckBox
-                            x:Name="AutoReconnectCheck"
-                            Margin="0,8,0,0"
-                            Checked="Field_Changed"
-                            Content="{DynamicResource Set.AutoReconnect}"
-                            Unchecked="Field_Changed" />
-                        <TextBlock
-                            Margin="0,6,0,0"
-                            Style="{StaticResource Muted}"
-                            Text="{DynamicResource Set.AutoReconnectHint}"
-                            TextWrapping="Wrap" />
-                    </StackPanel>
+                    <CheckBox
+                        x:Name="UpdatesCheck"
+                        Checked="Field_Changed"
+                        Content="{DynamicResource Set.CheckForUpdates}"
+                        Unchecked="Field_Changed" />
                 </Border>
 
                 <!--  data folder  -->
@@ -297,27 +288,6 @@
                     </StackPanel>
                 </Border>
 
-                <!--  about  -->
-                <Border Style="{StaticResource Card}">
-                    <StackPanel>
-                        <TextBlock
-                            Margin="0,0,0,8"
-                            FontWeight="SemiBold"
-                            Text="{DynamicResource Set.About}" />
-                        <Grid x:Name="AboutGrid">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="200" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                        </Grid>
-                        <TextBlock
-                            x:Name="TestedWithText"
-                            Margin="0,8,0,0"
-                            FontSize="12"
-                            Style="{StaticResource Muted}"
-                            TextWrapping="Wrap" />
-                    </StackPanel>
-                </Border>
             </StackPanel>
         </ScrollViewer>
     </DockPanel>

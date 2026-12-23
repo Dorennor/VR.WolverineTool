@@ -1,6 +1,6 @@
-using WolverineTool.Models.Enums;
+using VR.WolverineTool.Models.Enums;
 
-namespace WolverineTool.Models.Device
+namespace VR.WolverineTool.Models.Device
 {
     /// <param name="Ids">The controller's USB device ids Windows knows about.</param>
     /// <param name="Mode">Which mode the controller is in (only meaningful when it is present).</param>

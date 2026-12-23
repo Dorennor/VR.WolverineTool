@@ -5,13 +5,13 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 
-using WolverineTool.Helpers;
-using WolverineTool.Localization;
-using WolverineTool.Models;
-using WolverineTool.Models.Enums;
-using WolverineTool.ViewModels;
+using VR.WolverineTool.Helpers;
+using VR.WolverineTool.Localization;
+using VR.WolverineTool.Models;
+using VR.WolverineTool.Models.Enums;
+using VR.WolverineTool.ViewModels;
 
-namespace WolverineTool
+namespace VR.WolverineTool
 {
     /// <summary>Profile editor: working copy, save / revert, controller picture (M1–M6) and lighting colors.</summary>
     public partial class MainWindow

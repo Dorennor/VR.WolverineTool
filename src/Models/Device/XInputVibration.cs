@@ -1,6 +1,6 @@
 using System.Runtime.InteropServices;
 
-namespace WolverineTool.Models.Device
+namespace VR.WolverineTool.Models.Device
 {
     /// <summary>XINPUT_VIBRATION: motor speeds 0..65535 (left = low-frequency, right = high-frequency).</summary>
     [StructLayout(LayoutKind.Sequential)]

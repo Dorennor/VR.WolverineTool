@@ -1,7 +1,7 @@
 using System.Globalization;
 using System.Text;
 
-namespace WolverineTool.Helpers
+namespace VR.WolverineTool.Helpers
 {
     /// <summary>
     /// Forgiving search for the profile library:

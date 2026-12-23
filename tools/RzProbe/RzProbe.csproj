@@ -3,18 +3,14 @@
   <!-- Read-only PC-mode probe: reuses the app's protocol code, so it can only send get commands. -->
   <PropertyGroup>
     <OutputType>Exe</OutputType>
-    <TargetFramework>net10.0-windows</TargetFramework>
-    <Platforms>x64</Platforms>
-    <PlatformTarget>x64</PlatformTarget>
-    <ImplicitUsings>enable</ImplicitUsings>
-    <Nullable>enable</Nullable>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-    <RootNamespace>WolverineTool.Tools.RzProbe</RootNamespace>
+    <RootNamespace>VR.WolverineTool.Tools.RzProbe</RootNamespace>
   </PropertyGroup>
 
   <ItemGroup>
     <Compile Include="..\..\src\Helpers\RazerPacket.cs" Link="Shared\RazerPacket.cs" />
     <Compile Include="..\..\src\Interfaces\IDevicePresenceService.cs" Link="Shared\IDevicePresenceService.cs" />
+    <Compile Include="..\..\src\Interfaces\IForegroundGate.cs" Link="Shared\IForegroundGate.cs" />
     <Compile Include="..\..\src\Interfaces\IRazerTransport.cs" Link="Shared\IRazerTransport.cs" />
     <Compile Include="..\..\src\Models\Device\PresenceResult.cs" Link="Shared\PresenceResult.cs" />
     <Compile Include="..\..\src\Models\Device\RazerCommand.cs" Link="Shared\RazerCommand.cs" />
@@ -23,8 +19,8 @@
     <Compile Include="..\..\src\Models\Enums\ControllerMode.cs" Link="Shared\ControllerMode.cs" />
     <Compile Include="..\..\src\Models\Enums\Presence.cs" Link="Shared\Presence.cs" />
     <Compile Include="..\..\src\Services\DevicePresenceService.cs" Link="Shared\DevicePresenceService.cs" />
-    <Compile Include="..\..\src\Services\Hid\HidFeatureTransport.cs" Link="Shared\HidFeatureTransport.cs" />
-    <Compile Include="..\..\src\Services\Hid\RazerProtocol.cs" Link="Shared\RazerProtocol.cs" />
+    <Compile Include="..\..\src\Services\Device\HidFeatureTransport.cs" Link="Shared\HidFeatureTransport.cs" />
+    <Compile Include="..\..\src\Services\Device\RazerProtocol.cs" Link="Shared\RazerProtocol.cs" />
   </ItemGroup>
 
   <ItemGroup>

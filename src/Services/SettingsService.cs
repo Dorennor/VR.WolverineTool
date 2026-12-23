@@ -1,11 +1,11 @@
 using System.IO;
 using System.Text.Json;
 
-using WolverineTool.Helpers;
-using WolverineTool.Interfaces;
-using WolverineTool.Models.Settings;
+using VR.WolverineTool.Helpers;
+using VR.WolverineTool.Interfaces;
+using VR.WolverineTool.Models.Settings;
 
-namespace WolverineTool.Services
+namespace VR.WolverineTool.Services
 {
     public class SettingsService : ISettingsService
     {

@@ -1,9 +1,9 @@
 using System.IO;
 
-using WolverineTool.Interfaces;
-using WolverineTool.Models.Settings;
+using VR.WolverineTool.Interfaces;
+using VR.WolverineTool.Models.Settings;
 
-namespace WolverineTool.Services
+namespace VR.WolverineTool.Services
 {
     public class AppPaths : IAppPaths
     {
@@ -19,8 +19,6 @@ namespace WolverineTool.Services
         public string DefaultDataDir => this.locations.DefaultDataDir;
 
         public string ConfigFile => this.locations.ConfigFile;
-
-        public string LegacyProjectRoot => this.locations.LegacyProjectRoot;
 
         public string DataDir
         {
@@ -55,7 +53,5 @@ namespace WolverineTool.Services
         }
 
         public string SessionFile => Path.Combine(this.DataDir, "session.json");
-
-        public string AutoReconnectFile => Path.Combine(this.LogsDir, "autoreconnect.txt");
     }
 }

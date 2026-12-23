@@ -194,3 +194,14 @@ Controller, always on the normal layer. So:
 - With the cable and the dongle both plugged in, Windows lists two COL04 interfaces (one per USB device); only one
   reaches the controller. The app follows a newly appeared interface, reconnects when the open one disappears, and an
   unhealthy session's automatic reconnect tries the other interface.
+
+## Kept from the old README (facts about this controller)
+
+- The Hypershift layer reads back empty; macros and Razer-key bindings are not offered by Synapse for controllers.
+- `SetStaticEx` of Razer's Xbox library needs `mode = 1` with a continuous index (0-7 preset, 8-15 custom), colors are BGR.
+- Presence: the cable powers the controller, so its USB device exists even while it is off. Xbox mode: the game controller
+  child `USB\VID_045E&PID_02FF&IG_00` exists only while it answers. PC mode: the configuration interface does.
+- Battery: estimated from the voltage; on the cable 99-100 %, the same battery on the dongle 84-90 %.
+- Razer's firmware manifests: `synapse-x-assets.razerzone.com/A3F/{fw,rf,dock}/manifest.json`. The updater's download address
+  contains the file's MD5, so it can't be predicted.
+- The radio firmware version can't be read on the cable (Razer's library reports 0 as well).

@@ -1,6 +1,6 @@
-using WolverineTool.Models.Calibration;
+using VR.WolverineTool.Models.Calibration;
 
-namespace WolverineTool.Interfaces
+namespace VR.WolverineTool.Interfaces
 {
     /// <summary>
     /// Calibration backups per controller:

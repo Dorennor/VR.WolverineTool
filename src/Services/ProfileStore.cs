@@ -2,12 +2,12 @@ using System.IO;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 
-using WolverineTool.Helpers;
-using WolverineTool.Interfaces;
-using WolverineTool.Models;
-using WolverineTool.Models.Storage;
+using VR.WolverineTool.Helpers;
+using VR.WolverineTool.Interfaces;
+using VR.WolverineTool.Models;
+using VR.WolverineTool.Models.Storage;
 
-namespace WolverineTool.Services
+namespace VR.WolverineTool.Services
 {
     public class ProfileStore : IProfileStore
     {

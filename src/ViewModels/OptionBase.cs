@@ -1,9 +1,9 @@
 using System.ComponentModel;
 using System.Windows.Media;
 
-using WolverineTool.Localization;
+using VR.WolverineTool.Localization;
 
-namespace WolverineTool.ViewModels
+namespace VR.WolverineTool.ViewModels
 {
     /// <summary>
     /// A choice in a ComboBox. The label is a function so it follows runtime language changes

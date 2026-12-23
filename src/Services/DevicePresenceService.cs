@@ -1,10 +1,10 @@
 using System.Runtime.InteropServices;
 
-using WolverineTool.Interfaces;
-using WolverineTool.Models.Device;
-using WolverineTool.Models.Enums;
+using VR.WolverineTool.Interfaces;
+using VR.WolverineTool.Models.Device;
+using VR.WolverineTool.Models.Enums;
 
-namespace WolverineTool.Services
+namespace VR.WolverineTool.Services
 {
     /// <summary>
     /// Xbox mode: USB VID 0x1532 / PID 0x0A3F on the cable and through the HyperSpeed dongle. The cable powers the

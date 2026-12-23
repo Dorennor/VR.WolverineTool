@@ -1,7 +1,7 @@
 using System.IO;
 using System.Text;
 
-namespace WolverineTool.Helpers
+namespace VR.WolverineTool.Helpers
 {
     /// <summary>
     /// Crash-safe file writes: write to a temp file, flush it to disk, then atomically replace

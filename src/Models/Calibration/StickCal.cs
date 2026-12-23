@@ -1,4 +1,4 @@
-namespace WolverineTool.Models.Calibration
+namespace VR.WolverineTool.Models.Calibration
 {
     /// <summary>Stick calibration in raw ADC counts (0..4096, center ≈ 2048 on the Wolverine V3 Pro).</summary>
     public record StickCal(int XMin, int XMid, int XMax, int YMin, int YMid, int YMax)

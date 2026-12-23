@@ -1,4 +1,4 @@
-namespace WolverineTool.Models.Storage
+namespace VR.WolverineTool.Models.Storage
 {
     public record SnapshotSlot(int Slot, string? Name, Profile? Settings);
 }

@@ -1,9 +1,8 @@
-using ControllerAPIs;
+using VR.WolverineTool.Interfaces;
+using VR.WolverineTool.Models.Enums;
+using VR.WolverineTool.Services.Device;
 
-using WolverineTool.Interfaces;
-using WolverineTool.Services.Hid;
-
-namespace WolverineTool.Services
+namespace VR.WolverineTool.Services
 {
     public class ControllerSessionFactory : IControllerSessionFactory
     {
@@ -14,14 +13,15 @@ namespace WolverineTool.Services
             this.log = log;
         }
 
-        public IControllerSession CreateXbox(HaileyControllerObject controller)
+        public IControllerSession CreateXbox()
         {
-            return new WolverineDevice(controller, this.log);
+            // No pause between polls: the transport itself waits for the reply.
+            return new ControllerSession(new GipTransport(), this.log, ControllerMode.Xbox, TimeSpan.Zero, ControllerSession.DefaultRetryDelay, new ForegroundGate());
         }
 
         public IControllerSession CreatePc(string configPath)
         {
-            return new HidControllerSession(new HidFeatureTransport(configPath), this.log);
+            return new ControllerSession(new HidFeatureTransport(configPath), this.log);
         }
     }
 }

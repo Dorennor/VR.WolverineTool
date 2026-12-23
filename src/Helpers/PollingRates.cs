@@ -1,4 +1,4 @@
-namespace WolverineTool.Helpers
+namespace VR.WolverineTool.Helpers
 {
     /// <summary>
     /// Polling rate codes of Razer's protocol (Synapse's RATE_* table). Synapse offers 250 Hz (standard) and 1000 Hz
@@ -24,26 +24,6 @@ namespace WolverineTool.Helpers
             foreach (var (hz, value) in Table)
             {
                 if (value == code)
-                    return hz;
-            }
-
-            return null;
-        }
-
-        /// <summary>
-        /// A value from Razer's Xbox-mode library, whose unit isn't documented: 100 and up = Hz, 1..10 = a rate code.
-        /// Null (and nothing offered) for anything else or a rate the controller doesn't know.
-        /// </summary>
-        public static int? FromLibrary(int raw, out bool isCode)
-        {
-            isCode = raw is > 0 and <= byte.MaxValue && ToHz((byte)raw) != null;
-
-            if (isCode)
-                return ToHz((byte)raw);
-
-            foreach (var (hz, _) in Table)
-            {
-                if (hz == raw)
                     return hz;
             }
 

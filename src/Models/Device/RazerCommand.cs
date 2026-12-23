@@ -1,4 +1,4 @@
-namespace WolverineTool.Models.Device
+namespace VR.WolverineTool.Models.Device
 {
     /// <summary>
     /// One command of Razer's HID protocol: data size, command class and command id. Get commands have bit 7 of the id

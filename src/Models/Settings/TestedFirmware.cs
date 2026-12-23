@@ -1,4 +1,4 @@
-namespace WolverineTool.Models.Settings
+namespace VR.WolverineTool.Models.Settings
 {
     /// <summary>Firmware versions Wolverine Tool was developed and verified against.</summary>
     public static class TestedFirmware

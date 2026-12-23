@@ -5,12 +5,12 @@ using System.Windows.Threading;
 
 using Microsoft.Win32;
 
-using WolverineTool.Helpers;
-using WolverineTool.Localization;
-using WolverineTool.Models;
-using WolverineTool.Models.Enums;
+using VR.WolverineTool.Helpers;
+using VR.WolverineTool.Localization;
+using VR.WolverineTool.Models;
+using VR.WolverineTool.Models.Enums;
 
-namespace WolverineTool
+namespace VR.WolverineTool
 {
     /// <summary>Profile library: loading, import, new / duplicate / delete, search and type-ahead in the slot pickers.</summary>
     public partial class MainWindow

@@ -1,9 +1,9 @@
 using Microsoft.Extensions.DependencyInjection;
 
-using WolverineTool.Interfaces;
-using WolverineTool.Views;
+using VR.WolverineTool.Interfaces;
+using VR.WolverineTool.Views;
 
-namespace WolverineTool.Services.Ui
+namespace VR.WolverineTool.Services.Ui
 {
     public class WindowFactory : IWindowFactory
     {
@@ -17,6 +17,11 @@ namespace WolverineTool.Services.Ui
         public SettingsWindow CreateSettingsWindow()
         {
             return this.services.GetRequiredService<SettingsWindow>();
+        }
+
+        public AboutWindow CreateAboutWindow()
+        {
+            return this.services.GetRequiredService<AboutWindow>();
         }
 
         public CalibrationWindow CreateCalibrationWindow(ICalibrationDevice device)

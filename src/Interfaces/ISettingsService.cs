@@ -1,6 +1,6 @@
-using WolverineTool.Models.Settings;
+using VR.WolverineTool.Models.Settings;
 
-namespace WolverineTool.Interfaces
+namespace VR.WolverineTool.Interfaces
 {
     /// <summary>The app preferences in config.json.</summary>
     public interface ISettingsService

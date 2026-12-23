@@ -1,8 +1,8 @@
 using System.Windows.Media;
 
-using WolverineTool.Localization;
+using VR.WolverineTool.Localization;
 
-namespace WolverineTool.ViewModels
+namespace VR.WolverineTool.ViewModels
 {
     /// <param name="Mode">0 = preset palette, 1 = custom colors.</param>
     public record ColorItem(int Mode, int Index, Color Color, bool IsCustom)

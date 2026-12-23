@@ -1,4 +1,4 @@
-namespace WolverineTool.Tools.GipProbe
+namespace VR.WolverineTool.Tools.GipProbe
 {
     public static class Program
     {

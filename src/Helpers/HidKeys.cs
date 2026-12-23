@@ -1,9 +1,9 @@
 using System.Windows.Input;
 
-using WolverineTool.Localization;
-using WolverineTool.Models;
+using VR.WolverineTool.Localization;
+using VR.WolverineTool.Models;
 
-namespace WolverineTool.Helpers
+namespace VR.WolverineTool.Helpers
 {
     /// <summary>
     /// Keyboard and media keys the controller can send in PC mode: Windows keys ↔ USB HID usages (keyboard page 0x07,

@@ -1,4 +1,4 @@
-namespace WolverineTool.Interfaces
+namespace VR.WolverineTool.Interfaces
 {
     /// <summary>Where the app keeps its files; the data and backup folders follow the settings.</summary>
     public interface IAppPaths
@@ -7,8 +7,6 @@ namespace WolverineTool.Interfaces
         string DefaultDataDir { get; }
 
         string ConfigFile { get; }
-
-        string LegacyProjectRoot { get; }
 
         string DataDir { get; }
 
@@ -21,8 +19,5 @@ namespace WolverineTool.Interfaces
         string BackupDir { get; }
 
         string SessionFile { get; }
-
-        /// <summary>Counter of automatic reconnects in a row (survives the restart).</summary>
-        string AutoReconnectFile { get; }
     }
 }

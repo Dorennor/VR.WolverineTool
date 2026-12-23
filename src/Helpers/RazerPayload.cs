@@ -1,8 +1,8 @@
 using System.Text.Json.Nodes;
 
-using WolverineTool.Models;
+using VR.WolverineTool.Models;
 
-namespace WolverineTool.Helpers
+namespace VR.WolverineTool.Helpers
 {
     /// <summary>Reads profiles saved by Razer's app (onboard-slots.json / cloud-profiles.json from razer-backup.ps1).</summary>
     public static class RazerPayload

@@ -1,7 +1,8 @@
-using WolverineTool.Models.Calibration;
-using WolverineTool.Models.Enums;
+using VR.WolverineTool.Helpers;
+using VR.WolverineTool.Models.Calibration;
+using VR.WolverineTool.Models.Enums;
 
-namespace WolverineTool.Services.Calibration
+namespace VR.WolverineTool.Services.Calibration
 {
     /// <summary>
     /// Stick calibration wizard (same method and constants as Razer's recalibration page):
@@ -73,8 +74,8 @@ namespace WolverineTool.Services.Calibration
             }
             else
             {
-                this.refX = WolverineDevice.AdcCenter;
-                this.refY = WolverineDevice.AdcCenter;
+                this.refX = AdcRange.Center;
+                this.refY = AdcRange.Center;
                 this.refXNeg = DefaultHalfRange;
                 this.refXPos = DefaultHalfRange;
                 this.refYNeg = DefaultHalfRange;
@@ -197,7 +198,7 @@ namespace WolverineTool.Services.Calibration
 
             this.centerX = this.captures.Average(c => c.X);
             this.centerY = this.captures.Average(c => c.Y);
-            var allowed = DeadzoneRatio * WolverineDevice.AdcCenter;
+            var allowed = DeadzoneRatio * AdcRange.Center;
 
             if (this.captures.Any(c => Math.Abs(c.X - this.centerX) > allowed || Math.Abs(c.Y - this.centerY) > allowed))
             {

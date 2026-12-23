@@ -1,4 +1,4 @@
-namespace WolverineTool.Interfaces
+namespace VR.WolverineTool.Interfaces
 {
     /// <summary>
     /// App-wide log: one file per day in &lt;data&gt;\logs (app_yyyy-MM-dd.log; every launch that day appends to it)

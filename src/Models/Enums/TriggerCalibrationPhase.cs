@@ -1,4 +1,4 @@
-namespace WolverineTool.Models.Enums
+namespace VR.WolverineTool.Models.Enums
 {
     public enum TriggerCalibrationPhase
     {

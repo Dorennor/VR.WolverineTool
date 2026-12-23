@@ -1,6 +1,6 @@
 using System.Text.RegularExpressions;
 
-namespace WolverineTool.Models
+namespace VR.WolverineTool.Models
 {
     /// <summary>Fixed facts about the Wolverine V3 Pro and the values its firmware uses.</summary>
     public static partial class Catalog
@@ -29,11 +29,6 @@ namespace WolverineTool.Models
 
         /// <summary>Firmware vibration percent for levels 0..6 (same steps as Razer's app).</summary>
         public static readonly int[] VibrationPercent = [0, 17, 33, 50, 67, 83, 100];
-
-        public static bool IsClutch(string target)
-        {
-            return target.StartsWith("SENSITIVITYCLUTCH", StringComparison.Ordinal);
-        }
 
         /// <summary>The left clutch sensitivity is stored when a button is mapped to the left or the dual clutch.</summary>
         public static bool UsesLeftClutch(string target)

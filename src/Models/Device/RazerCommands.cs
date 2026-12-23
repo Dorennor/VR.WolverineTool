@@ -1,7 +1,7 @@
-namespace WolverineTool.Models.Device
+namespace VR.WolverineTool.Models.Device
 {
     /// <summary>
-    /// The PC-mode commands this app uses, taken from Synapse 4's module for the Wolverine V3 Pro (product 2636) and
+    /// The commands this app uses, taken from Synapse 4's module for the Wolverine V3 Pro (product 2636) and
     /// verified on the controller (see docs/pc-mode-protocol.md). A set command has the get command's id without bit 7
     /// and the same byte layout as the get reply.
     /// </summary>
@@ -15,10 +15,12 @@ namespace WolverineTool.Models.Device
         /// <summary>Answers only through the HyperSpeed dongle (Synapse's "isDongle" test): major, minor, patch, build.</summary>
         public static readonly RazerCommand DockExtendedFirmware = new(4, 0x00, 0x93);
 
+        /// <summary>Xbox mode only: 0, offset (2), size (2), 40 bytes of the name.</summary>
+        public static readonly RazerCommand ControllerName = new(45, 0x00, 0xB4);
+
         public static readonly RazerCommand ButtonIdList = new(80, 0x02, 0x84);
         public static readonly RazerCommand ButtonAssignment = new(80, 0x02, 0x8C);
 
-        public static readonly RazerCommand ProfileCount = new(1, 0x05, 0x80);
         public static readonly RazerCommand ProfileIdList = new(80, 0x05, 0x81);
         public static readonly RazerCommand ActiveProfile = new(1, 0x05, 0x84);
         public static readonly RazerCommand ProfileName = new(80, 0x05, 0x88);
@@ -45,6 +47,7 @@ namespace WolverineTool.Models.Device
         public static readonly RazerCommand ChromaEffect = new(80, 0x0F, 0x82);
         public static readonly RazerCommand ChromaBrightness = new(3, 0x0F, 0x84);
 
+        public static readonly RazerCommand SetControllerName = new(45, 0x00, 0x34);
         public static readonly RazerCommand SetButtonAssignment = new(80, 0x02, 0x0C);
         public static readonly RazerCommand SetActiveProfile = new(1, 0x05, 0x04);
         public static readonly RazerCommand SetProfileName = new(80, 0x05, 0x08);
@@ -66,11 +69,11 @@ namespace WolverineTool.Models.Device
         public static readonly RazerCommand SetAnalogCalibration = new(51, 0x0C, 0x19);
 
         /// <summary>
-        /// The only set commands the app may send: profile settings, plus stick calibration from the calibration window
-        /// (the same thing Xbox mode writes there). Never device mode, reset or firmware.
+        /// The only set commands the app may send: profile settings, the controller's name, plus stick calibration from the calibration window. Never device mode, reset or firmware.
         /// </summary>
         public static readonly IReadOnlySet<RazerCommand> Writable = new HashSet<RazerCommand>
         {
+            SetControllerName,
             SetButtonAssignment,
             SetActiveProfile,
             SetProfileName,

@@ -1,7 +1,7 @@
-using WolverineTool.Models;
-using WolverineTool.Models.Storage;
+using VR.WolverineTool.Models;
+using VR.WolverineTool.Models.Storage;
 
-namespace WolverineTool.Interfaces
+namespace VR.WolverineTool.Interfaces
 {
     /// <summary>
     /// Files are the source of truth:

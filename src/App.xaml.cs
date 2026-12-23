@@ -4,15 +4,16 @@ using System.Windows.Threading;
 
 using Microsoft.Extensions.DependencyInjection;
 
-using WolverineTool.Helpers;
-using WolverineTool.Interfaces;
-using WolverineTool.Localization;
-using WolverineTool.Models.Settings;
-using WolverineTool.Services;
-using WolverineTool.Services.Ui;
-using WolverineTool.Views;
+using VR.WolverineTool.Helpers;
+using VR.WolverineTool.Interfaces;
+using VR.WolverineTool.Localization;
+using VR.WolverineTool.Models.Settings;
+using VR.WolverineTool.Services;
+using VR.WolverineTool.Services.Ui;
+using VR.WolverineTool.Services.Updates;
+using VR.WolverineTool.Views;
 
-namespace WolverineTool
+namespace VR.WolverineTool
 {
     public partial class App : Application
     {
@@ -30,7 +31,6 @@ namespace WolverineTool
             var settings = this.serviceProvider.GetRequiredService<ISettingsService>();
             this.log = this.serviceProvider.GetRequiredService<IAppLog>();
             settings.Load();
-            this.serviceProvider.GetRequiredService<IDataMoveService>().MigrateLegacyData();
             this.log.Start();
 
             this.serviceProvider.GetRequiredService<IThemeService>().Apply(settings.Current.Theme);
@@ -55,7 +55,8 @@ namespace WolverineTool
         private static void ConfigureServices(IServiceCollection services)
         {
             var documents = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
-            var locations = new AppLocations(Path.Combine(documents, "Wolverine Tool"), Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..")));
+            var local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+            var locations = new AppLocations(Path.Combine(documents, "Wolverine Tool"), Path.Combine(local, "Wolverine Tool", "Updates"));
 
             services.AddSingleton(locations);
             services.AddSingleton<ISettingsService, SettingsService>();
@@ -66,6 +67,7 @@ namespace WolverineTool
             services.AddSingleton<IBackupService, BackupService>();
             services.AddSingleton<IDataMoveService, DataMoveService>();
             services.AddSingleton<IFirmwareUpdateService, FirmwareUpdateService>();
+            services.AddSingleton<IAppUpdateService, AppUpdateService>();
             services.AddSingleton<IDevicePresenceService, DevicePresenceService>();
             services.AddSingleton<IControllerSessionFactory, ControllerSessionFactory>();
             services.AddSingleton<IAppRestartService, AppRestartService>();
@@ -73,6 +75,7 @@ namespace WolverineTool
             services.AddSingleton<IShellService, ShellService>();
             services.AddSingleton<IWindowFactory, WindowFactory>();
             services.AddTransient<SettingsWindow>();
+            services.AddTransient<AboutWindow>();
             services.AddSingleton<MainWindow>();
         }
 
