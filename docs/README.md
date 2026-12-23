@@ -7,4 +7,3 @@
 | `razer-app-reference.md` | What was learned about Razer's own Xbox app and its library: API, value ranges, bugs, firmware, cloud |
 | `captures/` | Raw exchanges behind the protocol documents |
 | `pc-mode-plan.md` | How PC mode support was designed |
-| `open-source-plan.md` | Plan and checklist for making the project public |
