@@ -51,7 +51,7 @@ namespace VR.WolverineTool
 
         private IControllerSession? device;
         private bool healthy;
-        private bool busy;
+        private int busyActions;
         private int logLines;
 
         // Status texts are kept as functions so they can be re-rendered when the language changes.
@@ -127,9 +127,12 @@ namespace VR.WolverineTool
             new SlotViewModel { Slot = 4, Shortcut = "O + Y" },
         ];
 
-        public bool CanRead => this.device != null && !this.busy;
+        /// <summary>An action is using the controller.</summary>
+        private bool IsBusy => this.busyActions > 0;
 
-        public bool CanWrite => this.device != null && this.device.CanWrite && this.healthy && !this.busy;
+        public bool CanRead => this.device != null && !this.IsBusy;
+
+        public bool CanWrite => this.device != null && this.device.CanWrite && this.healthy && !this.IsBusy;
 
         /// <summary>
         /// In Xbox mode Windows passes the controller's replies on ONLY to the process that owns the foreground window. So the
@@ -170,7 +173,10 @@ namespace VR.WolverineTool
             this.Raise(nameof(this.CanWrite));
             this.ReadAllButton.IsEnabled = this.CanRead;
             this.WriteAllButton.IsEnabled = this.CanWrite;
-            this.RecheckButton.IsEnabled = this.device != null && !this.busy;
+            this.RecheckButton.IsEnabled = this.device != null && !this.IsBusy;
+
+            // Reconnecting would cut the write in half.
+            this.ReconnectButton.IsEnabled = !this.writing;
 
             // The controller name only exists in Xbox mode.
             this.RenameControllerButton.IsEnabled = this.CanWrite && this.device is { Mode: ControllerMode.Xbox };
@@ -180,14 +186,33 @@ namespace VR.WolverineTool
                 this.ControllerNamePanel.ToolTip = Loc.T("Tip.NameXboxOnly");
             else
                 this.ControllerNamePanel.ToolTip = null;
+
             this.CalibrationButton.IsEnabled = this.CanWrite && this.device is ICalibrationDevice;
             this.UpdateGlobalPollingCaps();
         }
 
-        private void SetBusy(bool value)
+        /// <summary>
+        /// Runs an action on the controller with the buttons locked. Counted, because an action of a lost connection may still
+        /// be ending while the next connection has started its own.
+        /// </summary>
+        private async Task RunBusyAsync(Func<Task> action)
         {
-            this.busy = value;
+            this.busyActions++;
             this.RaiseCaps();
+
+            try
+            {
+                await action();
+            }
+            catch (ObjectDisposedException)
+            {
+                this.Log("the controller went away in the middle of an action");
+            }
+            finally
+            {
+                this.busyActions--;
+                this.RaiseCaps();
+            }
         }
 
         private void Log(string message)
@@ -282,6 +307,10 @@ namespace VR.WolverineTool
 
             this.UpdateFirmwareNotice();
 
+            // During a download the button shows its progress.
+            if (this.UpdateButton.IsEnabled)
+                this.ShowAppUpdate(this.appUpdate);
+
             foreach (var slot in this.Slots)
             {
                 if (slot.State == SlotState.ReadFailed)
@@ -329,18 +358,14 @@ namespace VR.WolverineTool
             if (this.device is not ICalibrationDevice calibration || !this.healthy)
                 return;
 
-            this.SetBusy(true);
-
-            try
+            _ = this.RunBusyAsync(() =>
             {
                 var window = this.windows.CreateCalibrationWindow(calibration);
                 window.Owner = this;
                 window.ShowDialog();
-            }
-            finally
-            {
-                this.SetBusy(false);
-            }
+
+                return Task.CompletedTask;
+            });
         }
 
         private void MainWindow_Closing(object? sender, CancelEventArgs e)

@@ -18,8 +18,6 @@ namespace VR.WolverineTool
     public partial class MainWindow
     {
         /// <summary>Differences shown in a slot's detail line before "… (+N)".</summary>
-        private const int ShownDifferences = 4;
-
         private bool writing;
         private bool journalChecked;
         private bool suppressSlotSave;
@@ -47,16 +45,20 @@ namespace VR.WolverineTool
             if (this.device == null)
                 return false;
 
-            this.SetBusy(true);
             var failed = new List<int>();
 
-            foreach (var slot in this.Slots)
+            await this.RunBusyAsync(async () =>
             {
-                if (!await this.ReadSlot(slot))
-                    failed.Add(slot.Slot);
-            }
+                foreach (var slot in this.Slots)
+                {
+                    if (!await this.ReadSlot(slot))
+                        failed.Add(slot.Slot);
+                }
+            });
 
-            this.SetBusy(false);
+            // Gone meanwhile.
+            if (this.device == null)
+                return false;
 
             if (failed.Count > 0)
             {
@@ -76,11 +78,19 @@ namespace VR.WolverineTool
 
         private async Task<bool> ReadSlot(SlotViewModel slot)
         {
-            if (this.device == null)
+            if (this.device is not { } session)
                 return false;
 
             slot.State = SlotState.Reading;
-            var read = await this.device.ReadSlotAsync(slot.Slot);
+            var read = await session.ReadSlotAsync(slot.Slot);
+
+            // Unplugged or reconnected meanwhile: says nothing about the slot.
+            if (this.device != session)
+            {
+                slot.State = SlotState.Unknown;
+
+                return false;
+            }
 
             if (read.Settings == null)
             {
@@ -130,7 +140,7 @@ namespace VR.WolverineTool
             if (differences.Count > 0)
             {
                 slot.State = SlotState.Different;
-                slot.Detail = DescribeDifferences(differences);
+                slot.Detail = string.Join("; ", differences);
 
                 return;
             }
@@ -141,16 +151,6 @@ namespace VR.WolverineTool
                 slot.Detail = Loc.T("Slot.ColorActiveOnly");
             else
                 slot.Detail = string.Empty;
-        }
-
-        private static string DescribeDifferences(List<string> differences)
-        {
-            var text = string.Join("; ", differences.Take(ShownDifferences));
-
-            if (differences.Count > ShownDifferences)
-                text += $" … (+{differences.Count - ShownDifferences})";
-
-            return text;
         }
 
         private void UpdateAllSlotStates()
@@ -177,17 +177,18 @@ namespace VR.WolverineTool
             }
 
             this.SlotsWarning.Visibility = Visibility.Visible;
-            this.SlotsWarningText.Text = Loc.F("Slots.Warn", string.Join(", ", problems.Select(DescribeProblem)));
+            this.SlotsWarningText.Text = Loc.F("Slots.Warn", string.Join("; ", problems.GroupBy(s => s.State).Select(DescribeProblems)));
         }
 
-        private static string DescribeProblem(SlotViewModel slot)
+        /// <summary>"1, 3 (not as in the file)": the slots that share a problem.</summary>
+        private static string DescribeProblems(IGrouping<SlotState, SlotViewModel> slots)
         {
             var key = "Slots.WarnDiff";
 
-            if (slot.State == SlotState.ReadFailed)
+            if (slots.Key == SlotState.ReadFailed)
                 key = "Slots.WarnFailed";
 
-            return $"{slot.Slot} ({Loc.T(key)})";
+            return $"{string.Join(", ", slots.Select(s => s.Slot))} ({Loc.T(key)})";
         }
 
         private void ShowProblemSlot_Click(object sender, RoutedEventArgs e)
@@ -245,15 +246,13 @@ namespace VR.WolverineTool
             if (SlotOf(sender) is not { } slot || this.device == null)
                 return;
 
-            this.SetBusy(true);
-            var ok = await this.ReadSlot(slot);
-            this.SetBusy(false);
+            var ok = false;
+            await this.RunBusyAsync(async () => ok = await this.ReadSlot(slot));
 
             if (!ok)
                 this.MarkSessionBad(Loc.F("S.SlotStoppedReading", slot.Slot));
         }
 
-        /// <summary>Open the profile assigned to this slot in the editor.</summary>
         /// <summary>A click on a slot card (not on its buttons or lists) opens the slot's profile in the library.</summary>
         private void SlotCard_Click(object sender, MouseButtonEventArgs e)
         {
@@ -329,10 +328,8 @@ namespace VR.WolverineTool
 
         private async Task WriteSlots(List<(SlotViewModel Slot, Profile Profile)> jobs)
         {
-            if (this.device == null || !this.healthy)
+            if (this.device is not { } session || !this.healthy)
                 return;
-
-            this.SetBusy(true);
 
             // Safety net: snapshot of what is on the controller right now.
             string? snapshot = null;
@@ -346,22 +343,38 @@ namespace VR.WolverineTool
             // Journal: if we die mid-write, the next start knows which slots may be half-written.
             this.store.BeginWriteJournal(jobs.Select(j => new WriteJournalEntry(j.Slot.Slot, j.Profile.Id, j.Profile.Name)), snapshot);
             this.writing = true;
+            var failures = new List<string>();
 
             try
             {
-                await this.WriteSlotsCore(this.device, jobs);
+                await this.RunBusyAsync(() => this.WriteSlotsCore(session, jobs, failures));
             }
             finally
             {
                 this.writing = false;
-                this.store.EndWriteJournal();
-                this.SetBusy(false);
+                this.RaiseCaps();
+            }
+
+            // Unplugged or switched off in the middle: the journal stays, and the next connection offers to write again.
+            if (this.device != session)
+            {
+                this.journalChecked = false;
+                this.Log("the connection was lost during a write");
+
+                return;
+            }
+
+            this.store.EndWriteJournal();
+
+            if (failures.Count > 0)
+            {
+                this.Log("write failures: " + string.Join(" | ", failures));
+                this.Tell(Loc.F("M.WriteFailed", string.Join("\n", failures)), DialogKind.Warning);
             }
         }
 
-        private async Task WriteSlotsCore(IControllerSession target, List<(SlotViewModel Slot, Profile Profile)> jobs)
+        private async Task WriteSlotsCore(IControllerSession target, List<(SlotViewModel Slot, Profile Profile)> jobs, List<string> failures)
         {
-            var failures = new List<string>();
             var colors = this.customColors.Select(Catalog.HexToBgr).ToList();
 
             foreach (var (slot, profile) in jobs)
@@ -387,19 +400,11 @@ namespace VR.WolverineTool
                     await this.ReadSlot(slot);
                 }
             }
-
-            this.SetBusy(false);
-
-            if (failures.Count > 0)
-            {
-                this.Log("write failures: " + string.Join(" | ", failures));
-                this.Tell(Loc.F("M.WriteFailed", string.Join("\n", failures)), DialogKind.Warning);
-            }
         }
 
         /// <summary>
-        /// The previous run died while writing (crash, Alt+F4 kill, BSOD, power loss): offer to write
-        /// the affected slots again from the files. Asked once per run, after a healthy connect.
+        /// The previous write was cut off (crash, Alt+F4 kill, BSOD, power loss, controller unplugged): offer to write
+        /// the affected slots again from the files. Asked once per interruption, after a healthy connect.
         /// </summary>
         private async Task CheckInterruptedWrite()
         {
@@ -444,21 +449,28 @@ namespace VR.WolverineTool
 
         private async void ActivateSlot_Click(object sender, RoutedEventArgs e)
         {
-            if (SlotOf(sender) is not { } slot || this.device == null)
+            if (SlotOf(sender) is not { } slot || this.device is not { } session)
                 return;
 
-            this.SetBusy(true);
-            var ok = await this.device.SetActiveSlotAsync(slot.Slot);
-            var info = await this.device.ReadInfoAsync();
+            var readOk = true;
 
-            foreach (var item in this.Slots)
-                item.IsActive = item.Slot == info.ActiveSlot;
+            await this.RunBusyAsync(async () =>
+            {
+                var ok = await session.SetActiveSlotAsync(slot.Slot);
+                this.Log($"activate slot {slot.Slot}: {ok}");
 
-            this.Log($"activate slot {slot.Slot}: result={ok}, active now {info.ActiveSlot}");
+                if (!ok)
+                    return;
 
-            // Now this slot's color is readable — refresh it.
-            var readOk = info.ActiveSlot != slot.Slot || await this.ReadSlot(slot);
-            this.SetBusy(false);
+                foreach (var item in this.Slots)
+                    item.IsActive = item == slot;
+
+                if (this.lastInfo != null)
+                    this.lastInfo = this.lastInfo with { ActiveSlot = slot.Slot };
+
+                // Now this slot's color is readable: refresh it.
+                readOk = await this.ReadSlot(slot);
+            });
 
             if (!readOk)
                 this.MarkSessionBad(Loc.F("S.SlotStoppedReading", slot.Slot));
@@ -533,9 +545,9 @@ namespace VR.WolverineTool
                 return;
             }
 
-            if (this.device is not ICalibrationDevice controller || !this.healthy || this.busy)
+            if (this.device is not ICalibrationDevice controller || !this.healthy || this.IsBusy)
             {
-                this.Log($"vibration test skipped: connected={this.device != null} healthy={this.healthy} busy={this.busy}");
+                this.Log($"vibration test skipped: connected={this.device != null} healthy={this.healthy} busy={this.IsBusy}");
 
                 return;
             }

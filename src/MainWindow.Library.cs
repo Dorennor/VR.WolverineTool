@@ -1,3 +1,5 @@
+using System.IO;
+using System.Text.Json;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -9,6 +11,7 @@ using VR.WolverineTool.Helpers;
 using VR.WolverineTool.Localization;
 using VR.WolverineTool.Models;
 using VR.WolverineTool.Models.Enums;
+using VR.WolverineTool.Models.Storage;
 
 namespace VR.WolverineTool
 {
@@ -62,17 +65,25 @@ namespace VR.WolverineTool
 
         private void LoadLibrary()
         {
+            // Nothing is saved until every slot is filled in: a save in between would store the rest as empty.
             this.suppressSlotSave = true;
-            this.Library.Clear();
 
-            foreach (var profile in this.store.LoadAll())
-                this.Library.Add(profile);
+            try
+            {
+                this.Library.Clear();
 
-            this.suppressSlotSave = false;
-            var assignments = this.store.LoadSlots();
+                foreach (var profile in this.store.LoadAll())
+                    this.Library.Add(profile);
 
-            foreach (var slot in this.Slots)
-                slot.AssignedId = this.ExistingId(assignments[slot.Slot]);
+                var assignments = this.store.LoadSlots();
+
+                foreach (var slot in this.Slots)
+                    slot.AssignedId = this.ExistingId(assignments[slot.Slot]);
+            }
+            finally
+            {
+                this.suppressSlotSave = false;
+            }
 
             this.RefreshAssignedSlots();
             this.Log($"library: {this.Library.Count} profile(s) in {this.store.LibraryDir}");
@@ -109,12 +120,7 @@ namespace VR.WolverineTool
 
         private string UniqueName(string baseName)
         {
-            var name = baseName;
-
-            for (var i = 2; this.Library.Any(p => string.Equals(p.Name, name, StringComparison.OrdinalIgnoreCase)); i++)
-                name = Profile.Sanitize($"{baseName} {i}");
-
-            return name;
+            return ProfileName.MakeUnique(baseName, this.Library.Select(p => p.Name));
         }
 
         private void AutoImportIfEmpty()
@@ -128,7 +134,22 @@ namespace VR.WolverineTool
 
         private void ImportFrom(string dir, bool silent)
         {
-            var result = this.store.ImportRazerBackup(dir, [.. this.Library]);
+            RazerImportResult result;
+
+            try
+            {
+                result = this.store.ImportRazerBackup(dir, [.. this.Library]);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException or InvalidOperationException or FormatException)
+            {
+                this.Log($"import from {dir} failed: {ex.Message}");
+
+                if (!silent)
+                    this.Tell(Loc.F("M.ImportFailed", ex.Message), DialogKind.Warning);
+
+                return;
+            }
+
             this.LoadLibrary();
 
             // Assign slots by name if not assigned yet.
@@ -184,7 +205,7 @@ namespace VR.WolverineTool
 
             var copy = this.original.Clone();
             copy.Id = Profile.NewId();
-            copy.Name = this.UniqueName(Profile.Sanitize(this.original.Name + " copy"));
+            copy.Name = this.UniqueName(ProfileName.WithSuffix(this.original.Name, " copy"));
             this.store.Save(copy);
             this.AddToLibraryTop(copy);
         }

@@ -49,22 +49,6 @@ namespace VR.WolverineTool.Services.Device
             }));
         }
 
-        public Task<bool> WriteTriggerCalibrationAsync(int trigger, TriggerCal cal)
-        {
-            return Task.Run(() => this.Locked(() =>
-            {
-                var (analog, field) = TriggerIds(trigger);
-                var record = NewRecord(analog);
-                PutValues(record, field, cal.Min, cal.Max);
-                var ok = this.Set(RazerCommands.SetAnalogCalibration, record);
-                Thread.Sleep(CalibrationSettleMs);
-                var readBack = this.ReadTriggerCal(analog, field);
-                this.log.Write($"trigger {trigger} calibration write {cal} -> {ok}; read back {readBack}");
-
-                return ok && readBack == cal;
-            }));
-        }
-
         /// <summary>Polled every 40 ms by the calibration window, so it is not logged.</summary>
         public Task<AdcSample?> ReadAdcAsync()
         {
@@ -145,17 +129,6 @@ namespace VR.WolverineTool.Services.Device
                 return (RightStickAnalog, RightStickField);
 
             throw new ArgumentOutOfRangeException(nameof(joystick));
-        }
-
-        private static (byte Analog, int Field) TriggerIds(int trigger)
-        {
-            if (trigger == 1)
-                return (LeftTriggerAnalog, LeftTriggerField);
-
-            if (trigger == 2)
-                return (RightTriggerAnalog, RightTriggerField);
-
-            throw new ArgumentOutOfRangeException(nameof(trigger));
         }
 
         /// <summary>The analog id followed by zeros, like Synapse sends.</summary>

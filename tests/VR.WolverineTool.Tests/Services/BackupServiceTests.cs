@@ -136,6 +136,19 @@ namespace VR.WolverineTool.Tests.Services
             });
         }
 
+        /// <summary>A profile still open elsewhere blocks the switch; the profiles must all still be there afterwards.</summary>
+        [Test]
+        public void RestoreBackup_ProfilesInUse_ChangesNothing()
+        {
+            var zip = this.backup.BackupNow();
+            var before = Directory.GetFiles(this.environment.Paths.ProfilesDir, "*", SearchOption.AllDirectories);
+
+            using (File.Open(before[0], FileMode.Open, FileAccess.Read, FileShare.None))
+                Assert.Throws<IOException>(() => this.backup.RestoreBackup(zip));
+
+            Assert.That(Directory.GetFiles(this.environment.Paths.ProfilesDir, "*", SearchOption.AllDirectories), Is.EqualTo(before));
+        }
+
         [Test]
         public void RestoreBackup_NotOurZip_Throws()
         {

@@ -54,7 +54,6 @@ namespace VR.WolverineTool.Views
         private CalibrationSet? current;
         private CalibrationTarget? target;
         private StickCalibrator? stick;
-        private TriggerCalibrator? trigger;
 
         public CalibrationWindow(ICalibrationDevice device, ICalibrationStore store, IAppLog log)
         {
@@ -84,9 +83,7 @@ namespace VR.WolverineTool.Views
         {
             Canvas.SetLeft(dot, PadRadius + (Math.Clamp(x, -1, 1) * (PadRadius - DotRadius)) - DotRadius);
 
-            // Razer's GetCurrentReading reports Y with the opposite sign to standard Windows.Gaming.Input
-            // (pushing the stick up gives a negative value), so up on screen = negative Y here.
-            Canvas.SetTop(dot, PadRadius + (Math.Clamp(y, -1, 1) * (PadRadius - DotRadius)) - DotRadius);
+            Canvas.SetTop(dot, PadRadius - (Math.Clamp(y, -1, 1) * (PadRadius - DotRadius)) - DotRadius);
         }
 
         private static string TargetName(CalibrationTarget target)
@@ -96,15 +93,17 @@ namespace VR.WolverineTool.Views
                 case CalibrationTarget.LS:
                     return Loc.T("Cal.LeftStick");
 
-                case CalibrationTarget.RS:
-                    return Loc.T("Cal.RightStick");
-
-                case CalibrationTarget.LT:
-                    return Loc.T("Cal.LeftTrigger");
-
                 default:
-                    return Loc.T("Cal.RightTrigger");
+                    return Loc.T("Cal.RightStick");
             }
+        }
+
+        private static string? TriggerText(TriggerCal? values)
+        {
+            if (values == null)
+                return null;
+
+            return Loc.F("Cal.TriggerValues", values.Min, values.Max);
         }
 
         private static string ResultText(bool ok)
@@ -179,9 +178,8 @@ namespace VR.WolverineTool.Views
             this.AddCurrentRow(Loc.T("Cal.LeftStick"), this.current?.LeftStick);
             this.AddCurrentRow(Loc.T("Cal.RightStick"), this.current?.RightStick);
 
-            // Trigger calibration can't be read on the V3 Pro (the API returns stick data), see CalibrationSet.
-            this.AddCurrentRow(Loc.T("Cal.LeftTrigger"), Loc.T("Cal.TriggerNA"));
-            this.AddCurrentRow(Loc.T("Cal.RightTrigger"), Loc.T("Cal.TriggerNA"));
+            this.AddCurrentRow(Loc.T("Cal.LeftTrigger"), TriggerText(this.current?.LeftTrigger));
+            this.AddCurrentRow(Loc.T("Cal.RightTrigger"), TriggerText(this.current?.RightTrigger));
             this.FactoryNote.Text = Loc.T("Cal.FactoryNote");
         }
 
@@ -263,9 +261,8 @@ namespace VR.WolverineTool.Views
             }
             else
             {
-                // Razer's reading has up = negative Y; shown with up = positive like everywhere else.
-                this.LeftRaw.Text = Loc.F("Cal.Position", Percent(input.LX), Percent(-input.LY)) + "\n" + leftSensor;
-                this.RightRaw.Text = Loc.F("Cal.Position", Percent(input.RX), Percent(-input.RY)) + "\n" + rightSensor;
+                this.LeftRaw.Text = Loc.F("Cal.Position", Percent(input.LX), Percent(input.LY)) + "\n" + leftSensor;
+                this.RightRaw.Text = Loc.F("Cal.Position", Percent(input.RX), Percent(input.RY)) + "\n" + rightSensor;
                 this.LtRaw.Text = Loc.F("Cal.TriggerPosition", Percent(input.LT)) + "\n" + ltSensor;
                 this.RtRaw.Text = Loc.F("Cal.TriggerPosition", Percent(input.RT)) + "\n" + rtSensor;
             }
@@ -278,14 +275,6 @@ namespace VR.WolverineTool.Views
 
                 case CalibrationTarget.RS:
                     this.stick?.Feed(adc.RX, adc.RY, now);
-                    break;
-
-                case CalibrationTarget.LT:
-                    this.trigger?.Feed(adc.LT, now);
-                    break;
-
-                case CalibrationTarget.RT:
-                    this.trigger?.Feed(adc.RT, now);
                     break;
 
                 default:
@@ -303,15 +292,10 @@ namespace VR.WolverineTool.Views
 
         private void StartWizard(CalibrationTarget selected)
         {
-            // Not supported on this controller.
-            if (selected is CalibrationTarget.LT or CalibrationTarget.RT)
-                return;
-
             this.target = selected;
 
             // Judge movement against this stick's current calibration (its real travel).
             this.stick = new StickCalibrator(this.CurrentStick(selected));
-            this.trigger = null;
             this.WizardCard.Visibility = Visibility.Visible;
             this.StartButtons.IsEnabled = false;
             this.log.Write($"calibration wizard started: {selected}");
@@ -324,14 +308,6 @@ namespace VR.WolverineTool.Views
                 return this.current?.LeftStick;
 
             return this.current?.RightStick;
-        }
-
-        private TriggerCal? CurrentTrigger(CalibrationTarget selected)
-        {
-            if (selected == CalibrationTarget.LT)
-                return this.current?.LeftTrigger;
-
-            return this.current?.RightTrigger;
         }
 
         private void StartOver_Click(object sender, RoutedEventArgs e)
@@ -349,7 +325,6 @@ namespace VR.WolverineTool.Views
         {
             this.target = null;
             this.stick = null;
-            this.trigger = null;
             this.WizardCard.Visibility = Visibility.Collapsed;
             this.StartButtons.IsEnabled = true;
             this.SaveButton.IsEnabled = false;
@@ -366,8 +341,6 @@ namespace VR.WolverineTool.Views
 
             if (this.stick != null)
                 this.RenderStickWizard(this.stick, selected);
-            else if (this.trigger != null)
-                this.RenderTriggerWizard(this.trigger, selected);
         }
 
         private void RenderStickWizard(StickCalibrator calibrator, CalibrationTarget selected)
@@ -391,40 +364,6 @@ namespace VR.WolverineTool.Views
                 case StickCalibrationPhase.Done:
                     this.WizardStep.Text = Loc.F("Cal.Done", calibrator.Result);
                     this.WizardDetail.Text = Loc.F("Cal.Before", this.CurrentStick(selected));
-                    this.SaveButton.IsEnabled = true;
-                    break;
-
-                default:
-                    this.WizardStep.Text = Loc.T(calibrator.FailureKey ?? "Cal.ErrRange");
-                    break;
-            }
-
-            this.WizardProgress.Value = calibrator.Progress;
-        }
-
-        private void RenderTriggerWizard(TriggerCalibrator calibrator, CalibrationTarget selected)
-        {
-            switch (calibrator.State)
-            {
-                case TriggerCalibrationPhase.Rest:
-                    this.WizardStep.Text = Loc.T("Cal.TrigRelease");
-                    break;
-
-                case TriggerCalibrationPhase.Press:
-                    this.WizardStep.Text = Loc.T("Cal.TrigPress");
-                    break;
-
-                case TriggerCalibrationPhase.Hold:
-                    this.WizardStep.Text = Loc.T("Cal.TrigHold");
-                    break;
-
-                case TriggerCalibrationPhase.Release:
-                    this.WizardStep.Text = Loc.T("Cal.TrigLetGo");
-                    break;
-
-                case TriggerCalibrationPhase.Done:
-                    this.WizardStep.Text = Loc.F("Cal.Done", calibrator.Result);
-                    this.WizardDetail.Text = Loc.F("Cal.Before", this.CurrentTrigger(selected));
                     this.SaveButton.IsEnabled = true;
                     break;
 
@@ -465,26 +404,13 @@ namespace VR.WolverineTool.Views
 
         private Task<bool> WriteResult(CalibrationTarget selected)
         {
-            var stickResult = this.stick?.Result;
-            var triggerResult = this.trigger?.Result;
+            if (this.stick?.Result is not { } result)
+                return Task.FromResult(false);
 
-            switch (selected)
-            {
-                case CalibrationTarget.LS when stickResult != null:
-                    return this.device.WriteStickCalibrationAsync(1, stickResult);
+            if (selected == CalibrationTarget.LS)
+                return this.device.WriteStickCalibrationAsync(1, result);
 
-                case CalibrationTarget.RS when stickResult != null:
-                    return this.device.WriteStickCalibrationAsync(2, stickResult);
-
-                case CalibrationTarget.LT when triggerResult != null:
-                    return this.device.WriteTriggerCalibrationAsync(1, triggerResult);
-
-                case CalibrationTarget.RT when triggerResult != null:
-                    return this.device.WriteTriggerCalibrationAsync(2, triggerResult);
-
-                default:
-                    return Task.FromResult(false);
-            }
+            return this.device.WriteStickCalibrationAsync(2, result);
         }
 
         private async void RestoreFactory_Click(object sender, RoutedEventArgs e)
@@ -519,7 +445,7 @@ namespace VR.WolverineTool.Views
                 this.store.SaveHistory(this.ControllerId, "before-restore", before);
                 var ok = true;
 
-                // Sticks only: trigger calibration isn't readable on this controller, so backups don't contain it.
+                // Sticks only, like Razer's apps: the triggers' travel is a profile setting.
                 if (set.LeftStick is { IsPlausible: true } left)
                     ok &= await this.device.WriteStickCalibrationAsync(1, left);
 

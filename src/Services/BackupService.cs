@@ -133,15 +133,28 @@ namespace VR.WolverineTool.Services
                 if (!Directory.Exists(Path.Combine(restored, "library")))
                     throw new InvalidDataException("not a Wolverine Tool backup (no profiles/library inside)");
 
+                // Next to each other, so the switch is two renames: a full disk or a crash can't leave half a library.
+                var profiles = this.paths.ProfilesDir;
+                var incoming = profiles + ".restored";
                 var safety = Path.Combine(this.paths.DataDir, "restore-safety", DateTime.Now.ToString("yyyy-MM-dd_HH-mm-ss"));
+                TryDeleteDirectory(incoming);
+                DirectoryCopy.Copy(restored, incoming);
+                Directory.CreateDirectory(Path.GetDirectoryName(safety)!);
 
-                if (Directory.Exists(this.paths.ProfilesDir))
+                if (Directory.Exists(profiles))
+                    Directory.Move(profiles, safety);
+
+                try
                 {
-                    DirectoryCopy.Copy(this.paths.ProfilesDir, safety);
-                    Directory.Delete(this.paths.ProfilesDir, true);
+                    Directory.Move(incoming, profiles);
+                }
+                catch (IOException) when (Directory.Exists(safety))
+                {
+                    Directory.Move(safety, profiles);
+
+                    throw;
                 }
 
-                DirectoryCopy.Copy(restored, this.paths.ProfilesDir);
                 this.RestorePreferences(Path.Combine(tmp, "config.json"));
 
                 return safety;

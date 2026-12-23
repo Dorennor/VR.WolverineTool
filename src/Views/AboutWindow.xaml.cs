@@ -45,6 +45,17 @@ namespace VR.WolverineTool.Views
         public AppUpdate? FoundUpdate { get; private set; }
 
         /// <summary>"2.4.0.0  ✓  · latest": tested or not, and how it compares to Razer's latest.</summary>
+        /// <summary>PC mode doesn't report the controller's name, so it may be unknown.</summary>
+        private static string DescribeSeen(FirmwareRecord seen)
+        {
+            var time = Loc.F("Set.LastSeen", seen.SeenAt.ToString("yyyy-MM-dd HH:mm"));
+
+            if (string.IsNullOrEmpty(seen.Name))
+                return time;
+
+            return $"{seen.Name}  ·  {time}";
+        }
+
         private static string DescribeFirmware(string version, string tested, string? newest)
         {
             if (string.IsNullOrEmpty(version))
@@ -75,7 +86,7 @@ namespace VR.WolverineTool.Views
             }
             else
             {
-                this.AddFirmwareRow(Loc.T("Set.ControllerLabel"), $"{seen.Name}  ·  {Loc.F("Set.LastSeen", seen.SeenAt.ToString("yyyy-MM-dd HH:mm"))}");
+                this.AddFirmwareRow(Loc.T("Set.ControllerLabel"), DescribeSeen(seen));
                 this.AddFirmwareRow(Loc.T("Set.FwController"), DescribeFirmware(seen.Controller, TestedFirmware.Controller, latest?.Controller));
                 this.AddFirmwareRow(Loc.T("Set.FwRadio"), DescribeFirmware(seen.Radio, TestedFirmware.Radio, latest?.Radio));
                 this.AddFirmwareRow(Loc.T("Set.FwDongle"), DescribeFirmware(seen.Dongle, TestedFirmware.Dongle, latest?.Dongle));

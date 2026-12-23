@@ -71,7 +71,7 @@ namespace VR.WolverineTool.Tests.Services.Device
             Assert.Multiple(() =>
             {
                 Assert.That(input.Buttons, Is.EqualTo(PadButtons.A | PadButtons.DPadUp));
-                Assert.That(input.LY, Is.EqualTo(-1), "up = negative, like Razer's Xbox-mode reading");
+                Assert.That(input.LY, Is.EqualTo(1), "up = positive");
                 Assert.That(input.RT, Is.EqualTo(1));
             });
         }

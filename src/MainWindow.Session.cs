@@ -18,7 +18,7 @@ namespace VR.WolverineTool
         private bool restarting;
 
         /// <summary>
-        /// Called right before the app restarts itself (reconnect): remember where the user was —
+        /// Called right before the app restarts itself (another data folder, a restored backup, an update): remember where the user was —
         /// window placement, selected profile, editor scroll, log panel and any UNSAVED edits (as a draft).
         /// </summary>
         private void SaveSession()

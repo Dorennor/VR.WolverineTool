@@ -5,7 +5,5 @@ namespace VR.WolverineTool.Models.Enums
     {
         LS,
         RS,
-        LT,
-        RT,
     }
 }

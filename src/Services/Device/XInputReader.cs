@@ -50,9 +50,6 @@ namespace VR.WolverineTool.Services.Device
             return null;
         }
 
-        /// <summary>
-        /// Y is flipped so up is negative, as the calibration window expects (like the raw sensor values).
-        /// </summary>
         public static InputState ToInput(XInputGamepad pad)
         {
             var buttons = PadButtons.None;
@@ -66,9 +63,9 @@ namespace VR.WolverineTool.Services.Device
             return new InputState(
                 buttons,
                 Stick(pad.ThumbLX),
-                -Stick(pad.ThumbLY),
+                Stick(pad.ThumbLY),
                 Stick(pad.ThumbRX),
-                -Stick(pad.ThumbRY),
+                Stick(pad.ThumbRY),
                 pad.LeftTrigger / TriggerRange,
                 pad.RightTrigger / TriggerRange);
         }

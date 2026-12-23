@@ -42,6 +42,18 @@ namespace VR.WolverineTool.Tests.Services
         }
 
         [Test]
+        public void Load_UnreadableFile_IsKeptAside()
+        {
+            File.WriteAllText(this.environment.Locations.ConfigFile, "{ broken");
+
+            var loaded = new SettingsService(this.environment.Locations);
+            loaded.Load();
+            loaded.Save();
+
+            Assert.That(File.ReadAllText(this.environment.Locations.ConfigFile + ".damaged"), Is.EqualTo("{ broken"));
+        }
+
+        [Test]
         public void Load_ClampsHandEditedValues()
         {
             File.WriteAllText(this.environment.Locations.ConfigFile, """{ "logRetentionDays": 0, "autoBackupDays": 5000, "backupKeepCount": -4, "knownFirmware": null }""");

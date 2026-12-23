@@ -71,7 +71,7 @@ namespace VR.WolverineTool.Services.Device
 
                 var interrupted = false;
 
-                for (var poll = 0; poll < PollsPerAttempt && !interrupted; poll++)
+                for (var poll = 0; poll < PollsPerAttempt && !interrupted && !this.stopped; poll++)
                 {
                     if (this.pollDelay > TimeSpan.Zero)
                         Thread.Sleep(this.pollDelay);

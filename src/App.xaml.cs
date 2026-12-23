@@ -7,6 +7,7 @@ using Microsoft.Extensions.DependencyInjection;
 using VR.WolverineTool.Helpers;
 using VR.WolverineTool.Interfaces;
 using VR.WolverineTool.Localization;
+using VR.WolverineTool.Models.Enums;
 using VR.WolverineTool.Models.Settings;
 using VR.WolverineTool.Services;
 using VR.WolverineTool.Services.Ui;
@@ -19,6 +20,7 @@ namespace VR.WolverineTool
     {
         private ServiceProvider? serviceProvider;
         private IAppLog? log;
+        private bool tellingError;
 
         protected override void OnStartup(StartupEventArgs e)
         {
@@ -83,6 +85,21 @@ namespace VR.WolverineTool
         {
             this.log?.Write("UNHANDLED (UI): " + e.Exception);
             e.Handled = true;
+
+            // One at a time: a failing timer would open a new message every few seconds.
+            if (this.tellingError || this.MainWindow is not { IsLoaded: true } window)
+                return;
+
+            this.tellingError = true;
+
+            try
+            {
+                MessageDialog.Show(window, Loc.F("M.Unexpected", e.Exception.Message), kind: DialogKind.Error);
+            }
+            finally
+            {
+                this.tellingError = false;
+            }
         }
 
         private void OnDomainUnhandledException(object sender, UnhandledExceptionEventArgs e)

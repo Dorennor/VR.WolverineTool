@@ -51,6 +51,12 @@ namespace VR.WolverineTool.Tests.Helpers
         }
 
         [Test]
+        public void Decode_ReplyShorterThanItsSize_IsAProblem()
+        {
+            Assert.That(PcMapping.Decode([1, 17, 0, 0x02, 2, 0x06], new MappingEntry { Button = "M2" }), Is.EqualTo("short reply"));
+        }
+
+        [Test]
         public void Decode_DisabledButton()
         {
             var entry = new MappingEntry { Button = "M6", Target = "A" };

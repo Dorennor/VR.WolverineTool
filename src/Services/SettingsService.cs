@@ -28,6 +28,7 @@ namespace VR.WolverineTool.Services
             catch (Exception)
             {
                 this.Current = new();
+                this.KeepDamagedFile();
             }
 
             Clamp(this.Current);
@@ -42,6 +43,19 @@ namespace VR.WolverineTool.Services
             catch (Exception)
             {
                 // A settings file that can't be written must not take the app down; the values stay in memory.
+            }
+        }
+
+        /// <summary>The next save would overwrite the unreadable file, and with it the folders the user had chosen.</summary>
+        private void KeepDamagedFile()
+        {
+            try
+            {
+                File.Copy(this.locations.ConfigFile, this.locations.ConfigFile + ".damaged", overwrite: true);
+            }
+            catch (Exception)
+            {
+                // The app starts with default settings either way.
             }
         }
 

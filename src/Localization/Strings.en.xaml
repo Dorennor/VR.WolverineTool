@@ -58,6 +58,7 @@
     <sys:String x:Key="Slot.LibraryProfile" xml:space="preserve">Profile from library:</sys:String>
     <sys:String x:Key="Slot.Write" xml:space="preserve">Write to slot</sys:String>
     <sys:String x:Key="Slot.Read" xml:space="preserve">Read</sys:String>
+    <sys:String x:Key="Slot.ReadTip" xml:space="preserve">Read this slot from the controller again</sys:String>
     <sys:String x:Key="Slot.ToLibrary" xml:space="preserve">Save as profile</sys:String>
     <sys:String x:Key="Slot.ToLibraryTip" xml:space="preserve">Copy what is stored in this slot on the controller right now into the library as a new profile (useful if the slot was set up by Razer&apos;s app or with the controller&apos;s own shortcuts).</sys:String>
     <sys:String x:Key="Slot.Activate" xml:space="preserve">Activate</sys:String>
@@ -275,11 +276,13 @@
     <sys:String x:Key="Set.UseBtn" xml:space="preserve">Switch</sys:String>
     <sys:String x:Key="Set.BackupFileType" xml:space="preserve">Wolverine Tool backup</sys:String>
     <sys:String x:Key="Set.Version" xml:space="preserve">Wolverine Tool {0}</sys:String>
-    <sys:String x:Key="M.InterruptedWrite" xml:space="preserve">The previous write to the controller was interrupted ({0}) — the app was closed or Windows crashed while writing:&#10;{1}&#10;&#10;These slots may contain a half-written profile. Write them from the files again?</sys:String>
+    <sys:String x:Key="M.InterruptedWrite" xml:space="preserve">The previous write to the controller was interrupted ({0}) — the app was closed, Windows crashed or the controller was disconnected while writing:&#10;{1}&#10;&#10;These slots may contain a half-written profile. Write them from the files again?</sys:String>
     <sys:String x:Key="M.RewriteBtn" xml:space="preserve">Write again</sys:String>
     <sys:String x:Key="M.WriteInProgress" xml:space="preserve">Writing to the controller is in progress — wait a few seconds until it finishes.</sys:String>
-    <sys:String x:Key="Slots.Warn" xml:space="preserve">Slots need attention: {0}</sys:String>
-    <sys:String x:Key="Slots.WarnDiff" xml:space="preserve">differs from file</sys:String>
+    <sys:String x:Key="M.ImportFailed" xml:space="preserve">This backup could not be imported: {0}</sys:String>
+    <sys:String x:Key="M.Unexpected" xml:space="preserve">Something went wrong: {0}&#10;&#10;The app keeps working. Details are in the log (Settings, Logs).</sys:String>
+    <sys:String x:Key="Slots.Warn" xml:space="preserve">Check slots {0}</sys:String>
+    <sys:String x:Key="Slots.WarnDiff" xml:space="preserve">not as in the file</sys:String>
     <sys:String x:Key="Slots.WarnFailed" xml:space="preserve">read failed</sys:String>
     <sys:String x:Key="Slots.WarnShow" xml:space="preserve">Show</sys:String>
     <sys:String x:Key="Lib.SlotBadge" xml:space="preserve">slot {0}</sys:String>
@@ -314,6 +317,7 @@
     <sys:String x:Key="Cal.RawTrig" xml:space="preserve">sensor {0}</sys:String>
     <sys:String x:Key="Cal.Position" xml:space="preserve">X {0}% · Y {1}%</sys:String>
     <sys:String x:Key="Cal.TriggerPosition" xml:space="preserve">{0}%</sys:String>
+    <sys:String x:Key="Cal.TriggerValues" xml:space="preserve">pressed {0} · released {1}</sys:String>
     <sys:String x:Key="Cal.ButtonsNote" xml:space="preserve">M1–M6 light up the buttons they are mapped to.</sys:String>
     <sys:String x:Key="Cal.Current" xml:space="preserve">Current calibration (raw sensor values)</sys:String>
     <sys:String x:Key="Cal.RestoreFactory" xml:space="preserve">Restore original</sys:String>
@@ -328,10 +332,6 @@
     <sys:String x:Key="Cal.StickPush" xml:space="preserve">Push the stick fully {0} and let it spring back to the center ({1}/{2})</sys:String>
     <sys:String x:Key="Cal.StickWait" xml:space="preserve">Let go of the stick and don't touch it…</sys:String>
     <sys:String x:Key="Cal.StickRotate" xml:space="preserve">Now rotate the stick slowly along its outer edge — full circles: {0}/{1}</sys:String>
-    <sys:String x:Key="Cal.TrigRelease" xml:space="preserve">Release the trigger and don't touch it…</sys:String>
-    <sys:String x:Key="Cal.TrigPress" xml:space="preserve">Press the trigger all the way down</sys:String>
-    <sys:String x:Key="Cal.TrigHold" xml:space="preserve">Keep holding it fully pressed…</sys:String>
-    <sys:String x:Key="Cal.TrigLetGo" xml:space="preserve">Release the trigger</sys:String>
     <sys:String x:Key="Cal.Done" xml:space="preserve">Done. Measured: {0}. Press «Save to controller» to apply it.</sys:String>
     <sys:String x:Key="Cal.Before" xml:space="preserve">Currently on the controller: {0}</sys:String>
     <sys:String x:Key="Cal.Save" xml:space="preserve">Save to controller</sys:String>
@@ -347,8 +347,7 @@
     <sys:String x:Key="Cal.PreviousName" xml:space="preserve">previous</sys:String>
     <sys:String x:Key="Cal.NoBackup" xml:space="preserve">There is no such backup yet.</sys:String>
     <sys:String x:Key="Cal.Restored" xml:space="preserve">Calibration restored and verified.</sys:String>
-    <sys:String x:Key="Cal.TriggerNA" xml:space="preserve">not adjustable on this controller</sys:String>
-    <sys:String x:Key="Cal.TriggersNote" xml:space="preserve">Triggers: the Wolverine V3 Pro doesn't expose trigger calibration (Razer's app only calibrates its sticks too). Trigger travel is set per profile with «Range from/to» in the editor.</sys:String>
+    <sys:String x:Key="Cal.TriggersNote" xml:space="preserve">Triggers: the Wolverine V3 Pro triggers are not calibrated, only shown (Razer's app calibrates only the sticks too). Trigger travel is set per profile with «Range from/to» in the editor.</sys:String>
     <sys:String x:Key="S.NeedFocus" xml:space="preserve">Click this window to continue</sys:String>
     <sys:String x:Key="S.NeedFocusDetail" xml:space="preserve">Windows lets only the app in front talk to the controller — Wolverine Tool doesn't touch it while it's in the background.</sys:String>
     <sys:String x:Key="S.Paused" xml:space="preserve">Paused while in the background</sys:String>

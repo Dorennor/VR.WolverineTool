@@ -21,6 +21,10 @@ namespace VR.WolverineTool
 
         private void FollowPcConnection(PresenceResult result)
         {
+            // Switching now would cut the write in half: the change is noticed again right after it.
+            if (this.writing)
+                return;
+
             var paths = result.ConfigPaths ?? [];
             var fresh = paths.Where(p => !this.seenPcPaths.Contains(p)).ToList();
             var first = this.seenPcPaths.Count == 0;

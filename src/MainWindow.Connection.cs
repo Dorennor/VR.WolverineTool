@@ -16,16 +16,15 @@ namespace VR.WolverineTool
     {
         private const int MaxAutoReconnects = 4;
         private const int MaxRefreshRetries = 20;
+        private const int MaxHealthChecks = 4;
 
-        /// <summary>Reads that fail this soon after the window lost focus are the foreground rule, not a broken session.</summary>
-        private static readonly TimeSpan FocusLossGrace = TimeSpan.FromSeconds(30);
+        private static readonly TimeSpan HealthCheckPause = TimeSpan.FromSeconds(1.5);
 
         private static readonly TimeSpan InfoRefreshInterval = TimeSpan.FromMinutes(1);
 
         private readonly HashSet<int> pendingSlotRefresh = [];
         private DispatcherTimer? presenceTimer;
         private DispatcherTimer? refreshTimer;
-        private DateTime lastDeactivated = DateTime.MinValue;
         private bool pendingHealthCheck;
         private bool pendingConnect;
         private bool connecting;
@@ -188,7 +187,7 @@ namespace VR.WolverineTool
 
             this.Log($"controller connected in {target.Mode} mode");
             this.RaiseCaps();
-            await this.RunHealthCheck(initial: true);
+            await this.RunHealthCheck();
         }
 
         private IControllerSession OpenSession(ControllerMode mode, string? configPath)
@@ -256,7 +255,7 @@ namespace VR.WolverineTool
         /// </summary>
         private async Task FollowController()
         {
-            if (this.device is not { } session || !this.healthy || this.busy || this.following || (this.NeedsFocus && !AppInForeground))
+            if (this.device is not { } session || !this.healthy || this.IsBusy || this.following || (this.NeedsFocus && !AppInForeground))
                 return;
 
             this.following = true;
@@ -265,7 +264,7 @@ namespace VR.WolverineTool
             {
                 var active = await session.ReadActiveSlotAsync();
 
-                if (this.device != session || this.busy)
+                if (this.device != session || this.IsBusy)
                     return;
 
                 if (active is int slot && this.lastInfo is { } info && info.ActiveSlot != slot)
@@ -366,17 +365,17 @@ namespace VR.WolverineTool
                 return;
             }
 
-            if (this.pendingHealthCheck && this.device != null && !this.busy)
+            if (this.pendingHealthCheck && this.device != null && !this.IsBusy)
             {
                 this.pendingHealthCheck = false;
-                await this.RunHealthCheck(initial: true);
+                await this.RunHealthCheck();
 
                 return;
             }
 
             if (this.healthy && this.statusState == ConnectionState.Waiting)
                 this.ShowHealthy();
-            else if (this.busy && this.statusState == ConnectionState.Waiting)
+            else if (this.IsBusy && this.statusState == ConnectionState.Waiting)
                 this.SetStatus(ConnectionState.Checking, "S.Checking", "S.CheckingDetail");
 
             if (this.refreshWaitingForFocus)
@@ -388,13 +387,11 @@ namespace VR.WolverineTool
 
         private void OnAppDeactivated()
         {
-            this.lastDeactivated = DateTime.Now;
-
             if (!this.NeedsFocus)
                 return;
 
             // A running read or write waits too and goes on when the user comes back.
-            if (this.busy)
+            if (this.IsBusy)
                 this.ShowNeedFocus();
             else if (this.healthy)
                 this.SetStatus(ConnectionState.Waiting, "S.Paused", "S.NeedFocusDetail");
@@ -403,7 +400,11 @@ namespace VR.WolverineTool
         private void OnControllerRemoved(string id)
         {
             this.Log($"controller removed: {id}");
-            this.device?.Dispose();
+
+            // Off the UI thread: a command that is still running ends first.
+            if (this.device is { } session)
+                _ = Task.Run(session.Dispose);
+
             this.device = null;
             this.healthy = false;
             this.pollingAvailable = false;
@@ -419,45 +420,28 @@ namespace VR.WolverineTool
             this.RaiseCaps();
         }
 
-        private async Task RunHealthCheck(bool initial)
+        private async Task RunHealthCheck()
         {
-            if (this.device == null)
+            if (this.device is not { } session)
                 return;
 
             this.healthy = false;
-            this.SetBusy(true);
             this.SetStatus(ConnectionState.Checking, "S.Checking", "S.CheckingDetail");
+            HealthCheckResult? result = null;
+            await this.RunBusyAsync(async () => result = await this.CheckHealthAsync(session));
 
-            var reason = string.Empty;
-            DeviceInfo? info = null;
+            // Unplugged, switched off or reconnected meanwhile: the result is about a connection that is gone.
+            if (this.device != session || result == null)
+                return;
 
-            for (var attempt = 1; attempt <= 4 && this.device != null; attempt++)
-            {
-                var result = await this.device.HealthCheckAsync();
-                info = result.Info;
-                reason = result.Reason;
-                this.Log($"health check #{attempt}: {DescribeHealth(result)}  name='{info.Name}' fw={info.Firmware} battery={info.Battery} charging={info.Charging} active={info.ActiveSlot}");
-
-                if (result.Healthy)
-                {
-                    this.healthy = true;
-
-                    break;
-                }
-
-                await Task.Delay(1500);
-            }
-
-            this.busy = false;
-
-            if (info != null)
-                this.ApplyDeviceInfo(info);
+            this.healthy = result.Healthy;
+            this.ApplyDeviceInfo(result.Info);
 
             if (!this.healthy)
             {
-                this.SetStatus(ConnectionState.Bad, () => Loc.T("S.Bad"), () => Loc.F("S.BadDetail", reason));
+                this.SetStatus(ConnectionState.Bad, () => Loc.T("S.Bad"), () => Loc.F("S.BadDetail", result.Reason));
                 this.RaiseCaps();
-                this.Reconnect(reason);
+                this.Reconnect(result.Reason);
 
                 return;
             }
@@ -472,6 +456,26 @@ namespace VR.WolverineTool
                 await this.CheckInterruptedWrite();
                 this.CheckFirmware();
             }
+        }
+
+        private async Task<HealthCheckResult?> CheckHealthAsync(IControllerSession session)
+        {
+            HealthCheckResult? result = null;
+
+            for (var attempt = 1; attempt <= MaxHealthChecks && this.device == session; attempt++)
+            {
+                if (attempt > 1)
+                    await Task.Delay(HealthCheckPause);
+
+                result = await session.HealthCheckAsync();
+                var info = result.Info;
+                this.Log($"health check #{attempt}: {DescribeHealth(result)}  name='{info.Name}' fw={info.Firmware} battery={info.Battery} charging={info.Charging} active={info.ActiveSlot}");
+
+                if (result.Healthy)
+                    break;
+            }
+
+            return result;
         }
 
         private void ShowHealthy()
@@ -527,12 +531,14 @@ namespace VR.WolverineTool
                 this.DeviceInfoText.ToolTip = Loc.F("Tip.Battery", info.Battery);
             else
                 this.DeviceInfoText.ToolTip = null;
+
             this.SerialBox.Text = info.Serial;
 
             if (string.IsNullOrWhiteSpace(info.Serial))
                 this.SerialPanel.Visibility = Visibility.Collapsed;
             else
                 this.SerialPanel.Visibility = Visibility.Visible;
+
             this.ConnectionText.Text = info.ConnectionAndMode;
 
             // Cable <-> dongle changes which polling rates are offered.
@@ -555,14 +561,6 @@ namespace VR.WolverineTool
                 return;
 
             var known = this.settings.Current.KnownFirmware;
-
-            // Up to 0.9.1 the record was kept under the scrambled id Razer's library reported: carry it over.
-            if (known.Count == 1 && !known.ContainsKey(info.Id))
-            {
-                var (oldId, previous) = known.First();
-                known.Remove(oldId);
-                known[info.Id] = previous;
-            }
 
             known.TryGetValue(info.Id, out var old);
             var record = new FirmwareRecord
@@ -670,7 +668,7 @@ namespace VR.WolverineTool
                 return;
             }
 
-            if (this.busy || !this.healthy)
+            if (this.IsBusy || !this.healthy)
             {
                 // Try again a bit later.
                 if (++this.refreshRetries < MaxRefreshRetries)
@@ -684,71 +682,51 @@ namespace VR.WolverineTool
             this.pendingSlotRefresh.Clear();
             this.pendingInfoRefresh = false;
 
-            this.SetBusy(true);
             var failed = new List<int>();
 
-            if (info)
+            await this.RunBusyAsync(async () =>
             {
-                var fresh = await this.device.ReadInfoAsync();
+                if (info)
+                    await this.RefreshInfoAsync();
 
-                if (fresh.Battery >= 0)
+                foreach (var number in slots)
                 {
-                    this.lastInfo = fresh;
-                    this.RenderDeviceInfo();
+                    if (this.Slots.FirstOrDefault(x => x.Slot == number) is { } slot && !await this.ReadSlot(slot))
+                        failed.Add(number);
                 }
-            }
-
-            foreach (var number in slots)
-            {
-                if (this.Slots.FirstOrDefault(x => x.Slot == number) is { } slot && !await this.ReadSlot(slot))
-                    failed.Add(number);
-            }
-
-            this.SetBusy(false);
+            });
 
             if (failed.Count > 0)
                 this.MarkSessionBad(Loc.F("S.SlotsStoppedReading", string.Join(", ", failed)));
         }
 
+        private async Task RefreshInfoAsync()
+        {
+            if (this.device is not { } session)
+                return;
+
+            var fresh = await session.ReadInfoAsync();
+
+            if (this.device != session || fresh.Battery < 0)
+                return;
+
+            this.lastInfo = fresh;
+            this.RenderDeviceInfo();
+        }
+
         /// <summary>The connection degraded mid-session: block writes until reconnect.</summary>
         private void MarkSessionBad(string reason)
         {
-            this.healthy = false;
-
-            // Reads that ran while the app was (even briefly) in the background return garbage — that is
-            // the foreground rule, not a broken session: check again once the app is in front.
-            if (this.NeedsFocus && (!AppInForeground || DateTime.Now - this.lastDeactivated < FocusLossGrace))
-            {
-                this.Log($"reads failed while the app was in the background ({reason}) — re-checking when it is active");
-                this.RaiseCaps();
-
-                if (!AppInForeground)
-                {
-                    this.pendingHealthCheck = true;
-                    this.ShowNeedFocus();
-
-                    return;
-                }
-
-                // Don't loop: a second failure in front is a real one.
-                this.lastDeactivated = DateTime.MinValue;
-                this.Dispatcher.BeginInvoke(this.RecheckSoon);
-
+            // Unplugged or switched off meanwhile: that is shown already.
+            if (this.device == null)
                 return;
-            }
+
+            this.healthy = false;
 
             this.Log($"session marked BAD: {reason}");
             this.SetStatus(ConnectionState.Bad, () => Loc.T("S.Degraded"), () => Loc.F("S.DegradedDetail", reason));
             this.RaiseCaps();
             this.Reconnect(reason);
-        }
-
-        private async void RecheckSoon()
-        {
-            await Task.Delay(1000);
-
-            if (this.device != null && !this.busy)
-                await this.RunHealthCheck(initial: false);
         }
 
         private void ShowConnectionProblem(string reason)
@@ -758,7 +736,7 @@ namespace VR.WolverineTool
 
         private async void Recheck_Click(object sender, RoutedEventArgs e)
         {
-            await this.RunHealthCheck(initial: false);
+            await this.RunHealthCheck();
         }
 
         /// <summary>PC mode can't read the controller's name: keep the one from Xbox mode to show there.</summary>
@@ -773,12 +751,11 @@ namespace VR.WolverineTool
 
         private async void RenameController_Click(object sender, RoutedEventArgs e)
         {
-            if (this.device == null)
+            if (this.device is not { } session)
                 return;
 
-            this.SetBusy(true);
-            var error = await this.device.SetControllerNameAsync(this.ControllerNameBox.Text);
-            this.SetBusy(false);
+            var error = Loc.T("S.Disconnected");
+            await this.RunBusyAsync(async () => error = await session.SetControllerNameAsync(this.ControllerNameBox.Text));
 
             if (error == null)
             {

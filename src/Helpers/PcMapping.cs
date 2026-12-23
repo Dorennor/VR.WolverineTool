@@ -121,6 +121,9 @@ namespace VR.WolverineTool.Helpers
             var size = reply[4];
             var data = reply[5..];
 
+            if (data.Length < size)
+                return "short reply";
+
             switch (function)
             {
                 case FunctionOff:

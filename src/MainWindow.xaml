@@ -6,8 +6,8 @@
     xmlns:vm="clr-namespace:VR.WolverineTool.ViewModels"
     Title="Wolverine Tool"
     Width="1400"
-    Height="860"
-    MinWidth="1100"
+    Height="900"
+    MinWidth="1180"
     MinHeight="640"
     Icon="pack://application:,,,/Assets/app.ico"
     WindowStartupLocation="CenterScreen">
@@ -347,6 +347,8 @@
                                 <Border MouseLeftButtonUp="SlotCard_Click" Tag="{Binding}">
                                     <Border.Style>
                                         <Style BasedOn="{StaticResource Card}" TargetType="Border">
+                                            <Setter Property="Padding" Value="12,9" />
+                                            <Setter Property="Margin" Value="0,0,0,8" />
                                             <Style.Triggers>
                                                 <Trigger Property="IsMouseOver" Value="True">
                                                     <Setter Property="Background" Value="{DynamicResource CardBackgroundFillColorSecondaryBrush}" />
@@ -398,85 +400,36 @@
                                                     Text="{DynamicResource Slot.Active}" />
                                             </Border>
                                         </DockPanel>
-                                        <StackPanel Margin="0,6,0,0" Orientation="Horizontal">
-                                            <TextBlock Style="{StaticResource Muted}" Text="{DynamicResource Slot.OnController}" />
-                                            <TextBlock
+                                        <!--  what the slot holds now + actions that need no profile  -->
+                                        <DockPanel Margin="0,6,0,0">
+                                            <Button
                                                 Margin="6,0,0,0"
-                                                FontWeight="SemiBold"
-                                                Text="{Binding DeviceNameText}" />
-                                        </StackPanel>
-                                        <TextBlock
-                                            Margin="0,2,0,0"
-                                            FontSize="11"
-                                            Text="{Binding Detail}"
-                                            TextWrapping="Wrap">
-                                            <TextBlock.Style>
-                                                <Style BasedOn="{StaticResource Muted}" TargetType="TextBlock">
-                                                    <Style.Triggers>
-                                                        <DataTrigger Binding="{Binding Detail}" Value="">
-                                                            <Setter Property="Visibility" Value="Collapsed" />
-                                                        </DataTrigger>
-                                                    </Style.Triggers>
-                                                </Style>
-                                            </TextBlock.Style>
-                                        </TextBlock>
-                                        <ComboBox
-                                            Margin="0,8,0,0"
-                                            AutomationProperties.Name="{DynamicResource Slot.LibraryProfile}"
-                                            ToolTip="{DynamicResource Slot.LibraryProfile}"
-                                            IsTextSearchEnabled="False"
-                                            ItemsSource="{Binding DataContext.Library, RelativeSource={RelativeSource AncestorType=Window}}"
-                                            PreviewTextInput="ProfileCombo_PreviewTextInput"
-                                            SelectedValue="{Binding AssignedId, Mode=TwoWay}"
-                                            SelectedValuePath="Id"
-                                            SelectionChanged="SlotAssignment_Changed">
-                                            <ComboBox.ItemTemplate>
-                                                <DataTemplate>
-                                                    <!--  profiles already used by another slot are dimmed and can't be picked  -->
-                                                    <StackPanel Orientation="Horizontal">
-                                                        <StackPanel.Opacity>
-                                                            <MultiBinding Converter="{StaticResource TakenOpacity}">
-                                                                <Binding Path="AssignedSlot" />
-                                                                <Binding Path="DataContext.Slot" RelativeSource="{RelativeSource AncestorType=ComboBox}" />
-                                                            </MultiBinding>
-                                                        </StackPanel.Opacity>
-                                                        <TextBlock Text="{Binding Name}" />
-                                                        <TextBlock
-                                                            Margin="8,0,0,0"
-                                                            Opacity="0.6"
-                                                            Text="{Binding SlotBadge}" />
-                                                    </StackPanel>
-                                                </DataTemplate>
-                                            </ComboBox.ItemTemplate>
-                                        </ComboBox>
-                                        <WrapPanel Margin="0,8,0,0">
-                                            <Button
-                                                Margin="0,0,6,6"
-                                                Padding="9,5,9,6"
-                                                Click="WriteSlot_Click"
-                                                Content="{DynamicResource Slot.Write}"
-                                                IsEnabled="{Binding DataContext.CanWrite, RelativeSource={RelativeSource AncestorType=Window}}"
-                                                Tag="{Binding}" />
-                                            <Button
-                                                Margin="0,0,6,6"
-                                                Padding="9,5,9,6"
-                                                Click="ReadSlot_Click"
-                                                Content="{DynamicResource Slot.Read}"
-                                                IsEnabled="{Binding DataContext.CanRead, RelativeSource={RelativeSource AncestorType=Window}}"
-                                                Tag="{Binding}" />
-                                            <Button
-                                                Margin="0,0,6,6"
-                                                Padding="9,5,9,6"
+                                                Padding="7,5"
+                                                AutomationProperties.Name="{DynamicResource Slot.ToLibrary}"
                                                 Click="SlotToLibrary_Click"
-                                                Content="{DynamicResource Slot.ToLibrary}"
+                                                Content="&#xE896;"
+                                                DockPanel.Dock="Right"
+                                                FontFamily="{StaticResource IconFont}"
                                                 Tag="{Binding}"
                                                 ToolTip="{DynamicResource Slot.ToLibraryTip}" />
+                                            <Button
+                                                Margin="6,0,0,0"
+                                                Padding="7,5"
+                                                AutomationProperties.Name="{DynamicResource Slot.Read}"
+                                                Click="ReadSlot_Click"
+                                                Content="&#xE72C;"
+                                                DockPanel.Dock="Right"
+                                                FontFamily="{StaticResource IconFont}"
+                                                IsEnabled="{Binding DataContext.CanRead, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                Tag="{Binding}"
+                                                ToolTip="{DynamicResource Slot.ReadTip}" />
                                             <!--  hidden on the slot that is already active  -->
                                             <Button
-                                                Margin="0,0,6,6"
-                                                Padding="9,5,9,6"
+                                                Margin="6,0,0,0"
+                                                Padding="9,4,9,5"
                                                 Click="ActivateSlot_Click"
                                                 Content="{DynamicResource Slot.Activate}"
+                                                DockPanel.Dock="Right"
                                                 IsEnabled="{Binding DataContext.CanWrite, RelativeSource={RelativeSource AncestorType=Window}}"
                                                 Tag="{Binding}">
                                                 <Button.Style>
@@ -489,7 +442,75 @@
                                                     </Style>
                                                 </Button.Style>
                                             </Button>
-                                        </WrapPanel>
+                                            <TextBlock Style="{StaticResource Muted}" Text="{DynamicResource Slot.OnController}" />
+                                            <TextBlock
+                                                Margin="6,0,0,0"
+                                                VerticalAlignment="Center"
+                                                FontWeight="SemiBold"
+                                                Text="{Binding DeviceNameText}"
+                                                TextTrimming="CharacterEllipsis"
+                                                ToolTip="{Binding DeviceNameText}" />
+                                        </DockPanel>
+                                        <!--  one line, the whole text as a tooltip  -->
+                                        <TextBlock
+                                            Margin="0,4,0,0"
+                                            FontSize="11"
+                                            Text="{Binding Detail}"
+                                            TextTrimming="CharacterEllipsis">
+                                            <TextBlock.ToolTip>
+                                                <TextBlock
+                                                    MaxWidth="420"
+                                                    Text="{Binding Detail}"
+                                                    TextWrapping="Wrap" />
+                                            </TextBlock.ToolTip>
+                                            <TextBlock.Style>
+                                                <Style BasedOn="{StaticResource Muted}" TargetType="TextBlock">
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding Detail}" Value="">
+                                                            <Setter Property="Visibility" Value="Collapsed" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                        <DockPanel Margin="0,6,0,0">
+                                            <Button
+                                                Margin="6,0,0,0"
+                                                Padding="9,5,9,6"
+                                                Click="WriteSlot_Click"
+                                                Content="{DynamicResource Slot.Write}"
+                                                DockPanel.Dock="Right"
+                                                IsEnabled="{Binding DataContext.CanWrite, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                Tag="{Binding}" />
+                                            <ComboBox
+                                                AutomationProperties.Name="{DynamicResource Slot.LibraryProfile}"
+                                                ToolTip="{DynamicResource Slot.LibraryProfile}"
+                                                IsTextSearchEnabled="False"
+                                                ItemsSource="{Binding DataContext.Library, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                PreviewTextInput="ProfileCombo_PreviewTextInput"
+                                                SelectedValue="{Binding AssignedId, Mode=TwoWay}"
+                                                SelectedValuePath="Id"
+                                                SelectionChanged="SlotAssignment_Changed">
+                                                <ComboBox.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <!--  profiles already used by another slot are dimmed and can't be picked  -->
+                                                        <StackPanel Orientation="Horizontal">
+                                                            <StackPanel.Opacity>
+                                                                <MultiBinding Converter="{StaticResource TakenOpacity}">
+                                                                    <Binding Path="AssignedSlot" />
+                                                                    <Binding Path="DataContext.Slot" RelativeSource="{RelativeSource AncestorType=ComboBox}" />
+                                                                </MultiBinding>
+                                                            </StackPanel.Opacity>
+                                                            <TextBlock Text="{Binding Name}" />
+                                                            <TextBlock
+                                                                Margin="8,0,0,0"
+                                                                Opacity="0.6"
+                                                                Text="{Binding SlotBadge}" />
+                                                        </StackPanel>
+                                                    </DataTemplate>
+                                                </ComboBox.ItemTemplate>
+                                            </ComboBox>
+                                        </DockPanel>
                                     </StackPanel>
                                 </Border>
                             </DataTemplate>
@@ -683,10 +704,10 @@
                                 <!--  combos stop growing at ~380 px; all extra width goes to the picture  -->
                                 <ColumnDefinition
                                     Width="*"
-                                    MinWidth="220"
+                                    MinWidth="200"
                                     MaxWidth="380" />
                                 <ColumnDefinition Width="20" />
-                                <ColumnDefinition Width="*" MinWidth="260" />
+                                <ColumnDefinition Width="*" MinWidth="180" />
                             </Grid.ColumnDefinitions>
                             <ItemsControl ItemsSource="{Binding Mapping}">
                                 <ItemsControl.ItemTemplate>
@@ -932,7 +953,7 @@
                         <StackPanel Margin="0,10,0,0" ToolTip="{DynamicResource Tip.Polling}">
                             <TextBlock Style="{StaticResource Muted}" Text="{DynamicResource Ed.Polling}" />
                             <ComboBox
-                                Width="190"
+                                Width="280"
                                 HorizontalAlignment="Left"
                                 DisplayMemberPath="Label"
                                 ItemsSource="{x:Static vm:EditorOptions.ProfilePollingRates}"

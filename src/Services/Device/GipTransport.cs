@@ -74,10 +74,10 @@ namespace VR.WolverineTool.Services.Device
             return this.Write(message);
         }
 
-        /// <summary>Waits briefly for a reply; without one the buffer stays blank and the caller polls again.</summary>
+        /// <summary>Waits briefly for a reply; without one the buffer stays blank and the caller polls again. False when the controller went away.</summary>
         public bool GetFeature(byte[] buffer)
         {
-            if (this.disposed)
+            if (this.disposed || !this.reader.IsAlive)
                 return false;
 
             if (this.replies.TryTake(out var packet, ReplyWaitMs))

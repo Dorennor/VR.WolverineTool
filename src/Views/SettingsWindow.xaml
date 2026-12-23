@@ -4,7 +4,8 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     Title="{DynamicResource Set.Title}"
     Width="680"
-    MaxHeight="900"
+    MaxHeight="{Binding Source={x:Static SystemParameters.WorkArea}, Path=Height}"
+    Icon="pack://application:,,,/Assets/app.ico"
     ResizeMode="NoResize"
     ShowInTaskbar="False"
     SizeToContent="Height"
@@ -42,7 +43,7 @@
         </DockPanel>
 
         <ScrollViewer VerticalScrollBarVisibility="Auto">
-            <StackPanel>
+            <StackPanel Margin="0,0,14,0">
                 <TextBlock
                     Margin="0,0,0,2"
                     Style="{StaticResource PaneTitle}"

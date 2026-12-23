@@ -40,7 +40,7 @@ namespace VR.WolverineTool.Services.Device
         private readonly IAppLog log;
         private readonly TimeSpan retryDelay;
         private readonly object gate = new();
-        private string id = string.Empty;
+        private volatile string id = string.Empty;
 
         /// <summary>Connected through the HyperSpeed dongle (from the last info read): no 1000 Hz there.</summary>
         private bool onDongle;
@@ -64,17 +64,8 @@ namespace VR.WolverineTool.Services.Device
             this.retryDelay = retryDelay;
         }
 
-        /// <summary>The serial number.</summary>
-        public string Id
-        {
-            get
-            {
-                if (this.id.Length == 0)
-                    this.id = this.Locked(this.ReadSerial);
-
-                return this.id;
-            }
-        }
+        /// <summary>The serial number; empty until the first info read.</summary>
+        public string Id => this.id;
 
         public ControllerMode Mode { get; }
 

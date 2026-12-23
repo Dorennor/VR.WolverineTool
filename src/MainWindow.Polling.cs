@@ -47,9 +47,7 @@ namespace VR.WolverineTool
             if (hz == this.globalPolling)
                 return;
 
-            this.SetBusy(true);
-
-            try
+            await this.RunBusyAsync(async () =>
             {
                 var ok = await polling.WriteGlobalPollingAsync(hz);
 
@@ -63,6 +61,7 @@ namespace VR.WolverineTool
                         .Where(s => this.FindProfile(s.AssignedId) is not { } profile || profile.PollingHz == PollingRates.Global)
                         .Select(s => s.Slot)
                         .ToList();
+
                     await polling.SyncProfilePollingAsync(following);
                     this.Log($"global polling: slots following it: {string.Join(", ", following)}");
                 }
@@ -72,11 +71,7 @@ namespace VR.WolverineTool
                     this.Tell(Loc.F("E.PollingFailed", hz), DialogKind.Warning);
                     await this.LoadGlobalPolling();
                 }
-            }
-            finally
-            {
-                this.SetBusy(false);
-            }
+            });
         }
 
         /// <summary>Visibility, the offered rates (by connection) and the note. Called whenever device or connection changes.</summary>

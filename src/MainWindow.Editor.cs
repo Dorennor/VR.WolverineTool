@@ -448,6 +448,8 @@ namespace VR.WolverineTool
             this.customColors.RemoveAt(item.Index);
             this.store.SaveCustomColors(this.customColors);
 
+            var wasDirty = this.dirty;
+
             // Keep every library profile pointing at the same actual color.
             foreach (var profile in this.Library.Where(p => p.Lighting.StaticMode == 1 && p.Lighting.StaticIndex >= item.Index).ToList())
             {
@@ -457,6 +459,9 @@ namespace VR.WolverineTool
 
             if (this.editing != null && this.editing.Lighting.StaticMode == 1)
                 ShiftCustomColor(this.editing.Lighting, item.Index);
+
+            // The saved profile was shifted the same way: that alone is no unsaved edit.
+            this.SetDirty(wasDirty);
 
             this.Log($"custom color removed: {item.Hex}");
             this.RebuildColorList();

@@ -13,9 +13,6 @@ namespace VR.WolverineTool.Interfaces
         /// <summary>Writes one stick's calibration (1 left, 2 right) and verifies it by reading it back.</summary>
         Task<bool> WriteStickCalibrationAsync(int joystick, StickCal cal);
 
-        /// <summary>Writes one trigger's calibration (1 left, 2 right) and verifies it by reading it back.</summary>
-        Task<bool> WriteTriggerCalibrationAsync(int trigger, TriggerCal cal);
-
         /// <summary>Raw sensor counts. Null when the read failed.</summary>
         Task<AdcSample?> ReadAdcAsync();
 

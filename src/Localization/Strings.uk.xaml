@@ -58,6 +58,7 @@
     <sys:String x:Key="Slot.LibraryProfile" xml:space="preserve">Профіль з бібліотеки:</sys:String>
     <sys:String x:Key="Slot.Write" xml:space="preserve">Записати в слот</sys:String>
     <sys:String x:Key="Slot.Read" xml:space="preserve">Прочитати</sys:String>
+    <sys:String x:Key="Slot.ReadTip" xml:space="preserve">Прочитати цей слот із геймпада ще раз</sys:String>
     <sys:String x:Key="Slot.ToLibrary" xml:space="preserve">Зберегти як профіль</sys:String>
     <sys:String x:Key="Slot.ToLibraryTip" xml:space="preserve">Скопіювати те, що зараз записано в цьому слоті геймпада, у бібліотеку як новий профіль (корисно, якщо слот налаштовували програмою Razer або кнопками на самому геймпаді).</sys:String>
     <sys:String x:Key="Slot.Activate" xml:space="preserve">Активувати</sys:String>
@@ -275,11 +276,13 @@
     <sys:String x:Key="Set.UseBtn" xml:space="preserve">Перейти</sys:String>
     <sys:String x:Key="Set.BackupFileType" xml:space="preserve">Бекап Wolverine Tool</sys:String>
     <sys:String x:Key="Set.Version" xml:space="preserve">Wolverine Tool {0}</sys:String>
-    <sys:String x:Key="M.InterruptedWrite" xml:space="preserve">Попередній запис у геймпад обірвався ({0}) — застосунок закрився або Windows впала під час запису:&#10;{1}&#10;&#10;У цих слотах може бути записаний наполовину профіль. Записати їх з файлів ще раз?</sys:String>
+    <sys:String x:Key="M.InterruptedWrite" xml:space="preserve">Попередній запис у геймпад обірвався ({0}) — застосунок закрився, Windows впала або геймпад від'єднався під час запису:&#10;{1}&#10;&#10;У цих слотах може бути записаний наполовину профіль. Записати їх з файлів ще раз?</sys:String>
     <sys:String x:Key="M.RewriteBtn" xml:space="preserve">Записати ще раз</sys:String>
     <sys:String x:Key="M.WriteInProgress" xml:space="preserve">Іде запис у геймпад — зачекай кілька секунд, поки він завершиться.</sys:String>
-    <sys:String x:Key="Slots.Warn" xml:space="preserve">Слоти потребують уваги: {0}</sys:String>
-    <sys:String x:Key="Slots.WarnDiff" xml:space="preserve">відрізняється від файлу</sys:String>
+    <sys:String x:Key="M.ImportFailed" xml:space="preserve">Не вдалося імпортувати цю резервну копію: {0}</sys:String>
+    <sys:String x:Key="M.Unexpected" xml:space="preserve">Щось пішло не так: {0}&#10;&#10;Застосунок працює далі. Подробиці в журналі (Налаштування, Журнал).</sys:String>
+    <sys:String x:Key="Slots.Warn" xml:space="preserve">Перевір слоти {0}</sys:String>
+    <sys:String x:Key="Slots.WarnDiff" xml:space="preserve">не так, як у файлі</sys:String>
     <sys:String x:Key="Slots.WarnFailed" xml:space="preserve">не прочитано</sys:String>
     <sys:String x:Key="Slots.WarnShow" xml:space="preserve">Показати</sys:String>
     <sys:String x:Key="Lib.SlotBadge" xml:space="preserve">слот {0}</sys:String>
@@ -314,6 +317,7 @@
     <sys:String x:Key="Cal.RawTrig" xml:space="preserve">датчик {0}</sys:String>
     <sys:String x:Key="Cal.Position" xml:space="preserve">X {0}% · Y {1}%</sys:String>
     <sys:String x:Key="Cal.TriggerPosition" xml:space="preserve">{0}%</sys:String>
+    <sys:String x:Key="Cal.TriggerValues" xml:space="preserve">натиснутий {0} · відпущений {1}</sys:String>
     <sys:String x:Key="Cal.ButtonsNote" xml:space="preserve">M1–M6 підсвічують кнопки, на які вони перепризначені.</sys:String>
     <sys:String x:Key="Cal.Current" xml:space="preserve">Поточне калібрування (сирі значення датчиків)</sys:String>
     <sys:String x:Key="Cal.RestoreFactory" xml:space="preserve">Відновити оригінальне</sys:String>
@@ -328,10 +332,6 @@
     <sys:String x:Key="Cal.StickPush" xml:space="preserve">Відведи стік до упору {0} і відпусти, щоб він сам повернувся в центр ({1}/{2})</sys:String>
     <sys:String x:Key="Cal.StickWait" xml:space="preserve">Відпусти стік і не чіпай його…</sys:String>
     <sys:String x:Key="Cal.StickRotate" xml:space="preserve">Тепер повільно обертай стік по зовнішньому краю — повних кіл: {0}/{1}</sys:String>
-    <sys:String x:Key="Cal.TrigRelease" xml:space="preserve">Відпусти тригер і не чіпай його…</sys:String>
-    <sys:String x:Key="Cal.TrigPress" xml:space="preserve">Натисни тригер до упору</sys:String>
-    <sys:String x:Key="Cal.TrigHold" xml:space="preserve">Тримай натиснутим до упору…</sys:String>
-    <sys:String x:Key="Cal.TrigLetGo" xml:space="preserve">Відпусти тригер</sys:String>
     <sys:String x:Key="Cal.Done" xml:space="preserve">Готово. Виміряно: {0}. Натисни «Зберегти в геймпад», щоб застосувати.</sys:String>
     <sys:String x:Key="Cal.Before" xml:space="preserve">Зараз у геймпаді: {0}</sys:String>
     <sys:String x:Key="Cal.Save" xml:space="preserve">Зберегти в геймпад</sys:String>
@@ -347,7 +347,6 @@
     <sys:String x:Key="Cal.PreviousName" xml:space="preserve">попереднє</sys:String>
     <sys:String x:Key="Cal.NoBackup" xml:space="preserve">Такої резервної копії ще немає.</sys:String>
     <sys:String x:Key="Cal.Restored" xml:space="preserve">Калібрування відновлено і перевірено.</sys:String>
-    <sys:String x:Key="Cal.TriggerNA" xml:space="preserve">на цьому геймпаді не налаштовується</sys:String>
     <sys:String x:Key="Cal.TriggersNote" xml:space="preserve">Тригери: Wolverine V3 Pro не дає калібрувати тригери (програма Razer для нього теж калібрує лише стіки). Хід тригера налаштовується в профілі через «Діапазон від/до» в редакторі.</sys:String>
     <sys:String x:Key="S.NeedFocus" xml:space="preserve">Клацни по вікну, щоб продовжити</sys:String>
     <sys:String x:Key="S.NeedFocusDetail" xml:space="preserve">Windows дозволяє спілкуватися з геймпадом лише застосунку на передньому плані — у фоні Wolverine Tool геймпад не чіпає.</sys:String>

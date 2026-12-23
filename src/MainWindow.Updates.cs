@@ -12,6 +12,8 @@ namespace VR.WolverineTool
     /// <summary>New versions of the app: check on start, offer, download, install.</summary>
     public partial class MainWindow
     {
+        private const int BusyCheckMs = 200;
+
         private AppUpdate? appUpdate;
 
         private async Task CheckAppUpdateAsync()
@@ -62,7 +64,8 @@ namespace VR.WolverineTool
 
         private async void Update_Click(object sender, RoutedEventArgs e)
         {
-            if (this.appUpdate is not { } update)
+            // Disabled: it is being downloaded already.
+            if (this.appUpdate is not { } update || !this.UpdateButton.IsEnabled)
                 return;
 
             // A copied folder has no installer to update it: the release page is all that can be offered.
@@ -83,6 +86,11 @@ namespace VR.WolverineTool
             {
                 var progress = new Progress<int>(percent => this.UpdateButton.Content = Loc.F("Upd.Downloading", percent));
                 var setup = await this.appUpdates.DownloadAsync(update, progress, CancellationToken.None);
+
+                // The installer must not close the app while it works with the controller.
+                while (this.IsBusy)
+                    await Task.Delay(BusyCheckMs);
+
                 this.InstallAppUpdate(update, setup);
             }
             catch (Exception ex) when (ex is HttpRequestException or IOException or UnauthorizedAccessException)
@@ -99,14 +107,6 @@ namespace VR.WolverineTool
 
         private void InstallAppUpdate(AppUpdate update, string setup)
         {
-            // The controller is being written to: the installer must not close the app now.
-            if (this.busy)
-            {
-                this.Tell(Loc.T("M.WriteInProgress"), DialogKind.Warning);
-
-                return;
-            }
-
             if (!this.appUpdates.TryInstall(update, setup))
             {
                 this.Tell(Loc.T("Upd.InstallFailed"), DialogKind.Warning);
