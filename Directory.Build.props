@@ -8,7 +8,7 @@
     <SelfContained>false</SelfContained>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <Version>0.11.0</Version>
+    <Version>0.11.1</Version>
     <Authors>Dorennor</Authors>
     <Product>Wolverine Tool</Product>
     <Copyright>Copyright 2026 Dorennor</Copyright>

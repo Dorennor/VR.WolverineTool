@@ -614,6 +614,22 @@
                         x:Name="LibraryList"
                         HorizontalContentAlignment="Stretch"
                         SelectionChanged="LibraryList_SelectionChanged">
+                        <ListBox.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <VirtualizingStackPanel>
+                                    <VirtualizingStackPanel.Style>
+                                        <Style TargetType="VirtualizingStackPanel">
+                                            <Style.Triggers>
+                                                <!--  the Fluent scroll bar is drawn over the rows: keep them clear of it  -->
+                                                <DataTrigger Binding="{Binding ComputedVerticalScrollBarVisibility, RelativeSource={RelativeSource AncestorType=ScrollViewer}}" Value="Visible">
+                                                    <Setter Property="Margin" Value="0,0,14,0" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </VirtualizingStackPanel.Style>
+                                </VirtualizingStackPanel>
+                            </ItemsPanelTemplate>
+                        </ListBox.ItemsPanel>
                         <ListBox.ItemTemplate>
                             <DataTemplate>
                                 <DockPanel>
